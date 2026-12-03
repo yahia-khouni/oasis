@@ -20,6 +20,7 @@ export const strings = {
     chat: 'Messages', say: 'Message à l’explorateur', send: 'Envoyer', quick: 'Consignes rapides',
     'q.delay': 'Reportez la sortie : risque de coup de chaleur.', 'q.drink': 'Buvez 50 cl d’eau maintenant.', 'q.camp': 'Rentrez au camp avec QrX16.', 'q.ok': 'Bien reçu, tout est en ordre.',
     you: 'QG', him: 'Explorateur', robot: 'Robot',
+    pending: '(en attente du robot)', robotTab: 'Les robots sont des pairs : ouvrez leur ordinateur de bord dans un autre onglet ou appareil :',
     min: '{n} min', sec: '{n} s',
   },
   en: {
@@ -39,6 +40,7 @@ export const strings = {
     chat: 'Messages', say: 'Message to the explorer', send: 'Send', quick: 'Quick instructions',
     'q.delay': 'Postpone the outing: heatstroke risk.', 'q.drink': 'Drink 50 cl of water now.', 'q.camp': 'Go back to camp with QrX16.', 'q.ok': 'Received, all is well.',
     you: 'HQ', him: 'Explorer', robot: 'Robot',
+    pending: '(waiting for the robot)', robotTab: 'Robots are peers: open their on-board computer in another tab or device:',
     min: '{n} min', sec: '{n} s',
   },
 };
@@ -155,9 +157,13 @@ export function mount(root, ctx) {
 
   function renderRobots() {
     const robots = shared.list('robots');
-    set('[data-robots]', `<h2>${t('robots')}</h2><ul class="list">${robots.map((r) => `<li class="hq-robot"><span class="hq-grow"><b>${esc(r.id.toUpperCase())}</b> · ${esc(L(r, 'status'))}<br>
-      <span class="small muted">${t('battery')} ${esc(r.battery)} %${r.command ? ' · ⟶ ' + esc(t('cmd.' + r.command)) : ''}</span></span></li>
-      <li class="cluster">${['follow', 'come', 'camp', 'heli'].map((c) => `<button type="button" class="btn btn-sm${r.command === c ? ' btn-primary' : ''}" data-cmd="${c}" data-robot="${esc(r.id)}">${t('cmd.' + c)}</button>`).join('')}</li>`).join('')}</ul>`);
+    set('[data-robots]', `<h2>${t('robots')}</h2><ul class="list">${robots.map((r) => {
+      const ordered = shared.get('commands', r.id)?.command;
+      const pending = ordered && ordered !== r.command;
+      return `<li class="hq-robot"><span class="hq-grow"><b>${esc(r.id.toUpperCase())}</b> · ${esc(L(r, 'status'))}<br>
+      <span class="small muted">${t('battery')} ${esc(Math.round(r.battery))} %${ordered ? ' · ⟶ ' + esc(t('cmd.' + ordered)) + (pending ? ' ' + t('pending') : '') : ''}</span></span></li>
+      ${r.id === 'qrx16' ? `<li class="cluster">${['follow', 'come', 'camp', 'heli'].map((c) => `<button type="button" class="btn btn-sm${ordered === c ? ' btn-primary' : ''}" data-cmd="${c}" data-robot="${esc(r.id)}">${t('cmd.' + c)}</button>`).join('')}</li>` : ''}`;
+    }).join('')}</ul><p class="small muted">${t('robotTab')} <a href="#/robots" target="_blank" rel="noopener">#/robots ↗</a></p>`);
   }
 
   // Same rule as the Checklist page (contracts/app.md v1.2): an item counts if it is needed for the
@@ -207,7 +213,7 @@ export function mount(root, ctx) {
     else if (d.ack) shared.patch('alerts', d.ack, { acked_by: peer.id, acked_at: Date.now() });
     else if (d.delwp) shared.del('waypoints', d.delwp);
     else if (d.delhz) shared.del('hazards', d.delhz);
-    else if (d.cmd) { shared.patch('robots', d.robot, { command: d.cmd }); ui.toast(t('sentCmd', { c: t('cmd.' + d.cmd) })); }
+    else if (d.cmd) { shared.set('commands', d.robot, { command: d.cmd, by_role: 'hq' }); ui.toast(t('sentCmd', { c: t('cmd.' + d.cmd) })); }
     else if (d.quick) say(t('q.' + d.quick));
   });
   root.querySelector('[data-say]').addEventListener('submit', (e) => {
@@ -235,7 +241,7 @@ export function mount(root, ctx) {
   });
 
   const offs = [
-    shared.on('vitals', renderExplorer), shared.on('alerts', renderAlerts), shared.on('robots', () => { renderRobots(); renderMap(); }),
+    shared.on('vitals', renderExplorer), shared.on('alerts', renderAlerts), shared.on('robots', () => { renderRobots(); renderMap(); }), shared.on('commands', renderRobots),
     shared.on('waypoints', () => { renderPlan(); renderMap(); }), shared.on('hazards', () => { renderPlan(); renderMap(); }),
     shared.on('position', renderMap), shared.on('checklist', renderKit), shared.on('outing', renderKit), shared.on('chat', renderChat), peer.on(renderExplorer),
   ];

@@ -171,7 +171,7 @@ function escalate(fallen) {
     title: fallen ? 'Chute probable, pas de réponse / Probable fall, no response' : 'Pas de réponse au test de vigilance / No response to alertness check',
     body: `Score ${state.score}/100. QrX16 appelé automatiquement. / QrX16 called automatically.`,
   });
-  shared.patch('robots', 'qrx16', { command: 'come', status_fr: 'En route vers l’explorateur (appel automatique)', status_en: 'Heading to the explorer (automatic call)' });
+  shared.set('commands', 'qrx16', { command: 'come', by_role: 'explorer', auto: true });
   ui.alert({ level: 'danger', title: L('Star Command prévenu', 'Star Command notified'), body: L('Pas de réponse : le QG est alerté et QrX16 arrive.', 'No response: HQ is alerted and QrX16 is on its way.') });
 }
 

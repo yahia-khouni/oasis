@@ -1,0 +1,2 @@
+.view-robots > * + * { margin-top: var(--s4); }
+.robots-card h2 { margin: 0; }
