@@ -1,4 +1,4 @@
-// Checklist & sorties: recurring protocols checked against the mission specs, and outing preparation. Owner: Claude-A.
+// Checklist & sorties: recurring protocols checked against the mission specs, and outing preparation. Owner: Asma.
 import './style.css';
 import { quickWeather, heatRisk } from '../cockpit/wx.js';
 

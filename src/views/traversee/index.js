@@ -1,4 +1,4 @@
-// Traversée sous la Manche (Getlink challenge): crossing mode control, family activity, jury panel. Owner: Claude-A.
+// Traversée sous la Manche (Getlink challenge): crossing mode control, family activity, jury panel. Owner: Asma.
 import './style.css';
 import * as mode from './mode.js';
 

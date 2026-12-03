@@ -1,4 +1,4 @@
-// "Fais le sac de l'explorateur": a bilingual offline family game using the checklist's kit. Owner: Claude-A.
+// "Fais le sac de l'explorateur": a bilingual offline family game using the checklist's kit. Owner: Asma.
 // State is module-level so a language switch (re-mount) in the middle of a game keeps the game going.
 
 const S = {

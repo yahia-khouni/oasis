@@ -1,5 +1,5 @@
 // Seed data for the "Seul dans le Namib" mission: recurring protocols (tasks) and the outing kit (checklist).
-// Core seeds these into ctx.shared with timestamp 1, so any real edit wins. Owner: Claude-A.
+// Core seeds these into ctx.shared with timestamp 1, so any real edit wins. Owner: Asma.
 // Extra kit fields (besides contracts/app.md): need = when the item is required, min = minimum charge (%) to count as operational,
 // auto = 'battery' (this phone, Battery API) | 'qrx16' (robot battery from the robots collection).
 const H = 3600e3, now = Date.now();

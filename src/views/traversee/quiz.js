@@ -1,4 +1,4 @@
-// Desert-survival quiz, 10 questions, FR/EN, offline. State survives a language switch. Owner: Claude-A.
+// Desert-survival quiz, 10 questions, FR/EN, offline. State survives a language switch. Owner: Asma.
 const S = {
   fr: { title: '❓ Quiz du désert', intro: '10 questions pour survivre dans le Namib… et sous la Manche !', start: '▶ Commencer', next: 'Question suivante →',
     q: 'Question {i} / {n}', yes: '✅ Bravo !', no: '❌ Raté…', end: 'Résultat : {n} / {t}', again: '↻ Recommencer',

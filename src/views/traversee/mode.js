@@ -1,5 +1,5 @@
 // Traversée sous la Manche: the global crossing mode. Lives at module level so it keeps running
-// while the user moves to Cockpit, Checklist or Vie (that's the point to prove). Owner: Claude-A.
+// while the user moves to Cockpit, Checklist or Vie (that's the point to prove). Owner: Asma.
 
 export const EVENTS = ['remous', 'tunnel', 'uk', 'pause', 'fr'];
 export const ICONS = { start: '🚆', remous: '🌊', tunnel: '🌑', uk: '🇬🇧', fr: '🇫🇷', pause: '🎲', end: '☀️' };

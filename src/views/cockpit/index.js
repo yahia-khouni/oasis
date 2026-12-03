@@ -1,4 +1,4 @@
-// Cockpit: the explorer's portable dashboard (environment, weather, heat risk, position, alerts). Owner: Claude-A.
+// Cockpit: the explorer's portable dashboard (environment, weather, heat risk, position, alerts). Owner: Asma.
 import './style.css';
 import { CAMP, loadWeather, quickWeather, nextStorm, heatRisk, distBearing } from './wx.js';
 
