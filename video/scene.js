@@ -11,6 +11,7 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const TL = await (await fetch('./timeline.json')).json();
 const FPS = TL.fps;
@@ -142,7 +143,38 @@ const SAND = sandTextures();
   for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const a = j * (GN + 1) + i, b = a + 1, c = a + GN + 1, d = c + 1; idx.set([a, c, b, b, c, d], m); m += 6; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(colors, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, map: SAND.grain, normalMap: SAND.normal, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.93, metalness: 0 });
+  if (q.get('sand') !== '0') { // CC0 Poly Haven detail: grains up close, low-frequency colour variation far away
+    const tl = new THREE.TextureLoader();
+    const det = tl.load('./assets/tex/sand_03/sand_03_nor_gl_2k.jpg'), low = tl.load('./assets/tex/aerial_sand/aerial_sand_Diffuse_2k.jpg');
+    for (const tx of [det, low]) { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 16; }
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uDet: { value: det }, uLow: { value: low } });
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDet, uLow;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          float lowL = dot(texture2D(uLow, vNormalMapUv * 0.333).rgb, vec3(0.333));
+          diffuseColor.rgb *= mix(0.88, 1.12, smoothstep(0.2, 0.7, lowL));`)
+        .replace('#include <normal_fragment_maps>', `
+          vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0; mapN.xy *= normalScale;
+          float fadeD = 1.0 - smoothstep(10.0, 40.0, length(vViewPosition));
+          vec3 dN = texture2D(uDet, vNormalMapUv * 2.5).xyz * 2.0 - 1.0; dN.xy *= 0.9 * fadeD;
+          mapN = normalize(vec3(mapN.xy + dN.xy, mapN.z * dN.z));
+          normal = normalize(tbn * mapN);`);
+    };
+  }
   const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; desert.add(mesh);
+}
+// CC0 scanned rocks and a dead camel-thorn trunk (Poly Haven), a few, near the camera paths
+if (q.get('rocks') !== '0') {
+  const gl = new GLTFLoader();
+  const load = (id) => gl.loadAsync(`./assets/models/${id}/${id}.gltf`).then((g) => g.scene);
+  const [b2, b4, tree] = await Promise.all([load('namaqualand_boulder_02'), load('namaqualand_boulder_04'), load('dead_tree_trunk')]);
+  const place = (src, x, z, h, yaw, sink = 0.15, byLen = false) => {
+    const o = src.clone(true); const bb = new THREE.Box3().setFromObject(o); const sz = bb.getSize(V(0, 0, 0)); const k = h / (byLen ? Math.max(sz.x, sz.z) : sz.y); o.scale.setScalar(k);
+    o.rotation.y = yaw; o.position.set(x, groundH(x, z) - bb.min.y * k - h * sink, z);
+    o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); desert.add(o); return o;
+  };
+  place(b2, -10.5, -5.5, 1.6, 0.7); place(b4, -2.5, 6.5, 1.1, 2.1); place(b2, 9, 6, 2.2, 4.0); place(b4, 15, -20, 1.4, 1.2);
+  place(tree, PAD.x + 10, PAD.z - 6, 4.5, 0.4, 0.05, true); place(tree, -21, -7, 3.8, 2.6, 0.05, true);
 }
 // scattered rocks and dry shrubs (deterministic)
 {
@@ -362,21 +394,49 @@ const padLights = [];
 }
 function makeHeli() {
   const g = new THREE.Group();
-  const red = M('#d8342c', { roughness: 0.4, metalness: 0.2 }), white = M('#f4f1ea', { roughness: 0.4 }), dark = M('#24262b');
-  const bodyM = new THREE.Mesh(new THREE.SphereGeometry(1.4, 40, 28), red); bodyM.scale.set(1.7, 1.0, 1.0); bodyM.position.y = 1.7; g.add(bodyM);
-  const glass = new THREE.Mesh(new THREE.SphereGeometry(1.0, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: col('#1b3a55'), roughness: 0.1, metalness: 0.6 })); glass.rotation.z = -Math.PI / 2; glass.position.set(1.5, 1.85, 0); glass.scale.set(1, 1.0, 1.0); g.add(glass);
-  const stripe = box(3.6, 0.3, 2.85, white, -0.2, 1.4, 0); g.add(stripe);
-  const boom = cyl(0.22, 0.12, 5, red, 24); boom.rotation.z = Math.PI / 2; boom.position.set(-4.2, 2.0, 0); g.add(boom);
-  const fin = box(0.8, 1.3, 0.12, red, -6.5, 2.6, 0); g.add(fin);
-  const tr = new THREE.Group(); tr.position.set(-6.6, 2.7, 0.15); tr.add(box(0.12, 1.3, 0.04, dark)); g.add(tr);
-  for (const s of [-1, 1]) { const sk = box(3.6, 0.1, 0.1, dark, 0.2, 0.08, s * 1.05); g.add(sk); for (const x of [-0.8, 1.0]) { const st = box(0.08, 0.6, 0.08, dark, x, 0.4, s * 0.95); g.add(st); } }
-  const mastH = cyl(0.12, 0.12, 0.5, dark, 8); mastH.position.y = 3.0; g.add(mastH);
-  const rotor = new THREE.Group(); rotor.position.y = 3.28;
-  for (let i = 0; i < 4; i++) { const b = box(5.2, 0.05, 0.28, dark, 2.6, 0, 0); const arm = new THREE.Group(); arm.rotation.y = i * Math.PI / 2; arm.add(b); rotor.add(arm); }
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(5.3, 40), new THREE.MeshBasicMaterial({ color: col('#222'), transparent: true, opacity: 0.12, depthWrite: false })); disc.rotation.x = -Math.PI / 2; rotor.add(disc);
+  // livery: orange-red, white belly band, panel lines (u = around the fuselage, v = along it)
+  const lc = document.createElement('canvas'); lc.width = 2048; lc.height = 1024; const x = lc.getContext('2d');
+  x.fillStyle = '#d8401f'; x.fillRect(0, 0, 2048, 1024);
+  x.fillStyle = '#f2efe8'; x.fillRect(250, 0, 520, 1024);
+  x.fillStyle = '#1d2228'; x.fillRect(236, 0, 14, 1024); x.fillRect(770, 0, 14, 1024);
+  x.strokeStyle = 'rgba(30,20,15,0.45)'; x.lineWidth = 3;
+  for (const v of [180, 330, 560, 760, 900]) { x.beginPath(); x.moveTo(0, v); x.lineTo(2048, v); x.stroke(); }
+  for (const u of [880, 1140, 1400, 1660, 1900]) { x.beginPath(); x.moveTo(u, 330); x.lineTo(u, 900); x.stroke(); }
+  x.fillStyle = 'rgba(30,20,15,0.5)'; for (let k = 0; k < 400; k++) { const u = (k * 97) % 2048, v = 330 + ((k * 53) % 570); x.fillRect(u, v, 3, 3); }
+  const livery = new THREE.CanvasTexture(lc); livery.colorSpace = THREE.SRGBColorSpace; livery.anisotropy = 8;
+  const paint = P('#ffffff', { map: livery, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+  const dark = M('#23262b', { roughness: 0.5, metalness: 0.5 }), red = P('#d8401f', { roughness: 0.35, clearcoat: 0.6 });
+  const prof = [[0, 2.25], [0.42, 2.12], [0.8, 1.85], [1.02, 1.35], [1.1, 0.6], [1.04, -0.2], [0.82, -0.85], [0.5, -1.35], [0.26, -1.75], [0, -1.85]].map(([a, b]) => new THREE.Vector2(a, b));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), paint); body.rotation.z = -Math.PI / 2; body.scale.set(1, 1, 0.8); body.position.set(0.2, 1.75, 0); g.add(body);
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(1.0, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2.2), P('#0b1a26', { roughness: 0.04, metalness: 0.1, clearcoat: 1, envMapIntensity: 1.6 }));
+  glass.rotation.z = -Math.PI / 2 - 0.35; glass.scale.set(0.85, 1.0, 0.8); glass.position.set(1.35, 2.0, 0); g.add(glass);
+  g.add(rbox(1.7, 0.5, 0.95, 0.15, red, -0.1, 2.75, 0));
+  g.add(rbox(0.5, 0.25, 0.6, 0.08, dark, -0.75, 2.85, 0));
+  const boom = cyl(0.26, 0.11, 4.8, red, 24); boom.rotation.z = Math.PI / 2; boom.position.set(-3.75, 2.05, 0); g.add(boom);
+  const fin = rbox(0.9, 1.35, 0.1, 0.05, red, -6.15, 2.65, 0); fin.rotation.z = 0.25; g.add(fin);
+  g.add(rbox(0.45, 0.06, 1.7, 0.03, red, -5.3, 2.1, 0));
+  const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 192; const tx = tc.getContext('2d');
+  tx.fillStyle = '#ffffff'; tx.font = 'bold 140px Segoe UI, Arial'; tx.textBaseline = 'middle'; tx.fillText('SECOURS', 40, 100);
+  const ttex = new THREE.CanvasTexture(tc); ttex.colorSpace = THREE.SRGBColorSpace;
+  for (const s2 of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.36), new THREE.MeshStandardMaterial({ map: ttex, transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -4 })); d.position.set(-0.25, 1.45, s2 * 0.885); if (s2 < 0) d.rotation.y = Math.PI; g.add(d); }
+  for (const s2 of [-1, 1]) { const sk = cyl(0.06, 0.06, 3.8, dark, 12); sk.rotation.z = Math.PI / 2; sk.position.set(0.2, 0.08, s2 * 1.05); g.add(sk); for (const xx of [-0.7, 1.0]) { const st = cyl(0.045, 0.045, 0.75, dark, 10); st.position.set(xx, 0.45, s2 * 0.95); st.rotation.x = s2 * 0.35; g.add(st); } }
+  const mastH = cyl(0.12, 0.12, 0.5, dark, 16); mastH.position.set(-0.1, 3.15, 0); g.add(mastH);
+  // main rotor: a motion-blurred disc (as a real camera sees it) + hub
+  const rc = document.createElement('canvas'); rc.width = rc.height = 1024; const r2 = rc.getContext('2d');
+  const grd = r2.createRadialGradient(512, 512, 30, 512, 512, 512); grd.addColorStop(0, 'rgba(20,20,22,0.0)'); grd.addColorStop(0.15, 'rgba(20,20,22,0.10)'); grd.addColorStop(0.92, 'rgba(20,20,22,0.16)'); grd.addColorStop(0.97, 'rgba(60,60,64,0.35)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  r2.fillStyle = grd; r2.fillRect(0, 0, 1024, 1024);
+  for (let b = 0; b < 4; b++) { const a0 = b * Math.PI / 2; const cg = r2.createConicGradient(a0, 512, 512); cg.addColorStop(0, 'rgba(15,15,18,0.45)'); cg.addColorStop(0.11, 'rgba(15,15,18,0.0)'); cg.addColorStop(1, 'rgba(15,15,18,0.0)');
+    r2.fillStyle = cg; r2.beginPath(); r2.arc(512, 512, 505, 0, Math.PI * 2); r2.arc(512, 512, 40, 0, Math.PI * 2, true); r2.fill(); }
+  const rtex = new THREE.CanvasTexture(rc); rtex.colorSpace = THREE.SRGBColorSpace;
+  const rotor = new THREE.Group(); rotor.position.set(-0.1, 3.42, 0);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(5.4, 64), new THREE.MeshBasicMaterial({ map: rtex, transparent: true, depthWrite: false, side: THREE.DoubleSide })); disc.rotation.x = -Math.PI / 2; rotor.add(disc);
+  rotor.add(cyl(0.22, 0.22, 0.14, dark, 16));
   g.add(rotor);
-  const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), glow('#ff2020', 10)); strobe.position.set(-6.5, 3.3, 0); g.add(strobe);
-  shadowAll(g); disc.castShadow = false;
+  const tr = new THREE.Group(); tr.position.set(-6.25, 2.75, 0.14);
+  const tdisc = new THREE.Mesh(new THREE.CircleGeometry(0.75, 40), new THREE.MeshBasicMaterial({ map: rtex, transparent: true, depthWrite: false, side: THREE.DoubleSide })); tr.add(tdisc); g.add(tr);
+  const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), glow('#ff2020', 10)); strobe.position.set(-6.3, 3.35, 0); g.add(strobe);
+  for (const s2 of [-1, 1]) { const nl = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), glow(s2 < 0 ? '#ff2a2a' : '#2aff5a', 6)); nl.position.set(-5.3, 2.12, s2 * 0.86); g.add(nl); }
+  g.traverse((m) => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.receiveShadow = true; } });
   return { g, rotor, tr, strobe };
 }
 const heli = makeHeli(); desert.add(heli.g);
@@ -728,7 +788,7 @@ function update(t) {
   // ---- helicopter + its dust ----
   { const k = ease(sstep(22.5, 27.2, t)); const hp = V(PAD.x + (1 - k) * 45, groundH(PAD.x, PAD.z) + 0.2 + (1 - k) * 42, PAD.z - (1 - k) * 40);
     heli.g.position.copy(hp); heli.g.rotation.set(0, Math.PI * 0.77, (1 - k) * 0.12 + Math.sin(t * 1.3) * 0.02 * (1 - k));
-    heli.g.visible = t > 21; heli.rotor.rotation.y = t * 38; heli.tr.rotation.z = t * 60; heli.strobe.material.emissiveIntensity = Math.floor(t * 3) % 3 === 0 ? 12 : 0;
+    heli.g.visible = t > 21; heli.rotor.rotation.y = t * 38; heli.tr.rotation.z = t * 60; heli.g.position.y -= 0.03 * sstep(27.0, 27.4, t); heli.strobe.material.emissiveIntensity = Math.floor(t * 3) % 3 === 0 ? 12 : 0;
     const low = sstep(18, 3, hp.y - PAD.y) * (heli.g.visible ? 1 : 0); const arr = dustGeo.attributes.position.array;
     for (let i = 0; i < dustN; i++) { const [a, b, c, d] = dustSeed[i]; const life = (t * (0.3 + d * 0.4) + a) % 1; const ang = b * Math.PI * 2 + life * 0.8; const rad = 2 + life * (8 + c * 8);
       arr[i * 3] = PAD.x + Math.cos(ang) * rad; arr[i * 3 + 1] = PAD.y + 0.3 + life * (1 + c * 2.5); arr[i * 3 + 2] = PAD.z + Math.sin(ang) * rad; }
@@ -792,8 +852,8 @@ function update(t) {
     case 's6': { const k = (t - 21) / 2.8; pos = E.clone().add(V(lerp(4.8, 3.9, k), lerp(0.35, 0.75, k), lerp(4.2, 3.8, k))).add(shake(t, 0.025)); look = E.clone().add(V(-2.6 + k * 2.2, 0.95, 0));
       fov = 38; focus = pos.distanceTo(st.rPos.clone().add(V(0, 1, 0))); ap = 0.0006; heat = 0.12; break; }
     case 's7': { const k = (t - 23.8) / 2.5; const rp = st.rPos.clone(); rp.y = groundH(rp.x, rp.z); const side = V(st.rDir.z, 0, -st.rDir.x);
-      pos = rp.clone().add(side.multiplyScalar(-7.5)).add(st.rDir.clone().multiplyScalar(lerp(-1, 2.5, k))).add(V(0, 1.8, 0)).add(shake(t, 0.04));
-      look = rp.clone().add(st.rDir.clone().multiplyScalar(2.5)).add(V(0, 1.5, 0)); fov = 42; focus = pos.distanceTo(rp); ap = 0.0004; break; }
+      pos = rp.clone().add(side.clone().multiplyScalar(lerp(-5.5, -3.2, k))).add(st.rDir.clone().multiplyScalar(lerp(-4.5, -6.5, k))).add(V(0, lerp(1.6, 2.4, k), 0)).add(shake(t, 0.04));
+      const padP = PAD.clone(); padP.y = groundH(PAD.x, PAD.z) + 4; look = rp.clone().add(V(0, 1.4, 0)).lerp(padP, 0.55); fov = 44; focus = pos.distanceTo(rp); ap = 0.00025; break; }
     default: { const k = ease((t - 26.3) / 3.7); const p0 = PAD.clone(); p0.y = groundH(PAD.x, PAD.z);
       pos = p0.clone().add(V(lerp(-14, -26, k), lerp(4, 17, k), lerp(18, 34, k))); look = p0.clone().add(V(lerp(-6, 6, k), lerp(2, 10, k), lerp(0, -10, k))); fov = 44; vig = 0.55; break; }
   }
@@ -818,8 +878,8 @@ function update(t) {
   const lhq = antennaTop.clone().lerp(farP, 0.18); lhq.y += 30; label(ov['l-hq'], lhq, s4 ? fade(t, 16.1, 17.3, 0.3) : 0);
   label(ov['l-heli'], PAD.clone().add(V(0, groundH(PAD.x, PAD.z) + 4, 0)), shot.id === 's7' ? fade(t, 24.2, 26.2, 0.3) : 0);
   show(ov.hqtag, 0);
-  const endA = sstep(26.6, 27.4, t);
-  show(ov.end, endA, `scale(${lerp(1.06, 1, ease(sstep(26.6, 28, t)))})`);
+  const endA = sstep(27.0, 27.8, t);
+  show(ov.end, endA, `scale(${lerp(1.06, 1, ease(sstep(27.0, 28.4, t)))})`);
   let sub = ''; if (SUBS && t < 26.4) for (const v of TL.voice) if (t >= v.t - 0.05 && t < v.t + v.dur + 0.25) sub = v.text;
   if (subEl.textContent !== sub) subEl.textContent = sub; subEl.style.opacity = sub ? '1' : '0';
 }
