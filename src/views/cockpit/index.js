@@ -122,7 +122,7 @@ export function mount(root, ctx) {
       const h = Math.round(storm.inMin / 60);
       const title = storm.inMin < 60 ? t('stormNow', { gust: nf(storm.gust) }) : t('storm', { h, gust: nf(storm.gust) });
       items.push(['danger', '🌪️', title, t('stormBody')]);
-      if (storm.inMin <= 24 * 60) once('storm:' + storm.time, { level: storm.inMin < 180 ? 'danger' : 'warn', title, body: t('stormBody') });
+      if (storm.inMin <= 24 * 60) once('storm:' + storm.time, { key: 'storm', ttl: storm.inMin < 180 ? 0 : 10000, level: storm.inMin < 180 ? 'danger' : 'warn', title, body: t('stormBody') });
       const hz = shared.get('hazards', 'storm-forecast');
       if (settled && wx.src !== 'sim' && (!hz || hz.until !== storm.time)) {
         shared.set('hazards', 'storm-forecast', { lat: CAMP.lat, lon: CAMP.lon, kind: 'storm', level: 'warn', text: title, until: storm.time });
