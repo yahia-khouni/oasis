@@ -625,7 +625,7 @@ const subEl = ov.sub;
 function show(el, a, extra = '') { el.style.opacity = String(clamp(a)); if (extra) el.style.transform = extra; }
 function label(el, worldPos, a) {
   const p = worldPos.clone().project(camera); const vis = p.z < 1 && a > 0.01;
-  el.style.opacity = vis ? String(clamp(a)) : '0'; el.style.left = ((p.x + 1) / 2 * W) + 'px'; el.style.top = ((1 - p.y) / 2 * H - 20) + 'px';
+  el.style.opacity = vis ? String(clamp(a)) : '0'; el.style.left = clamp((p.x + 1) / 2 * W, 170, W - 170) + 'px'; el.style.top = ((1 - p.y) / 2 * H - 20) + 'px';
 }
 const fade = (t, a, b, f = 0.35) => sstep(a, a + f, t) * (1 - sstep(b - f, b, t));
 
@@ -782,7 +782,7 @@ function renderAt(t) {
     const ts = MB > 1 ? t + ((i + 0.5) / MB - 0.5) * SHUTTER : t;
     update(ts); composer.render();
     addQ.material.uniforms.tDiffuse.value = composer.readBuffer.texture; addQ.material.uniforms.uW.value = 1 / MB;
-    renderer.setRenderTarget(accRT); addQ.render(renderer);
+    renderer.setRenderTarget(accRT); renderer.autoClear = false; addQ.render(renderer); renderer.autoClear = true;
   }
   renderer.setRenderTarget(null); showQ.render(renderer);
   return t;
