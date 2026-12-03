@@ -1,0 +1,7 @@
+.view-mission > * + * { margin-top: var(--s5); }
+.mission-hero h1 { font-size: 3rem; color: var(--accent); margin-bottom: var(--s1); letter-spacing: -.02em; }
+.mission-tagline { font-size: var(--fs-lg); font-weight: 700; }
+.mission-link { display: flex; gap: var(--s3); align-items: center; text-decoration: none; color: var(--ink); }
+.mission-link:hover { border-color: var(--accent); }
+.mission-ico { font-size: 1.8rem; }
+.mission-stats .badge { padding: 0 4px; font-size: .6rem; vertical-align: middle; }

@@ -1,0 +1,19 @@
+{
+  "name": "oasis",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Oasis - l'assistant numerique de l'explorateur en conditions extremes. Meme hors reseau, jamais seul.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "trystero": "^0.27.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

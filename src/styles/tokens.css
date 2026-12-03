@@ -1,0 +1,45 @@
+/* Oasis design tokens. Desert palette: sand, terracotta, night sky. System fonts only (no download). */
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r1: 8px; --r2: 14px; --r3: 22px;
+  --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.6rem; --fs-xxl: 2.4rem;
+  --maxw: 1100px;
+  --bar-h: 56px;
+  --tab-h: 64px;
+  --shadow: 0 1px 2px rgb(0 0 0 / .06), 0 4px 16px rgb(0 0 0 / .06);
+}
+
+:root, [data-theme="light"] {
+  --bg: #f6efe4;          /* sand */
+  --surface: #fffaf3;
+  --surface-2: #efe3d1;
+  --ink: #2a1f14;          /* text */
+  --ink-2: #6b5a48;        /* secondary text (AA on bg) */
+  --line: #dccbb3;
+  --accent: #b8622a;       /* terracotta */
+  --accent-ink: #fff;
+  --ok: #2e6b33;   --ok-bg: #e3f0df;
+  --warn: #8a5000; --warn-bg: #fbecd2;
+  --danger: #a8231b; --danger-bg: #f9e0dc;
+  --info: #1d5a86; --info-bg: #dfeaf4;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #12100e;           /* desert night */
+  --surface: #1d1915;
+  --surface-2: #2a241e;
+  --ink: #f3eadf;
+  --ink-2: #bfae9b;
+  --line: #3a3128;
+  --accent: #e49556;
+  --accent-ink: #1a120b;
+  --ok: #8fd18f;   --ok-bg: #1d2c1d;
+  --warn: #f2b45c; --warn-bg: #33270f;
+  --danger: #ff8b7f; --danger-bg: #3a1a16;
+  --info: #8cc3f0; --info-bg: #15283a;
+  color-scheme: dark;
+}

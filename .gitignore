@@ -1,0 +1,7 @@
+node_modules/
+dist/
+video/frames/
+video/out/
+video/node_modules/
+*.log
+.DS_Store
