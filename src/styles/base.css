@@ -78,7 +78,7 @@ img, svg { max-width: 100%; }
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 .btn:hover { border-color: var(--accent); }
 .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-danger { background: var(--danger); color: var(--surface); border-color: var(--danger); }
 .btn-ghost { background: transparent; border-color: transparent; }
 .btn-sm { min-height: 36px; padding: 0 var(--s3); font-size: var(--fs-sm); }
 .btn-block { width: 100%; }
