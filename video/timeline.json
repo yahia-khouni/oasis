@@ -1,0 +1,23 @@
+{
+  "fps": 30,
+  "duration": 30,
+  "shots": [
+    { "id": "s1", "t0": 0, "t1": 5, "what": "aerial over the dunes, explorer walking, QrX16 behind" },
+    { "id": "s2", "t0": 5, "t1": 8.5, "what": "side tracking, explorer slows and sways, heat haze" },
+    { "id": "s3", "t0": 8.5, "t1": 13, "what": "phone close-up, alertness drops, alert" },
+    { "id": "s4", "t0": 13, "t1": 17.4, "what": "no network, peer-to-peer pulses phone > QrX16 > CH2019 > camp > Star Command" },
+    { "id": "s5", "t0": 17.4, "t1": 21, "what": "Star Command room, operator sends QrX16" },
+    { "id": "s6", "t0": 21, "t1": 23.8, "what": "QrX16 rolls in, explorer climbs on" },
+    { "id": "s7", "t0": 23.8, "t1": 26.3, "what": "tracking drive to the helicopter pad, helicopter landing" },
+    { "id": "s8", "t0": 26.3, "t1": 30, "what": "end card over the sunset" }
+  ],
+  "voice": [
+    { "file": "l1.wav", "t": 0.5, "text": "Namib. Quarante-sept degrés. Cent vingt et un jours, seul." },
+    { "file": "l2.wav", "t": 5.4, "text": "Sous cette chaleur, la vigilance chute… sans prévenir." },
+    { "file": "l3.wav", "t": 8.7, "text": "Oasis, lui, le détecte : ses réactions ralentissent. Alerte !" },
+    { "file": "l4.wav", "t": 13.4, "text": "Aucun réseau ? Oasis passe d'appareil à appareil, sans serveur." },
+    { "file": "l5.wav", "t": 17.6, "text": "Star Command reçoit l'alerte… et envoie QrX16.", "say": "Star Command reçoit l'alerte… et envoie Q R X seize." },
+    { "file": "l6.wav", "t": 21.3, "text": "Le robot le conduit jusqu'à l'hélisurface. Sain et sauf." },
+    { "file": "l7.wav", "t": 26.5, "text": "Oasis. Même hors réseau, jamais seul." }
+  ]
+}

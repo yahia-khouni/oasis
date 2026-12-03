@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Oasis — TELEVORA</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #fff; }
+  #stage canvas { position: absolute; inset: 0; display: block; }
+  #ov { position: absolute; inset: 0; pointer-events: none; }
+  #ov > * { position: absolute; opacity: 0; }
+  .title { left: 110px; top: 110px; }
+  .title .big { font-size: 112px; font-weight: 800; letter-spacing: 6px; text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+  .title .line { width: 180px; height: 6px; background: #ffb347; margin-top: 18px; border-radius: 3px; }
+  .title .small { font-size: 40px; font-weight: 600; margin-top: 18px; opacity: .9; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+  .chip { left: 50%; top: 90px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 18px 38px; border-radius: 60px;
+          background: rgba(20, 12, 10, .72); border: 3px solid #ff5a4e; font-size: 46px; font-weight: 700; }
+  .lbl { transform: translate(-50%, -100%); padding: 10px 22px; border-radius: 14px; background: rgba(8, 20, 30, .78); border: 2px solid #5ef0ff;
+         font-size: 34px; font-weight: 700; white-space: nowrap; color: #dffcff; }
+  .lbl.red { border-color: #ff5a4e; color: #ffe1dd; }
+  .lbl.gold { border-color: #ffd36e; color: #fff4d8; }
+  .tag { left: 90px; top: 80px; font-size: 38px; font-weight: 700; letter-spacing: 8px; color: #8fe9ff; }
+  .tag span { display: block; font-size: 26px; letter-spacing: 3px; color: #b9d4e0; font-weight: 500; margin-top: 8px; }
+  #sub { left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1500px; text-align: center; font-size: 44px; font-weight: 600; line-height: 1.25;
+         padding: 12px 30px; border-radius: 12px; background: rgba(0,0,0,.55); }
+  #end { inset: 0; background: radial-gradient(ellipse at center, rgba(40,15,5,.55) 0%, rgba(40,15,5,.25) 45%, rgba(0,0,0,0) 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #end .logo { width: 230px; height: 230px; }
+  #end .name { font-size: 150px; font-weight: 800; letter-spacing: 4px; margin-top: 4px; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+  #end .tagline { font-size: 64px; font-weight: 600; margin-top: 6px; text-shadow: 0 4px 24px rgba(0,0,0,.45); }
+  #end .url { margin-top: 38px; font-size: 44px; font-weight: 700; padding: 12px 34px; border-radius: 50px; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.55); }
+  #end .credits { position: absolute; bottom: 34px; font-size: 24px; opacity: .8; letter-spacing: .5px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <div class="title" id="title1"><div class="big">NAMIB</div><div class="line"></div><div class="small">47 °C · sol à 70 °C · aucun réseau</div></div>
+    <div class="chip" id="nonet">
+      <svg width="64" height="54" viewBox="0 0 64 54"><g fill="#ffd2cc"><rect x="2" y="38" width="10" height="14" rx="2"/><rect x="18" y="28" width="10" height="24" rx="2"/><rect x="34" y="16" width="10" height="36" rx="2"/><rect x="50" y="4" width="10" height="48" rx="2" opacity=".35"/></g><line x1="4" y1="4" x2="60" y2="50" stroke="#ff5a4e" stroke-width="7" stroke-linecap="round"/></svg>
+      <span>Aucun réseau</span>
+    </div>
+    <div class="lbl red" id="l-exp">Explorateur</div>
+    <div class="lbl" id="l-qrx">QrX16</div>
+    <div class="lbl" id="l-ch">CH2019</div>
+    <div class="lbl" id="l-camp">Camp</div>
+    <div class="lbl gold" id="l-hq">→ Star Command</div>
+    <div class="lbl gold" id="l-heli">Hélisurface</div>
+    <div class="tag" id="hqtag">STAR COMMAND<span>QG de la mission · pair-à-pair</span></div>
+    <div id="sub"></div>
+    <div id="end">
+      <svg class="logo" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="47" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="3"/>
+        <circle cx="50" cy="40" r="15" fill="#ffd36e"/>
+        <path d="M8 70 Q30 58 50 66 T92 64 L92 80 Q70 96 50 97 Q25 96 8 80 Z" fill="#ff9b54"/>
+        <path d="M50 75 Q48 60 53 47" stroke="#2c5f46" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M53 47 Q42 40 34 46 M53 47 Q46 36 50 30 M53 47 Q60 38 68 41 M53 47 Q64 46 68 54" stroke="#3f8a5f" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="name">Oasis</div>
+      <div class="tagline">Même hors réseau, jamais seul.</div>
+      <div class="url">yahia-khouni.github.io/oasis</div>
+      <div class="credits">Équipe Cods · Nuit de l'Info 2026 · Animation 3D générée en code (Three.js) · Voix : Piper « siwis » (CC BY 4.0) · Musique et sons : Cods</div>
+    </div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

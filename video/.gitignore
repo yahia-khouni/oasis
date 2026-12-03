@@ -1,0 +1,8 @@
+node_modules/
+frames/
+out/
+voice/
+*.wav
+*.mp4
+*.onnx
+*.onnx.json
