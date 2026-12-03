@@ -32,7 +32,10 @@ Le mode est **global** : il continue quand on va sur le Cockpit, la Checklist ou
 ### Accessibilité
 - Messages annoncés aux lecteurs d'écran (`role="alert"` / `aria-live`), titres et boutons réels, navigation au clavier, focus visible et replacé après chaque action du jeu.
 - **`prefers-reduced-motion`** : le tremblement est remplacé par un flash de bordure, le train ne glisse pas.
-- Cibles tactiles ≥ 44 px, contrastes AA dans les deux thèmes, gros chiffres lisibles par un explorateur épuisé ou un enfant.
+- Cibles tactiles ≥ 44 px, gros chiffres lisibles par un explorateur épuisé ou un enfant.
+- **Contrastes WCAG AA vérifiés** sur chaque texte de chaque page, en thème clair et sombre (audit automatique : 0 texte sous 4,5:1, ou 3:1 pour les grands textes). Le mode sombre du tunnel garde donc des textes lisibles.
+- Le **focus clavier reste en place** quand l'écran se met à jour tout seul (traversée, sac partagé avec le QG) ; l'état de la traversée n'est pas relu en boucle par le lecteur d'écran, seuls les événements sont annoncés.
+- La langue de la page (`lang="fr"` / `lang="en"`) suit le passage en anglais et le retour au français, pour que la synthèse vocale prononce correctement.
 - Bilingue **français / anglais** partout, y compris le jeu et le quiz ; un changement de langue au milieu d'une partie **ne perd pas la partie**.
 
 ### Activité en famille (hors ligne, FR/EN)
