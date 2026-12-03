@@ -309,10 +309,39 @@ phone.add(rbox(0.095, 0.19, 0.012, 0.006, P('#20252c', { metalness: 0.85, roughn
 desert.add(phone);
 
 // ---------- QrX16, the 4x4 robot mule (faces +x) ----------
+// desert dust: sand-coloured, matte grime that grows towards the ground (height above the robot's base), broken up by noise
+const DUST = { value: 0 };
+function dusty(mat, amount) {
+  if (q.get('dust') === '0') return mat;
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uDustBase = DUST;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+varying float vDY; varying vec3 vDL;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vDY = (modelMatrix * vec4(transformed, 1.)).y; vDL = position;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vDY; varying vec3 vDL; uniform float uDustBase; float gDust;
+      float dh(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+      float dn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(mix(dh(i), dh(i + vec3(1,0,0)), f.x), mix(dh(i + vec3(0,1,0)), dh(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(dh(i + vec3(0,0,1)), dh(i + vec3(1,0,1)), f.x), mix(dh(i + vec3(0,1,1)), dh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        { float h = vDY - uDustBase; float n = dn(vDL * 9.) * 0.6 + dn(vDL * 31.) * 0.4;
+          gDust = ${amount.toFixed(2)} * (1. - smoothstep(0.15, 1.5, h)) * smoothstep(0.25, 0.75, n + 0.25 * (1. - smoothstep(0., 0.9, h)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.52, 0.36), gDust * 0.75); }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor = mix(roughnessFactor, 0.95, gDust);`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+#ifdef USE_CLEARCOAT
+material.clearcoat *= 1. - gDust;
+#endif`);
+  };
+  return mat;
+}
 function makeQrx() {
   const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
-  const paint = P('#eeebe4', { roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12 }), orange = P('#ff6a1f', { roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-  const dark = M('#24272d', { roughness: 0.45, metalness: 0.6 }), rubber = M('#151517', { roughness: 0.95 }), seatM = P('#30343b', { roughness: 0.6, sheen: 0.4 });
+  const paint = dusty(P('#e9e5dc', { roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.28 }), 0.6), orange = dusty(P('#f2651f', { roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3 }), 0.65);
+  const dark = dusty(M('#24272d', { roughness: 0.5, metalness: 0.55 }), 0.5), rubber = dusty(M('#151517', { roughness: 0.95 }), 0.9), seatM = P('#30343b', { roughness: 0.6, sheen: 0.4 });
   body.add(rbox(2.3, 0.5, 1.25, 0.12, paint, 0, 0.9, 0));
   body.add(rbox(2.36, 0.1, 1.3, 0.04, orange, 0, 0.66, 0));
   body.add(rbox(0.62, 0.42, 1.05, 0.1, dark, 0.78, 1.32, 0));
@@ -334,7 +363,7 @@ function makeQrx() {
   for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.27), P('#ffffff', { map: lt, roughness: 0.35, clearcoat: 1 })); p.position.set(-0.1, 0.9, s * 0.627); if (s < 0) p.rotation.y = Math.PI; body.add(p); }
   const wheels = [];
   for (const wx of [-0.75, 0.75]) for (const wz of [-0.72, 0.72]) {
-    const w = new THREE.Group(); w.position.set(wx, 0.43, wz);
+    const w = new THREE.Group(); w.position.set(wx, 0.43, wz); w.userData.base = V(wx, 0, wz);
     w.add(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.13, 16, 40), rubber));
     for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; const lug = rbox(0.07, 0.05, 0.24, 0.015, rubber, Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0); lug.rotation.z = a + Math.PI / 2; w.add(lug); }
     const hub = cyl(0.2, 0.2, 0.2, orange, 6); hub.rotation.x = Math.PI / 2; w.add(hub);
@@ -754,7 +783,13 @@ function update(t) {
   placeOnGround(qrx.g, st.rPos, st.rDir);
   { const ahead = routeAt(st.sR + 1.0).p, behind = routeAt(st.sR - 1.0).p; qrx.body.rotation.z = Math.atan2(groundH(ahead.x, ahead.z) - groundH(behind.x, behind.z), 2); }
   for (const w of qrx.wheels) w.rotation.z = -st.sR / 0.43;
-  qrx.body.position.y = Math.sin(st.sR * 3.1) * 0.015; qrx.lidar.rotation.y = t * 6;
+  DUST.value = qrx.g.position.y;
+  // per-wheel suspension: each wheel follows the sand under it, the body rolls and heaves with the average
+  { qrx.g.updateMatrixWorld(true); const dy = [];
+    for (const w of qrx.wheels) { const q = qrx.g.localToWorld(w.userData.base.clone()); const d = clamp(groundH(q.x, q.z) - qrx.g.position.y, -0.14, 0.14); w.position.y = 0.43 + d; dy.push(d); }
+    const zs = qrx.wheels.map((w) => w.userData.base.z), side = (sg) => dy.filter((_, i) => Math.sign(zs[i]) === sg).reduce((a, b) => a + b, 0) / 2;
+    qrx.body.rotation.x = -Math.atan2(side(1) - side(-1), 1.44); qrx._heave = dy.reduce((a, b) => a + b, 0) / 4 * 0.6; }
+  qrx.body.position.y = Math.sin(st.sR * 3.1) * 0.015 + qrx._heave; qrx.lidar.rotation.y = t * 6;
   qrx.beacon.material.emissiveIntensity = t > 19.6 ? (Math.floor(t * 4) % 2 ? 10 : 1) : 4;
 
   // ---- explorer ----
