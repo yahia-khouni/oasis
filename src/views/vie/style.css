@@ -1,0 +1,8 @@
+.view-vie > * + * { margin-top: var(--s4); }
+.vie-score .big small { font-size: var(--fs-md); color: var(--ink-2); font-weight: 600; }
+.vie-score > * + * { margin-top: var(--s3); }
+.vie-check { padding: var(--s3); border-radius: var(--r1); background: var(--warn-bg); color: var(--warn); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.vie-test { border: 0; border-radius: var(--r3); padding: var(--s5); text-align: center; background: var(--surface); color: var(--ink); width: min(92vw, 360px); }
+.vie-test::backdrop { background: rgb(0 0 0 / .6); }
+.vie-dot { width: 160px; height: 160px; border-radius: 50%; border: 0; background: var(--danger); margin: var(--s3) auto; display: block; cursor: pointer; }
+.vie-dot.go { background: var(--ok); }

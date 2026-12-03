@@ -37,15 +37,17 @@ function renderChips() {
 }
 
 export const ui = {
-  alert({ level = 'info', title = '', body = '', vibrate = level === 'danger', sound = level === 'danger' } = {}) {
+  alert({ level = 'info', title = '', body = '', vibrate = level === 'danger', sound = level === 'danger', action = null } = {}) {
     const box = document.getElementById('alerts');
     if (!box) return;
     const a = document.createElement('div');
     a.className = `alert alert-${level}`;
     a.setAttribute('role', level === 'info' ? 'status' : 'alert');
     a.innerHTML = `<div class="alert-text"><strong>${esc(title)}</strong>${body ? `<span>${esc(body)}</span>` : ''}</div>
-      <button type="button" class="btn btn-ghost btn-sm" aria-label="${t('close')}">✕</button>`;
-    a.querySelector('button').onclick = () => a.remove();
+      ${action ? `<a class="btn btn-sm btn-primary" href="${esc(action.href)}">${esc(action.label)}</a>` : ''}
+      <button type="button" class="btn btn-ghost btn-sm" data-close aria-label="${t('close')}">✕</button>`;
+    a.querySelector('[data-close]').onclick = () => a.remove();
+    a.querySelector('a')?.addEventListener('click', () => a.remove());
     box.prepend(a);
     while (box.children.length > 3) box.lastElementChild.remove();
     if (level === 'info') setTimeout(() => a.remove(), 8000);

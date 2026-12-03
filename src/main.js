@@ -31,6 +31,8 @@ startRouter();
 
 // P2P after the first render, so the page shows immediately even if relays are slow.
 setTimeout(() => import('./core/p2p.js').then((m) => m.startP2P()).catch((e) => console.warn('[p2p]', e)), 0);
+// Automatic alertness monitoring on the explorer's device (Télé-assistance vie).
+setTimeout(() => import('./views/vie/monitor.js').then((m) => m.startMonitor()).catch((e) => console.warn('[vie]', e)), 0);
 
 // Debug handle for tests and demos: open the app with ?debug
 if (new URLSearchParams(location.search).has('debug')) {
