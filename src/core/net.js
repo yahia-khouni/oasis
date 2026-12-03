@@ -18,6 +18,15 @@ addEventListener('offline', () => { real = 'offline'; fire(); });
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Gzip size of a text (same definition as our own files' weights); raw size if unsupported. */
+async function gzipLength(text) {
+  const raw = new TextEncoder().encode(text);
+  try {
+    const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));
+    return (await new Response(stream).arrayBuffer()).byteLength;
+  } catch { return raw.length; }
+}
+
 export const net = {
   state,
   isSimulated: () => sim !== null,
@@ -35,13 +44,14 @@ export const net = {
       await wait(1500);
       if (Math.random() < 0.4) throw new Error('degraded network');
     }
+    const startedAt = performance.now(); // EROOM: bytes belong to the page that asked for them
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeout);
     try {
       const res = await fetch(url, { signal: ctl.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
-      addManualWeight(url, new TextEncoder().encode(text).length);
+      gzipLength(text).then((n) => addManualWeight(url, n, startedAt));
       return JSON.parse(text);
     } finally {
       clearTimeout(timer);

@@ -20,7 +20,13 @@ let scheduled = false;
 
 try { performance.setResourceTimingBufferSize(2000); } catch {}
 
-const size = (e) => e.encodedBodySize || e.decodedBodySize || 0;
+// Reference (gzip) sizes of our own built files, see vite.config.js. Other resources: measured size.
+let table = {};
+try { table = JSON.parse(document.getElementById('oasis-sizes')?.textContent || '{}'); } catch {}
+const size = (e) => {
+  const file = e.name.split('?')[0].split('#')[0].split('/').pop();
+  return table[file] ?? (e.encodedBodySize || e.decodedBodySize || 0);
+};
 
 function entries() {
   const nav = performance.getEntriesByType('navigation')[0];
@@ -71,8 +77,8 @@ export function addOfflineBytes(bytes) {
   schedule();
 }
 
-export function addManualWeight(url, bytes) {
-  manual.push({ t: performance.now(), url, bytes });
+export function addManualWeight(url, bytes, t = performance.now()) {
+  manual.push({ t, url, bytes });
   schedule();
 }
 

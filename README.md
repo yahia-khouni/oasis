@@ -96,12 +96,25 @@ Un **mode Traversée** joue les 35 minutes sous la Manche (en 3 min 30, ou en te
 
 ## Défi EROOM
 
-- Le bandeau en bas de l’écran affiche en permanence **le poids de la page courante** et **le poids total de la session**, et indique pour chaque changement de page si la règle est respectée (✓/✗).
-- **Poids d’une page :** la taille de **toutes les ressources demandées pendant qu’elle est affichée, même servies par le cache** (le cache ne rend pas une page « gratuite »). Le bandeau montre à part ce qui a réellement circulé sur le réseau.
-- **Règle :** chaque page pèse au plus **⅔ de la précédente**, ou moins que notre **seuil** : _fixé dans la nuit d’après nos mesures_.
-- **Comment on tient la règle :** chaque page est un fragment chargé à la demande ; ce qui est déjà chargé ne l’est jamais deux fois ; chaque page existe en **version complète** et en **version sobre**, choisie automatiquement pour tenir le budget (on peut demander la version complète, signalée comme telle).
-- **Première page non gonflée :** pas de vidéo intégrée, polices système, pas d’image décorative.
-- _Tableau des mesures : ajouté dans la nuit._
+- Le bandeau en bas de l’écran affiche en permanence **le poids de la page courante** et **le poids total de la session**, et indique pour chaque changement de page si la règle est respectée (✓/✗). Le « ? » explique la mesure.
+- **Notre seuil : 10 Ko.** Chaque page pèse au plus **⅔ de la précédente**, ou au plus 10 Ko.
+- **Poids d’une page :** toutes les ressources demandées pendant qu’elle est affichée, **comptées à leur taille compressée (gzip, telle que le serveur les envoie), même si elles viennent du cache ou du service worker**. Le cache ne rend donc jamais une page « gratuite ». La taille gzip de chacun de nos fichiers est calculée au moment de la construction et intégrée à la page ; les données tierces (météo) sont comptées à leur taille gzip, sur la page qui les a demandées. Le bandeau montre à part ce qui a réellement circulé sur le réseau.
+- **Comment on tient la règle :** chaque page est un fragment chargé à la demande, et ce qui est déjà chargé ne l’est jamais deux fois. Chaque page existe en **version complète** et en **version sobre** (sans carte détaillée ni graphique, par exemple), choisie automatiquement pour tenir le budget ; on peut demander la version complète, signalée comme telle.
+- **Première page non gonflée :** polices système, aucune image décorative, vidéo non intégrée (simple lien). Elle pèse 75 Ko, dont 54 Ko pour la bibliothèque pair-à-pair, chargée une seule fois pour toute la session.
+- **Hors ligne :** rien n’est téléchargé en cachette ; « Préparer la sortie » télécharge le reste à la demande, et ce volume est affiché à part dans le total de la session.
+- Une session complète (les 7 pages) pèse environ **110 Ko**.
+
+**Mesures** (site en ligne, deux parcours dans des ordres différents) :
+
+| Parcours A | Poids | Budget | | Parcours B | Poids | Budget | |
+|---|---|---|---|---|---|---|---|
+| Mission | 75 Ko | référence | | Mission | 75 Ko | référence | |
+| Cockpit | 11 Ko | 50 Ko | ✓ | Vie | 3,9 Ko | 50 Ko | ✓ |
+| Checklist | 5,7 Ko | 10 Ko | ✓ | Star Command | 6,2 Ko | 10 Ko | ✓ |
+| Vie | 3,9 Ko | 10 Ko | ✓ | Robots | 2,9 Ko | 10 Ko | ✓ |
+| Star Command | 6,2 Ko | 10 Ko | ✓ | Traversée | 6,4 Ko | 10 Ko | ✓ |
+| Traversée | 6,4 Ko | 10 Ko | ✓ | Checklist | 7,8 Ko | 10 Ko | ✓ |
+| Robots | 2,9 Ko | 10 Ko | ✓ | Cockpit (version sobre) | 7,3 Ko | 10 Ko | ✓ |
 
 ---
 

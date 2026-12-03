@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { gzipSync } from 'node:zlib';
 
 // base './' : relative URLs, so the same build works on GitHub Pages (/oasis/)
 // and at the root of the dRAMe Docker image.
@@ -14,8 +15,32 @@ function precacheList() {
   };
 }
 
+// EROOM: the gzip size of every built file, inlined in index.html. The counter counts each file at
+// this weight whether it comes from the network, the HTTP cache or the service worker (which hands
+// files back uncompressed), so a page always weighs the same and the cache never makes it "free".
+function sizeTable() {
+  return {
+    name: 'oasis-size-table',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const sizes = {};
+        for (const [file, out] of Object.entries(ctx.bundle)) {
+          const src = out.type === 'chunk' ? out.code : out.source;
+          if (src == null || file.endsWith('.html')) continue;
+          sizes[file.split('/').pop()] = gzipSync(typeof src === 'string' ? Buffer.from(src) : Buffer.from(src)).length;
+        }
+        return html.replace('</head>', `<script type="application/json" id="oasis-sizes">${JSON.stringify(sizes)}</script>
+</head>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [precacheList()],
+  plugins: [precacheList(), sizeTable()],
   base: './',
   build: {
     target: 'es2022',
