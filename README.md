@@ -16,11 +16,12 @@ Oasis est une application web **statique, local-first et pair-à-pair**, bilingu
 ## Essayer en 2 minutes (pour le jury)
 
 1. Ouvrez l’application. Le bandeau en bas (EROOM) affiche le poids de chaque page.
-2. **Vie** → bouton **« Chute »** (démonstration) : le score de vigilance chute, Oasis propose un test de réflexes ; sans réponse en 30 s, **Star Command est alerté et le robot QrX16 est envoyé automatiquement**.
-3. **Mission → « QG ↗ »** ouvre **Star Command** dans un nouvel onglet (même code de salle). Pour un vrai test pair-à-pair, ouvrez ce lien sur **un autre appareil ou dans une fenêtre de navigation privée**. Le QG voit l’explorateur en direct, acquitte les alertes, ajoute des étapes et des dangers au plan de sortie, envoie des consignes.
-4. Depuis Star Command, **« Lien robot »** ouvre l’ordinateur de bord des robots **QrX16** et **CH2019** : donnez un ordre au QrX16 depuis le QG, et regardez CH2019 signaler un serpent.
-5. **Traversée** → **« Lancer le mode Traversée »** (ajoutez `?speed=60` à l’adresse pour tout voir en 35 s) : remous, tunnel (mode sombre, réseau coupé), contrôle britannique (anglais), pause en famille (jeu et quiz), retour côté français.
-6. **Mission → « Préparer la sortie »**, puis coupez le réseau et rechargez : tout fonctionne hors ligne.
+2. **Cockpit → « ▶ Scène du sujet (47 °C) »** rejoue la scène d’ouverture du sujet (11 h, 47 °C) : verdict **« ⛔ Reporter la sortie »** et meilleure heure de départ, même si vous testez de nuit.
+3. **Vie** → bouton **« Chute »** (démonstration) : le score de vigilance chute, Oasis propose un test de réflexes ; sans réponse en 30 s, **Star Command est alerté et le robot QrX16 est envoyé automatiquement**.
+4. **Mission → « QG ↗ »** ouvre **Star Command** dans un nouvel onglet (même code de salle). Pour un vrai test pair-à-pair, ouvrez ce lien sur **un autre appareil ou dans une fenêtre de navigation privée**. Le QG voit l’explorateur en direct, acquitte les alertes, ajoute des étapes et des dangers au plan de sortie, envoie des consignes.
+5. Depuis Star Command, **« Lien robot »** ouvre l’ordinateur de bord des robots **QrX16** et **CH2019** : donnez un ordre au QrX16 depuis le QG, et regardez CH2019 signaler un serpent.
+6. **Traversée** → **« Lancer le mode Traversée »** (ajoutez `?speed=60` à l’adresse pour tout voir en 35 s) : remous, tunnel (mode sombre, réseau coupé), contrôle britannique (anglais), pause en famille (jeu et quiz), retour côté français.
+7. **Mission → « Préparer la sortie »**, puis coupez le réseau et rechargez : tout fonctionne hors ligne.
 
 ---
 
