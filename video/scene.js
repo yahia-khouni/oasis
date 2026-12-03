@@ -463,7 +463,7 @@ function robotS(t) {
   if (t < 21) return E0 + sOf(t) - 16;
   if (t < 22.3) return lerp(eStop - 16, eStop - 1.9, ease((t - 21) / 1.3));
   if (t < DRIVE0) return eStop - 1.9;
-  return lerp(eStop - 1.9, routeLen - 0.5, ease((t - DRIVE0) / (DRIVE1 - DRIVE0)));
+  return lerp(eStop - 1.9, routeLen - 10.5, ease((t - DRIVE0) / (DRIVE1 - DRIVE0)));
 }
 function placeOnGround(obj, p, d, lift = 0) { obj.position.set(p.x, groundH(p.x, p.z) + lift, p.z); obj.rotation.set(0, Math.atan2(-d.z, d.x), 0); }
 
