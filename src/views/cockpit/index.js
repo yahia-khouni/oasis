@@ -109,7 +109,7 @@ export function mount(root, ctx) {
   const seen = new Set();
   ctx.store.get('cockpit:alerted').then((a) => (a || []).forEach((k) => seen.add(k))).catch(() => {});
   function once(key, alert) {
-    if (!settled || seen.has(key)) return; // never banner on the instant (stale/simulated) first paint
+    if (!settled || wx.src === 'sim' || seen.has(key)) return; // never banner on stale first paint or simulated data
     seen.add(key);
     ctx.store.set('cockpit:alerted', [...seen].slice(-50)).catch(() => {});
     ctx.ui.alert(alert);
@@ -134,7 +134,8 @@ export function mount(root, ctx) {
       const d = Math.round(distBearing(pos, z).km * 1000);
       const title = t('snake', { d: nf(d) }), body = t('snakeBody', { by: z.text ? z.text : 'CH2019' });
       items.push([z.level === 'danger' ? 'danger' : 'warn', '🐍', title, body]);
-      once('snake:' + z.id + ':' + z._at, { level: 'danger', title, body, vibrate: true, sound: true });
+      // Core already banners the robot's/HQ's companion alert ('a-' + hazard id): no second banner then.
+      if (!shared.get('alerts', 'a-' + z.id)) once('snake:' + z.id + ':' + z._at, { level: 'danger', title, body, vibrate: true, sound: true });
     }
     const risk = wx && heatRisk(wx, shared.get('vitals', 'explorer'));
     if (risk && risk.verdict === 'postpone') {

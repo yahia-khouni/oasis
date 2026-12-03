@@ -77,7 +77,7 @@ export async function quickWeather(ctx) {
 export async function loadWeather(ctx, force = false) {
   const cached = await ctx.store.get(KEY).catch(() => null);
   const fresh = cached && Date.now() - cached.at < 15 * 60e3;
-  if (cached && fresh && !force) return { ...cached, src: 'live' };
+  if (cached && fresh && !force && ctx.net.state() === 'online') return { ...cached, src: 'live' };
   if (ctx.net.state() !== 'offline') {
     try {
       const wx = { at: Date.now(), ...normalize(await ctx.net.json(URL_WX, { timeout: 5000 })) };
