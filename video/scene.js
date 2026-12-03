@@ -227,6 +227,46 @@ function posePerson(Pp, { phase = 0, amp = 0, sway = 0, sit = 0, phoneArm = 0, d
 }
 const explorer = makePerson(); desert.add(explorer.g);
 
+// ---------- the realistic explorer (rigged CC0 human, dressed in code) ----------
+const NEWCHAR = q.get('char') !== 'old';
+let hero = null, vWalk = 1.2, sitOff = V(0, 0.5, 0), HM = null;
+if (NEWCHAR) {
+  HM = await import('./hero.js');
+  hero = HM.makeHuman({ shirt: '#e3d5b8', pants: '#8a7451', boot: '#4a3426', belt: '#4e3626', sleeve: 0.47 });
+  desert.add(hero.g); explorer.g.visible = false;
+  hero.pose({ Idle_Loop: 1 }, { Idle_Loop: 0 }); hero.g.updateMatrixWorld(true);
+  { const v = V(0, 0, 0); for (const n of ['spine_03', 'Head', 'neck_01', 'pelvis']) { hero.bone(n).getWorldPosition(v); console.log('bone', n, v.x.toFixed(2), v.y.toFixed(2), v.z.toFixed(2)); } }
+  const fab = (c) => new THREE.MeshPhysicalMaterial({ color: col(c), roughness: 0.88, sheen: 0.7, sheenRoughness: 0.55, sheenColor: col('#fff3e0') });
+  const bw = (n) => hero.bone(n).getWorldPosition(V(0, 0, 0)); const Hd = bw('Head'), Nk = bw('neck_01'), Sp = bw('spine_03');
+  const put = (bone, mesh, p) => { mesh.position.copy(p); mesh.castShadow = mesh.receiveShadow = true; hero.g.add(mesh); hero.bone(bone).attach(mesh); return mesh; };
+  const hatM = fab('#d8c49a'); hatM.side = THREE.DoubleSide;
+  const prof = [[0, 0.15], [0.1, 0.145], [0.125, 0.11], [0.13, 0.03], [0.2, 0.01], [0.3, -0.01], [0.305, -0.02], [0.2, 0.0], [0.13, 0.02], [0, 0.03]].map(([a, b]) => new THREE.Vector2(a, b));
+  put('Head', new THREE.Mesh(new THREE.LatheGeometry(prof, 48), hatM), Hd.clone().add(V(0.01, 0.105, 0)));
+  put('Head', cyl(0.132, 0.132, 0.035, M('#6b3f24'), 32), Hd.clone().add(V(0.01, 0.15, 0)));
+  put('Head', rbox(0.03, 0.038, 0.15, 0.012, P('#0d0f12', { metalness: 0.9, roughness: 0.08, clearcoat: 1 })), Hd.clone().add(V(0.1, 0.06, 0)));
+  { const sc = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.038, 10, 24), fab('#2f7f8f')); sc.rotation.x = Math.PI / 2; put('neck_01', sc, Nk.clone().add(V(0, 0.02, 0))); }
+  const red = fab('#b8412a');
+  put('spine_03', rbox(0.3, 0.58, 0.4, 0.07, red), Sp.clone().add(V(-0.29, -0.08, 0)));
+  put('spine_03', rbox(0.28, 0.12, 0.38, 0.05, fab('#93321f')), Sp.clone().add(V(-0.28, 0.26, 0)));
+  { const roll = cyl(0.09, 0.09, 0.48, fab('#35617d'), 20); roll.rotation.x = Math.PI / 2; put('spine_03', roll, Sp.clone().add(V(-0.3, 0.37, 0))); }
+  put('spine_03', cyl(0.045, 0.045, 0.22, P('#b8c8d2', { metalness: 0.9, roughness: 0.25 }), 16), Sp.clone().add(V(-0.3, -0.27, 0.23)));
+  for (const z of [-0.1, 0.1]) put('spine_03', rbox(0.025, 0.42, 0.05, 0.01, M('#2b2b2b')), Sp.clone().add(V(0.13, 0.0, z)));
+  vWalk = HM.clipSpeed(hero, 'Walk_Loop');
+  hero.pose({ Sitting_Idle_Loop: 1 }, { Sitting_Idle_Loop: 0 }); hero.g.updateMatrixWorld(true); hero.bone('pelvis').getWorldPosition(sitOff);
+  console.log('hero ready, walk speed', vWalk.toFixed(2), 'sit pelvis', sitOff.x.toFixed(2), sitOff.y.toFixed(2), sitOff.z.toFixed(2));
+}
+function poseHero(t) {
+  const wWalk = t < 9.6 ? clamp(speedAt(t) / 0.45) : 0;
+  const wPhone = sstep(8.3, 8.9, t) * (1 - sstep(13.9, 14.4, t));
+  const wKneel = sstep(14.0, 15.1, t) * (1 - sstep(22.55, 22.6, t));
+  const wSit = sstep(22.55, 22.6, t);
+  const k0 = (1 - wPhone) * (1 - wKneel) * (1 - wSit), kPh = wPhone * (1 - wKneel) * (1 - wSit), kKn = wKneel * (1 - wSit);
+  const dK = HM.clipDuration('Fixing_Kneeling');
+  hero.pose({ Walk_Loop: k0 * wWalk + 1e-4, Idle_Loop: k0 * (1 - wWalk), Idle_Torch_Loop: kPh, Fixing_Kneeling: kKn, Sitting_Idle_Loop: wSit },
+    { Walk_Loop: sOf(t) / vWalk, Idle_Loop: t, Idle_Torch_Loop: 0.4 + t * 0.35, Fixing_Kneeling: dK * 0.3 + Math.max(0, t - 14.5) * 0.12, Sitting_Idle_Loop: t });
+  return wPhone;
+}
+
 // phone (screen faces local +z)
 const phoneCanvas = document.createElement('canvas'); phoneCanvas.width = 540; phoneCanvas.height = 1080;
 const phoneTex = new THREE.CanvasTexture(phoneCanvas); phoneTex.colorSpace = THREE.SRGBColorSpace; phoneTex.anisotropy = 16;
@@ -478,6 +518,10 @@ const TABLE = V(0, 0, 3.1);
   operator2 = makePerson({ hat: false, pack: false, shirt: '#3a2f4d', pants: '#1b2533', skin: '#c28d6a' });
   operator2.g.position.set(TABLE.x - 1.85, 0, TABLE.z + 0.5); operator2.g.rotation.y = -0.15; hq.add(operator2.g);
   posePerson(operator2, {});
+  if (NEWCHAR) {
+    for (const [old, c] of [[operator, { shirt: '#22344a', pants: '#1a2230', boot: '#111', belt: '#111', sleeve: 0.9 }], [operator2, { shirt: '#3a2f4d', pants: '#1a2230', boot: '#111', belt: '#111', sleeve: 0.9 }]]) {
+      const h = HM.makeHuman(c); h.g.position.copy(old.g.position); h.g.rotation.copy(old.g.rotation); hq.add(h.g); old.g.visible = false; old.h = h; }
+  }
 }
 
 // ---------- 2D screens ----------
@@ -661,7 +705,14 @@ function update(t) {
   const sway = Math.sin(t * 2.3) * 0.07 * swayK + Math.sin(t * 5.1) * 0.02 * swayK;
   const phoneArm = sstep(8.3, 8.6, t) * (1 - sstep(13.8, 14.4, t));
   posePerson(explorer, { phase, amp: walkAmp, sway, sit, phoneArm, drop: lerp(0.8, 0.42, climb), kneeSit: lerp(-0.3, -1.45, climb) });
-  if (t < 22.6) placeOnGround(explorer.g, st.ePos, st.eDir);
+  const actor = hero ? hero.g : explorer.g; if (hero) poseHero(t);
+  if (t < 22.6) { placeOnGround(actor, st.ePos, st.eDir); if (hero) actor.rotation.x = sway * 0.6; }
+  else if (hero) {
+    qrx.g.updateMatrixWorld(true); const seat = qrx.seatLocal.clone(); qrx.g.localToWorld(seat);
+    const yaw = Math.atan2(-st.rDir.z, st.rDir.x); const off = sitOff.clone().applyAxisAngle(V(0, 1, 0), yaw);
+    const ground = V(st.ePos.x, groundH(st.ePos.x, st.ePos.z), st.ePos.z);
+    actor.position.copy(ground).lerp(seat.sub(off).add(V(0, 0.04, 0)), climb); actor.position.y += Math.sin(climb * Math.PI) * 0.45; actor.rotation.set(0, yaw, 0);
+  }
   else {
     qrx.g.updateMatrixWorld(true); const seat = qrx.seatLocal.clone(); qrx.g.localToWorld(seat);
     const ground = V(st.ePos.x, groundH(st.ePos.x, st.ePos.z), st.ePos.z);
@@ -687,7 +738,7 @@ function update(t) {
   // ---- phone in the right hand ----
   explorer.g.updateMatrixWorld(true);
   const showPhone = phoneArm > 0.05; phone.visible = showPhone;
-  if (showPhone) { explorer.hands[1].getWorldPosition(handW); phone.position.copy(handW); phone.position.y += 0.1 + (t > 10.4 && t < 12.4 ? Math.sin(t * 90) * 0.003 : 0); drawPhone(t); }
+  if (showPhone) { if (hero) { hero.g.updateMatrixWorld(true); hero.bone('hand_l').getWorldPosition(handW); handW.y -= 0.02; } else explorer.hands[1].getWorldPosition(handW); phone.position.copy(handW); phone.position.y += (hero ? 0.07 : 0.1) + (t > 10.4 && t < 12.4 ? Math.sin(t * 90) * 0.003 : 0); drawPhone(t); }
 
   // ---- peer-to-peer links ----
   const phoneP = showPhone ? phone.position.clone() : st.ePos.clone().add(V(0, 1.2, 0));
@@ -736,6 +787,7 @@ function update(t) {
         const qp = t > 19.55 ? st.rPos.clone().lerp(st.ePos, sstep(19.6, 21, t) * 0.6) : st.rPos; hm.qrx.position.copy(hm.toHolo(qp)); hm.camp.position.copy(hm.toHolo(CAMP)); hm.pad.position.copy(hm.toHolo(PAD));
         const pk = (t * 1.5) % 1; hm.ring.position.copy(hm.exp.position); hm.ring.scale.setScalar(0.02 + pk * 0.16); hm.ring.material.opacity = 1 - pk; holo.rotation.y = 0.35 - (t - 17.4) * 0.08; }
       posePerson(operator, { point: sstep(18.3, 18.8, t) });
+      if (operator.h) { const wi = sstep(18.2, 18.6, t) * (1 - sstep(19.6, 20.1, t)); operator.h.pose({ Idle_Loop: 1 - wi, Interact: wi }, { Idle_Loop: t, Interact: (t - 18.2) * 0.9 }); operator2.h.pose({ Idle_Talking_Loop: 1 }, { Idle_Talking_Loop: t }); }
       break; }
     case 's6': { const k = (t - 21) / 2.8; pos = E.clone().add(V(lerp(4.8, 3.9, k), lerp(0.35, 0.75, k), lerp(4.2, 3.8, k))).add(shake(t, 0.025)); look = E.clone().add(V(-2.6 + k * 2.2, 0.95, 0));
       fov = 38; focus = pos.distanceTo(st.rPos.clone().add(V(0, 1, 0))); ap = 0.0006; heat = 0.12; break; }
@@ -776,11 +828,14 @@ function update(t) {
 for (const v of TL.voice) v.dur = v.dur || 3.2;
 try { const d = await (await fetch('./out/voice-durations.json')).json(); for (const v of TL.voice) if (d[v.file]) v.dur = d[v.file]; } catch { /* defaults */ }
 
+const HAL = [[0.5, 0.333], [0.25, 0.667], [0.75, 0.111], [0.125, 0.444], [0.625, 0.778], [0.375, 0.222], [0.875, 0.556], [0.0625, 0.889]];
 function renderAt(t) {
   renderer.setRenderTarget(accRT); renderer.setClearColor(0x000000, 0); renderer.clear();
   for (let i = 0; i < MB; i++) {
     const ts = MB > 1 ? t + ((i + 0.5) / MB - 0.5) * SHUTTER : t;
-    update(ts); composer.render();
+    update(ts);
+    if (MB > 1) { const [hx, hy] = HAL[i % HAL.length]; camera.setViewOffset(W, H, hx - 0.5, hy - 0.5, W, H); }
+    composer.render(); camera.clearViewOffset();
     addQ.material.uniforms.tDiffuse.value = composer.readBuffer.texture; addQ.material.uniforms.uW.value = 1 / MB;
     renderer.setRenderTarget(accRT); renderer.autoClear = false; addQ.render(renderer); renderer.autoClear = true;
   }

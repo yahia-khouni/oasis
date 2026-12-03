@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="margin:0;background:#888"><div id="stage" style="width:1920px;height:1080px"></div>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import * as SU from 'three/addons/utils/SkeletonUtils.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1920, 1080); document.getElementById('stage').append(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#9aa'); sc.add(new THREE.HemisphereLight('#fff', '#654', 2)); const dl = new THREE.DirectionalLight('#fff', 2); dl.position.set(2, 4, 5); sc.add(dl);
+const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 100);
+const gl = new GLTFLoader(); const [c, a] = await Promise.all([gl.loadAsync('./assets/ubc/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf'), gl.loadAsync('./assets/ual/Unreal-Godot/UAL1_Standard.glb')]);
+const info = []; c.scene.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); info.push(o.name + ' ' + JSON.stringify(o.geometry.boundingBox.min) + JSON.stringify(o.geometry.boundingBox.max) + ' skinned=' + !!o.isSkinnedMesh + ' mat=' + o.material.name); } if (o.scale.x !== 1 || o.rotation.x) info.push('node ' + o.name + ' s=' + o.scale.x.toFixed(3) + ' rx=' + o.rotation.x.toFixed(2)); });
+const clips = (new URLSearchParams(location.search).get('clips') || 'Walk_Loop,Idle_Torch_Loop,Crouch_Idle_Loop,Sitting_Idle_Loop,Driving_Loop,Fixing_Kneeling').split(',');
+clips.forEach((n, i) => { const m = SU.clone(c.scene); m.position.x = (i - (clips.length - 1) / 2) * 1.1; m.rotation.y = 0.6; sc.add(m); const mx = new THREE.AnimationMixer(m); const cl = THREE.AnimationClip.findByName(a.animations, n); const ac = mx.clipAction(cl); ac.play(); ac.time = cl.duration * 0.3; mx.update(0); });
+const box = new THREE.Box3().setFromObject(sc); info.push('scene box ' + JSON.stringify(box.min) + JSON.stringify(box.max));
+cam.position.set(0, (box.max.y) * 0.55, 9); cam.lookAt(0, box.max.y * 0.45, 0); r.render(sc, cam);
+window.INFO = info.join('\n'); window.sceneReady = true; window.renderTime = () => 0;
+</script></body></html>

@@ -11,3 +11,5 @@ Everything in Oasis is made by team Cods unless listed here. Only royalty-free r
 | Piper (text-to-speech engine) | Michael Hansen / Open Home Foundation | GPL-3.0 (tool only, not shipped) | video build only |
 | three.js (3D engine) | three.js authors | MIT | video build only |
 | Puppeteer, ffmpeg-static (rendering, encoding) | Google / FFmpeg authors | Apache-2.0 / GPL (tools only) | video build only |
+| Universal Base Characters + Universal Animation Library (rigged human and animations) | Quaternius | CC0 | TELEVORA video |
+| Sand textures (sand_03, aerial_sand), boulders, dead tree | Poly Haven | CC0 | TELEVORA video |

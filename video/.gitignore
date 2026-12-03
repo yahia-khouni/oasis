@@ -6,3 +6,4 @@ voice/
 *.mp4
 *.onnx
 *.onnx.json
+assets/
