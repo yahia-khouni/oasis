@@ -1,6 +1,7 @@
 // Checklist & sorties: recurring protocols checked against the mission specs, and outing preparation. Owner: Asma.
 import './style.css';
 import { quickWeather, heatRisk } from '../cockpit/wx.js';
+import { keepFocus } from './focus.js';
 
 export const strings = {
   fr: {
@@ -75,9 +76,9 @@ export function mount(root, ctx) {
   if (['out', 'tasks'].includes(ctx.params?.get('tab'))) tab = ctx.params.get('tab');
 
   root.innerHTML = `<h1>${t('title')}</h1>
-    <div class="cluster checklist-tabs" role="tablist">
-      <button type="button" role="tab" class="btn" data-tab="out">${t('tabOut')}</button>
-      <button type="button" role="tab" class="btn" data-tab="tasks">${t('tabTasks')} <span class="badge" data-count></span></button>
+    <div class="cluster checklist-tabs" role="group" aria-label="${t('title')}">
+      <button type="button" class="btn" data-tab="out">${t('tabOut')}</button>
+      <button type="button" class="btn" data-tab="tasks">${t('tabTasks')} <span class="badge" data-count></span></button>
     </div>
     <div data-body></div>`;
   const body = root.querySelector('[data-body]');
@@ -170,12 +171,14 @@ export function mount(root, ctx) {
   }
 
   function render() {
-    if (!alive) return;
+    if (alive) keepFocus(root, draw);
+  }
+  function draw() {
     // Keep open <details> and focus across re-renders.
     const open = [...body.querySelectorAll('details[open]')].map((d) => d.dataset.id || 'other');
     const typed = {};
     body.querySelectorAll('details[data-id] [data-val]').forEach((i) => { if (i.value) typed[i.closest('details').dataset.id] = i.value; });
-    root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
     tab === 'out' ? renderOut() : renderTasks();
     body.querySelectorAll('details').forEach((d) => { if (open.includes(d.dataset.id || 'other')) d.open = true; });
     for (const [id, v] of Object.entries(typed)) { const i = body.querySelector(`details[data-id="${CSS.escape(id)}"] [data-val]`); if (i) i.value = v; }

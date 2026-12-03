@@ -1,6 +1,7 @@
 // Traversée sous la Manche (Getlink challenge): crossing mode control, family activity, jury panel. Owner: Asma.
 import './style.css';
 import * as mode from './mode.js';
+import { keepFocus } from '../checklist/focus.js';
 
 export const strings = {
   fr: {
@@ -53,7 +54,7 @@ export function mount(root, ctx) {
 
   root.innerHTML = `<h1>${t('title')}</h1>
     <p class="muted">${t('intro')}</p>
-    <section class="card stack trav-state" data-state aria-live="polite"></section>
+    <section class="card stack trav-state" data-state></section>
     <section class="card stack" aria-labelledby="tr-w"><h2 id="tr-w" class="trav-h2">${t('works')}</h2>
       <ul class="list"><li><a href="#/cockpit">${t('w1')}</a></li><li><a href="#/checklist">${t('w2')}</a></li><li><a href="#/vie">${t('w3')}</a></li><li>${t('w4')}</li></ul></section>
     <section class="card stack" aria-labelledby="tr-f"><h2 id="tr-f" class="trav-h2">🎲 ${t('family')}</h2>
@@ -70,9 +71,12 @@ export function mount(root, ctx) {
   const $ = (s) => root.querySelector(s);
 
   function renderState() {
-    if (!alive) return;
+    if (alive) keepFocus(root, drawState);
+  }
+  let lastHtml = '';
+  function drawState() {
     const st = mode.state(), s = net.state();
-    const el = $('[data-state]');
+    const el = { set innerHTML(h) { if (h !== lastHtml) { lastHtml = h; $('[data-state]').innerHTML = h; } } };
     if (preparing) {
       el.innerHTML = `<p><b>${t('preparing', preparing)}</b></p><div class="meter ok"><span style="width:${preparing.total ? (preparing.done / preparing.total) * 100 : 5}%"></span></div>`;
     } else if (st.on) {

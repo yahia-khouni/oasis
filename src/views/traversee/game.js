@@ -69,14 +69,14 @@ function render() {
   if (!view) return;
   const { el, lang } = view, s = S[lang] || S.fr, L = (x) => x[lang] || x.fr;
   if (g.phase === 'intro') {
-    el.innerHTML = `<h2>${s.title}</h2><p>${fill(s.rules, { kg: MAX, s: SECS })}</p>
+    el.innerHTML = `<h3>${s.title}</h3><p>${fill(s.rules, { kg: MAX, s: SECS })}</p>
       ${g.best ? `<p class="small">${fill(s.best, { n: g.best })}</p>` : ''}
       <button type="button" class="btn btn-primary btn-block" data-g="play">${s.play}</button>`;
     return;
   }
   if (g.phase === 'play') {
     const w = weight();
-    el.innerHTML = `<h2>${s.title}</h2>
+    el.innerHTML = `<h3>${s.title}</h3>
       <div class="row trav-hud"><b class="trav-time ${g.left <= 10 ? 'is-low' : ''}">${fill(s.time, { s: g.left })}</b>
         <b>${fill(s.weight, { w: w.toFixed(1), max: MAX })}</b></div>
       <div class="meter ${w > MAX * 0.85 ? 'danger' : w > MAX * 0.6 ? 'warn' : 'ok'}"><span style="width:${Math.min(100, (w / MAX) * 100)}%"></span></div>
@@ -87,7 +87,7 @@ function render() {
   }
   const forgot = g.items.filter((x) => x.ok && !g.bag.has(x.id)), useless = g.items.filter((x) => !x.ok && g.bag.has(x.id));
   const stars = g.score >= 120 ? 3 : g.score >= 80 ? 2 : g.score >= 40 ? 1 : 0;
-  el.innerHTML = `<h2>${s.title}</h2>
+  el.innerHTML = `<h3>${s.title}</h3>
     <p class="trav-score" aria-live="polite">${'⭐'.repeat(stars) || '🌵'} ${fill(s.score, { n: g.score })}</p>
     <p class="small">${fill(s.best, { n: g.best })}</p>
     ${!forgot.length && !useless.length ? `<p><b>${s.perfect}</b></p>` : ''}

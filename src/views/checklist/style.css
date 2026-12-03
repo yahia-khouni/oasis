@@ -1,6 +1,6 @@
 .view-checklist > * + * { margin-top: var(--s4); }
 .checklist-h2 { font-size: var(--fs-lg); margin: 0; }
-.checklist-tabs .btn[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.checklist-tabs .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .checklist-seg { display: grid; gap: var(--s1); }
 .checklist-seg .btn[aria-pressed="true"], .checklist-toggle[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); font-weight: 800; }
 .checklist-toggle[aria-pressed="false"] { opacity: .85; }

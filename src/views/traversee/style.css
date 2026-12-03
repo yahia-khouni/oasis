@@ -9,7 +9,7 @@
 .trav-jury { padding-top: var(--s3); }
 .trav-log li { font-size: var(--fs-md); }
 .trav-activity:empty { display: none; }
-.trav-activity h2 { font-size: var(--fs-lg); margin: 0; }
+.trav-activity h3 { font-size: var(--fs-lg); margin: 0; }
 .trav-hud { font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
 .trav-time.is-low { color: var(--danger); }
 .trav-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s2); }

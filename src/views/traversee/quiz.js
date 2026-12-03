@@ -52,17 +52,17 @@ function render() {
   if (!view) return;
   const { el, lang } = view, s = S[lang] || S.fr, k = lang === 'en' ? 1 : 0;
   if (q.phase === 'intro') {
-    el.innerHTML = `<h2>${s.title}</h2><p>${s.intro}</p><button type="button" class="btn btn-primary btn-block" data-q="start">${s.start}</button>`;
+    el.innerHTML = `<h3>${s.title}</h3><p>${s.intro}</p><button type="button" class="btn btn-primary btn-block" data-q="start">${s.start}</button>`;
     return;
   }
   if (q.phase === 'done') {
     const r = q.ok >= 8 ? 'r3' : q.ok >= 5 ? 'r2' : 'r1';
-    el.innerHTML = `<h2>${s.title}</h2><p class="trav-score" aria-live="polite">${'⭐'.repeat(r === 'r3' ? 3 : r === 'r2' ? 2 : 1)} ${fill(s.end, { n: q.ok, t: Q.length })}</p>
+    el.innerHTML = `<h3>${s.title}</h3><p class="trav-score" aria-live="polite">${'⭐'.repeat(r === 'r3' ? 3 : r === 'r2' ? 2 : 1)} ${fill(s.end, { n: q.ok, t: Q.length })}</p>
       <p>${s[r]}</p><button type="button" class="btn btn-primary btn-block" data-q="start">${s.again}</button>`;
     return;
   }
   const [qq, answers, why] = Q[q.i], ord = q.order[q.i];
-  el.innerHTML = `<h2>${s.title}</h2><p class="small muted">${fill(s.q, { i: q.i + 1, n: Q.length })}</p>
+  el.innerHTML = `<h3>${s.title}</h3><p class="small muted">${fill(s.q, { i: q.i + 1, n: Q.length })}</p>
     <div class="meter ok"><span style="width:${(q.i / Q.length) * 100}%"></span></div>
     <p class="trav-question" id="trav-q">${qq[k]}</p>
     <div class="stack" role="group" aria-labelledby="trav-q">${ord.map((a) => {
