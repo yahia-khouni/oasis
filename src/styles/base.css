@@ -35,8 +35,9 @@ img, svg { max-width: 100%; }
 .eroom-help[open] p { position: absolute; bottom: 100%; left: 8px; right: 8px; max-width: 640px; margin: 0 auto 4px; padding: var(--s3);
   background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r1); box-shadow: var(--shadow); font-size: var(--fs-sm); }
 @media (min-width: 900px) {
-  .tabbar { position: sticky; top: var(--bar-h); bottom: auto; order: -1; height: 48px; justify-content: center; gap: var(--s5); border-top: 0; border-bottom: 1px solid var(--line); }
-  .app > .tabbar { order: 0; }
+  .topbar { order: 0; } .tabbar { order: 1; } .alerts { order: 2; } .main { order: 3; }
+  .tabbar { position: sticky; top: var(--bar-h); bottom: auto; height: 48px; justify-content: center; gap: var(--s5); border-top: 0; border-bottom: 1px solid var(--line); }
+  .alerts { top: calc(var(--bar-h) + 48px); }
   .tab { flex: 0 0 auto; flex-direction: row; gap: var(--s2); font-size: var(--fs-sm); }
   .eroom { bottom: 0; }
   .main { padding-bottom: 72px; }
