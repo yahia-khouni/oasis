@@ -1,4 +1,4 @@
-// Star Command: the HQ peer. Owner: Claude-Y.
+// Star Command: the HQ peer. Owner: Yahia.
 // Everything here travels peer-to-peer through ctx.shared: no server sees it.
 import './style.css';
 

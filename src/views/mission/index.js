@@ -1,4 +1,4 @@
-// Mission: the home page and EROOM reference page. Owner: Claude-Y.
+// Mission: the home page and EROOM reference page. Owner: Yahia.
 import './style.css';
 
 export const strings = {

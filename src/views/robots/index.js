@@ -1,4 +1,4 @@
-// Robots QrX16 and CH2019: simulated robot peers. Owner: Claude-Y (task S3).
+// Robots QrX16 and CH2019: simulated robot peers. Owner: Yahia.
 // One tab = the robots' on-board computer, a peer like the others: it reads its orders from the
 // shared `commands` collection (written by Star Command or the explorer's device) and publishes its
 // telemetry in `robots`. CH2019 patrols the camp and reports snakes (hazards + alerts).

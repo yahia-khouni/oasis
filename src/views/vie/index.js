@@ -1,4 +1,4 @@
-// Vie: remote life assistance (national subject, "TÉLÉ-ASSISTANCE VIE"). Owner: Claude-Y.
+// Vie: remote life assistance (national subject, "TÉLÉ-ASSISTANCE VIE"). Owner: Yahia.
 import './style.css';
 import { state, onChange, requestMotion, recordReaction, simulate, drink, arm, DEMO } from './monitor.js';
 
