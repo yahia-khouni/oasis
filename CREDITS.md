@@ -4,7 +4,7 @@ Everything in Oasis is made by team Cods unless listed here. Only royalty-free r
 
 | Resource | Author / source | Licence | Where |
 |---|---|---|---|
-| Trystero (P2P library) | Dan Motzenbecker | MIT | `src/core/p2p.js` |
+| Trystero 0.21 (P2P library, Nostr strategy) | Dan Motzenbecker | MIT | `src/core/p2p.js` |
 | Vite (build tool) | Vite contributors | MIT | build only |
 | Weather data | Open-Meteo.com | CC BY 4.0 | Cockpit |
 | French voice "siwis" (Piper TTS model) | rhasspy/piper-voices, trained on the SIWIS French Speech Synthesis Database (Univ. of Edinburgh / Idiap) | CC BY 4.0 | TELEVORA video voice-over |

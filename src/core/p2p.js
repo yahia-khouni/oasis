@@ -6,7 +6,7 @@
 //   (latest edit wins), so peers converge whatever the order of messages.
 // - Offline (real or simulated Traversée mode): nothing is sent, edits are counted as pending; when the
 //   network comes back, peers exchange full snapshots and converge.
-import { joinRoom } from 'trystero';
+import { joinRoom } from 'trystero/nostr'; // Trystero 0.21 (nostr strategy only: ~3x lighter than 0.27)
 import { bus } from './bus.js';
 import { net } from './net.js';
 import { peer, setPeers } from './peer.js';
@@ -19,6 +19,15 @@ let act = null; // { sync, hello }
 const infos = new Map(); // trystero peerId -> { id, role, name, lastSeen }
 
 const online = () => net.state() !== 'offline';
+
+// Small adapter: Trystero 0.21 actions are [send(data, targetPeers), receive(cb(data, peerId))].
+function action(r, name) {
+  const [send, get] = r.makeAction(name);
+  return {
+    send: (data, opts) => Promise.resolve(send(data, opts?.target ?? null)),
+    onMessage: (cb) => get((data, peerId) => cb(data, { peerId })),
+  };
+}
 const me = (resync = false) => ({ id: peer.id, role: peer.role, resync });
 
 function publishPeers() {
@@ -33,19 +42,19 @@ function sendSnapshot(target) {
 
 function connect() {
   if (room) return;
-  room = joinRoom({ appId: APP_ID, identity: 'none' }, peer.room);
-  const sync = room.makeAction('sync');
-  const hello = room.makeAction('hello');
+  room = joinRoom({ appId: APP_ID }, peer.room);
+  const sync = action(room, 'sync');
+  const hello = action(room, 'hello');
   act = { sync, hello };
 
-  room.onPeerJoin(({ peerId }) => {
+  room.onPeerJoin((peerId) => {
     infos.set(peerId, { id: peerId, role: '?', lastSeen: Date.now() });
     hello.send(me(), { target: peerId }).catch(() => {});
     sendSnapshot(peerId);
     if (pendingCount()) clearPending(); // our offline edits are now delivered
     publishPeers();
   });
-  room.onPeerLeave(({ peerId }) => { infos.delete(peerId); publishPeers(); });
+  room.onPeerLeave((peerId) => { infos.delete(peerId); publishPeers(); });
 
   hello.onMessage((data, { peerId }) => {
     if (!data || typeof data !== 'object') return;
@@ -61,7 +70,6 @@ function connect() {
     if (data && Array.isArray(data.recs)) receive(data.recs);
   });
 
-  room.onError?.((e) => console.warn('[p2p]', e.code, e.message));
   publishPeers();
 }
 
@@ -71,7 +79,7 @@ function disconnect() {
   room = null;
   act = null;
   infos.clear();
-  r.leave().catch(() => {});
+  Promise.resolve(r.leave()).catch(() => {});
   publishPeers();
 }
 
