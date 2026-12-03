@@ -1,0 +1,10 @@
+## Cockpit numérique portable (`#/cockpit`)
+
+Le tableau de bord de l'explorateur, à la taille d'un smartphone, lisible d'un coup d'œil par quelqu'un d'épuisé : gros chiffres, et chaque état donné par **icône + couleur + texte**.
+
+- **Verdict de sortie** en tête de page : ✅ sortie possible / ⚠️ avec précautions / ⛔ reporter la sortie. Il combine la météo des **6 prochaines heures** (indice de chaleur NOAA, plus une charge solaire quand l'UV ≥ 8) et les **constantes partagées** de l'explorateur (température corporelle, hydratation, vigilance, pouls). Il donne ses raisons (« ressenti 46 °C · hydratation 62 % ») et, s'il faut attendre, le **meilleur créneau de départ** dans les 48 h. C'est exactement la scène d'ouverture du sujet : le cockpit lui dit qu'il risque le coup de chaleur, il reporte son départ.
+- **Environnement** : air, sol, ressenti, humidité, vent et rafales avec direction, UV ; **prévisions sur 4 jours** (jour / nuit, humidité, vent, UV) et, en mode riche, une courbe des températures heure par heure avec les zones de danger.
+- **Météo réelle** : Open-Meteo (gratuit, sans clé, CC BY 4.0, crédité sur la page). Hors réseau : la **dernière prévision avec son heure**, puis des **valeurs simulées étiquetées** comme telles.
+- **Position et itinéraire** : position simulée près du camp, ou le **GPS du téléphone** sur demande. Distance et cap (flèche + points cardinaux) vers le **camp**, l'**hélisurface** et le **point d'eau**. En mode riche, une **carte SVG faite main** (aucune tuile, aucun serveur de cartes) : camp, hélisurface, itinéraire, dangers, robots QrX16 et CH2019, échelle et nord.
+- **Alertes** : tempête prévue (orage ou rafales ≥ 55 km/h dans les 48 h, publiée aussi comme danger partagé pour Star Command), **serpent** signalé par CH2019 (avec sa distance), **coup de chaleur**. Bannière, vibration et son une seule fois par événement ; la liste reste sur la page.
+- **Léger** : en mode `lite` (EROOM) uniquement des chiffres et le verdict ; la carte et la courbe (≈ 4 Ko) ne se chargent qu'en mode `rich`.
