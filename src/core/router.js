@@ -10,7 +10,8 @@ import * as eroom from './eroom.js';
 import { offline } from './offline.js';
 
 export const ROUTES = ['mission', 'cockpit', 'checklist', 'vie', 'hq', 'traversee', 'robots'];
-const NAV = ['mission', 'cockpit', 'checklist', 'vie', 'hq'];
+const NAV = ['mission', 'cockpit', 'checklist', 'vie', 'hq', 'traversee', 'robots'];
+const DESKTOP_ONLY = ['robots'];
 const ROLE_OF = { hq: 'hq', robots: 'robot', cockpit: 'explorer', checklist: 'explorer', vie: 'explorer' };
 const ICONS = {
   mission: '<path d="M3 20 12 4l9 16z"/><path d="M12 10v5"/>',
@@ -18,6 +19,8 @@ const ICONS = {
   checklist: '<path d="M5 7l2 2 3-4M5 15l2 2 3-4M13 8h7M13 16h7"/>',
   vie: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
   hq: '<path d="M4 20V9l8-5 8 5v11z"/><path d="M10 20v-6h4v6"/>',
+  traversee: '<rect x="5" y="4" width="14" height="13" rx="3"/><path d="M5 12h14M8 21l2-4M16 21l-2-4"/>',
+  robots: '<rect x="5" y="8" width="14" height="10" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01"/>',
 };
 
 const loaders = import.meta.glob('../views/*/index.js');
@@ -33,7 +36,7 @@ function parse() {
 
 function renderNav(active) {
   const nav = document.getElementById('tabbar');
-  nav.innerHTML = NAV.map((n) => `<a href="#/${n === 'mission' ? '' : n}" class="tab${n === active ? ' active' : ''}"${n === active ? ' aria-current="page"' : ''}>
+  nav.innerHTML = NAV.map((n) => `<a href="#/${n === 'mission' ? '' : n}" class="tab${n === active ? ' active' : ''}${DESKTOP_ONLY.includes(n) ? ' tab-desktop' : ''}"${n === active ? ' aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>
       <span>${t('nav.' + n)}</span></a>`).join('');
 }

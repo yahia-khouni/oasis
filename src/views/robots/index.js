@@ -12,7 +12,7 @@ export const strings = {
     'm.follow': 'Suit l’explorateur', 'm.come': 'En route vers l’explorateur', 'm.camp': 'Retour au camp', 'm.heli': 'Vers l’hélisurface', 'm.patrol': 'Ronde autour du camp', 'm.charging': 'En charge au camp', 'm.arrived': 'Arrivé : prêt à embarquer l’explorateur',
     snake: 'Simuler un serpent', snakeTitle: '🐍 Serpent détecté près du camp', snakeBody: 'CH2019 : serpent à {d} du camp. Restez à distance.',
     pause: 'Pause', resume: 'Reprendre', log: 'Journal', arrivedMsg: 'QrX16 est arrivé auprès de l’explorateur.', heliMsg: 'QrX16 est à l’hélisurface.', campMsg: 'QrX16 est au camp.',
-    noExplorer: 'Position de l’explorateur inconnue : QrX16 se dirige vers le camp.',
+    noExplorer: 'Position de l’explorateur inconnue : QrX16 se dirige vers le camp.', noLog: 'Aucun événement pour l’instant.',
   },
   en: {
     title: 'Robots',
@@ -21,7 +21,7 @@ export const strings = {
     'm.follow': 'Following the explorer', 'm.come': 'On its way to the explorer', 'm.camp': 'Returning to camp', 'm.heli': 'Heading to the helipad', 'm.patrol': 'Patrolling the camp', 'm.charging': 'Charging at camp', 'm.arrived': 'Arrived: ready to carry the explorer',
     snake: 'Simulate a snake', snakeTitle: '🐍 Snake detected near the camp', snakeBody: 'CH2019: snake {d} from camp. Keep your distance.',
     pause: 'Pause', resume: 'Resume', log: 'Log', arrivedMsg: 'QrX16 has reached the explorer.', heliMsg: 'QrX16 is at the helipad.', campMsg: 'QrX16 is at camp.',
-    noExplorer: 'Explorer position unknown: QrX16 heads to camp.',
+    noExplorer: 'Explorer position unknown: QrX16 heads to camp.', noLog: 'No events yet.',
   },
 };
 
@@ -132,7 +132,7 @@ export function mount(root, ctx) {
           : `<button type="button" class="btn btn-sm btn-danger" data-snake>🐍 ${t('snake')}</button>`}
       </section>`;
     }).join('');
-    $('[data-log]').innerHTML = log.map((l) => `<li>${esc(l)}</li>`).join('');
+    $('[data-log]').innerHTML = log.map((l) => `<li>${esc(l)}</li>`).join('') || `<li class="muted">${t('noLog')}</li>`;
   }
 
   root.addEventListener('click', (e) => {

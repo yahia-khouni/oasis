@@ -27,6 +27,8 @@ img, svg { max-width: 100%; }
   background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .75rem; color: var(--ink-2); text-decoration: none; }
 .tab.active { color: var(--accent); font-weight: 700; }
+.tab-desktop { display: none; }
+@media (max-width: 360px) { .tab span { font-size: .65rem; } }
 .eroom { position: fixed; bottom: var(--tab-h); left: 0; right: 0; z-index: 19; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3);
   padding: 4px var(--s3); font-size: .75rem; background: var(--surface-2); color: var(--ink-2); border-top: 1px solid var(--line); }
 .eroom b { color: var(--ink); }
@@ -39,6 +41,7 @@ img, svg { max-width: 100%; }
   .tabbar { position: sticky; top: var(--bar-h); bottom: auto; height: 48px; justify-content: center; gap: var(--s5); border-top: 0; border-bottom: 1px solid var(--line); }
   .alerts { top: calc(var(--bar-h) + 48px); }
   .tab { flex: 0 0 auto; flex-direction: row; gap: var(--s2); font-size: var(--fs-sm); }
+  .tab-desktop { display: flex; }
   .eroom { bottom: 0; }
   .main { padding-bottom: 72px; }
 }

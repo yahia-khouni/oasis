@@ -141,7 +141,7 @@ export function mount(root, ctx) {
       ${rings}${line}<text x="0" y="-102" class="hq-n">N</text>
       ${wps.map((w) => `<text ${at(w)} class="hq-ico">${ICON[w.kind] || '•'}</text><text ${at(w)} dy="9" class="hq-lbl">${esc(w.name)}</text>`).join('')}
       ${hzs.map((h) => `<text ${at(h)} class="hq-ico">${ICON[h.kind] || '⚠️'}</text>`).join('')}
-      ${robots.filter((r) => typeof r.lat === 'number').map((r) => `<text ${at(r)} class="hq-ico">🤖</text><text ${at(r)} dy="9" class="hq-lbl">${esc(r.id.toUpperCase())}</text>`).join('')}
+      ${robots.filter((r) => typeof r.lat === 'number').map((r) => { const up = r.id === 'ch2019'; return `<text ${at(r)} dx="${up ? -9 : 9}" class="hq-ico">🤖</text><text ${at(r)} dx="${up ? -9 : 9}" dy="${up ? -8 : 10}" class="hq-lbl">${esc(r.id.toUpperCase())}</text>`; }).join('')}
       ${pos.map((p) => `<circle ${at(p).replace('x=', 'cx=').replace('y=', 'cy=')} r="3.5" class="hq-me"/>`).join('')}
     </svg>`);
   }
