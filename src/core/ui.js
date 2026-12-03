@@ -103,6 +103,7 @@ export function initUi() {
     const bl = document.getElementById('btn-lang');
     bl.textContent = getLang() === 'fr' ? 'EN' : 'FR';
     bl.setAttribute('aria-label', t('lang.switch'));
+    bl.lang = getLang() === 'fr' ? 'en' : 'fr'; // the label is in the target language
     document.getElementById('btn-theme').setAttribute('aria-label', t('theme'));
     document.getElementById('skip').textContent = t('skip');
   };
