@@ -1,8 +1,123 @@
 # Oasis — même hors réseau, jamais seul
 
-The digital assistant of an explorer in extreme conditions (La Nuit de l'Info 2026, subject "L'assistance numérique d'un explorateur en conditions extrêmes"). Team **Cods**, TEK-UP University.
+**L’assistant numérique de l’explorateur en conditions extrêmes.** La Nuit de l’Info 2026, sujet « L’assistance numérique d’un explorateur en conditions extrêmes » (mission *Seul dans le Namib*, Stéphane Lévin). Équipe **Cods**, TEK-UP University (Tunisie).
 
-- **Live:** https://yahia-khouni.github.io/oasis/
-- Static, local-first, peer-to-peer web app. No server of our own.
+| | |
+|---|---|
+| **Application** | https://yahia-khouni.github.io/oasis/ |
+| **Code** | https://github.com/yahia-khouni/oasis (MIT ; contenus CC BY 4.0) |
+| **Vidéo TELEVORA** | _lien ajouté dans la nuit_ |
+| **Image Docker (dRAMe)** | `ghcr.io/yahia-khouni/oasis:latest` |
 
-Full README coming tonight.
+Oasis est une application web **statique, local-first et pair-à-pair**, bilingue français/anglais, qui **continue de fonctionner sans réseau**. Il n’y a **aucun serveur à nous** : les données restent sur les appareils et passent directement de navigateur à navigateur.
+
+---
+
+## Essayer en 2 minutes (pour le jury)
+
+1. Ouvrez l’application. Le bandeau en bas (EROOM) affiche le poids de chaque page.
+2. **Vie** → bouton **« Chute »** (démonstration) : le score de vigilance chute, Oasis propose un test de réflexes ; sans réponse en 30 s, **Star Command est alerté et le robot QrX16 est envoyé automatiquement**.
+3. **Mission → « QG ↗ »** ouvre **Star Command** dans un nouvel onglet (même code de salle). Pour un vrai test pair-à-pair, ouvrez ce lien sur **un autre appareil ou dans une fenêtre de navigation privée**. Le QG voit l’explorateur en direct, acquitte les alertes, ajoute des étapes et des dangers au plan de sortie, envoie des consignes.
+4. Depuis Star Command, **« Lien robot »** ouvre l’ordinateur de bord des robots **QrX16** et **CH2019** : donnez un ordre au QrX16 depuis le QG, et regardez CH2019 signaler un serpent.
+5. **Traversée** → **« Lancer le mode Traversée »** (ajoutez `?speed=60` à l’adresse pour tout voir en 35 s) : remous, tunnel (mode sombre, réseau coupé), contrôle britannique (anglais), pause en famille (jeu et quiz), retour côté français.
+6. **Mission → « Préparer la sortie »**, puis coupez le réseau et rechargez : tout fonctionne hors ligne.
+
+---
+
+## Le sujet, et ce qu’Oasis y répond
+
+| Besoin du sujet | Dans Oasis |
+|---|---|
+| **Check-list, planification, suivi** : protocoles médicaux et techniques, entretien, vérifier qu’une tâche est faite *conformément au cahier des charges* | **Checklist & sorties** : 13 protocoles avec fréquence, étapes et plages de valeurs acceptables ; statut calculé (à jour, à faire, en retard, **hors spécification**) ; une valeur hors plage alerte Star Command. Voir [docs/checklist.md](docs/checklist.md) |
+| Partir en sortie : **tout est-il dans le sac, et en état de marche ?** (téléphone chargé, connectique…) | Le sac est **généré** d’après la sortie (durée, à pied ou avec QrX16, difficulté) ; chaque objet doit être **présent ET opérationnel** (charge minimale, état) ; vérifications **automatiques** quand c’est possible (batterie du téléphone, batterie de QrX16) ; verdict « Prêt à partir ? » qui ne liste que ce qui manque |
+| **Cockpit numérique portable** : environnement, position, itinéraire, météo en temps réel et prévisionnelle, alertes orage / serpent | **Cockpit** : météo réelle (Open-Meteo) sur 4 jours, **risque de coup de chaleur** et verdict de sortie, carte SVG (camp, hélisurface, eau, itinéraire, dangers, robots), alertes. Voir [docs/cockpit.md](docs/cockpit.md) |
+| **Télé-assistance vie** : vérifier automatiquement, avec le moins d’intervention possible, que l’explorateur est actif, conscient, réactif ; envoyer au QG « Star Command » | **Vie** : capteurs de mouvement (activité, pas, immobilité, chute), constantes d’une montre connectée (simulée), réflexes. **Aucune saisie** : un test de 5 s n’est proposé que si les signaux faiblissent ; **sans réponse, le QG est alerté et QrX16 est appelé**. Tout part vers **Star Command** en pair-à-pair |
+| **Interopérabilité** : santé, habitat, énergie, sécurité, télécoms, **drones et robots** | Un seul état partagé entre tous les pairs : téléphone de l’explorateur, QG, robots **QrX16** (mule 4×4 : suivre, rejoindre, retour au camp, hélisurface) et **CH2019** (ronde, détection de serpents) |
+| Ergonomie, simplicité, système d’alertes, visuel adapté à la fatigue | Gros chiffres, états par **couleur + icône + texte**, alertes sonores et vibrantes, mode sombre, cibles tactiles ≥ 44 px, navigation au clavier, FR/EN |
+
+---
+
+## Architecture
+
+```
+  Téléphone de l'explorateur          Star Command (QG)            Robots QrX16 / CH2019
+  ┌───────────────────────┐          ┌──────────────────┐          ┌──────────────────┐
+  │ Oasis (site statique) │◄────────►│ Oasis            │◄────────►│ Oasis #/robots   │
+  │ IndexedDB : sa copie  │  WebRTC  │ IndexedDB        │  WebRTC  │ IndexedDB        │
+  └───────────┬───────────┘ (chiffré)└────────┬─────────┘          └────────┬─────────┘
+              │       seulement pour se trouver (signalisation)             │
+              └──────────────► relais publics Nostr ◄───────────────────────┘
+  Hébergement : GitHub Pages (fichiers statiques). Aucune API, aucune base de données à nous.
+```
+
+- **JavaScript sans framework**, modules ES, construit avec **Vite**. Une page = un fragment chargé à la demande.
+- **Pair-à-pair : [Trystero](https://github.com/dmotz/trystero)** (WebRTC). Les relais publics Nostr servent uniquement à se trouver ; les données passent en direct, chiffrées par WebRTC.
+- **État partagé local-first** (`src/core/shared.js`, ~100 lignes) : chaque élément porte l’auteur et l’heure de sa dernière modification ; **la modification la plus récente gagne**, de façon identique sur tous les pairs, quel que soit l’ordre d’arrivée. Hors ligne, les modifications sont gardées et comptées (« 3 modif. en attente ») ; à la reconnexion, les pairs échangent leur état complet et convergent.
+- **Service worker** : pages gardées au fil de la visite, et « Préparer la sortie » pour télécharger le reste à la demande.
+- Aucune ressource externe (ni police, ni CDN, ni tuile de carte) ; seule la météo vient d’Open-Meteo.
+
+---
+
+## Défi « Débranchez le serveur ! »
+
+**Ce qui passe en pair-à-pair, directement entre navigateurs :** l’état de l’explorateur (vigilance, constantes), sa position, les alertes et leur acquittement, **le plan de sortie co-édité** par l’explorateur et le QG (étapes, dangers, sac de sortie), la sortie prévue, les ordres aux robots et leur télémétrie, les messages. C’est une vraie collaboration : le QG et l’explorateur modifient les mêmes données, chacun sur sa copie, et tout converge.
+
+**Le seul composant « serveur » :** les relais publics **Nostr**, utilisés par Trystero **uniquement pour la signalisation** (se trouver et négocier la connexion WebRTC). Ils ne voient pas nos données et ne les relaient pas. Pas de serveur TURN (choix assumé : voir les limites). L’hébergement est un **site statique** (GitHub Pages). La météo vient d’une API publique tierce (Open-Meteo, données de référence, mises en cache).
+
+**1. Pas de back-end à concevoir.** Nous n’avons écrit **aucune ligne de back-end** : ni API, ni schéma de base, ni WebSocket, ni authentification. Toute la synchronisation tient en **~200 lignes** côté client (`src/core/p2p.js` + `src/core/shared.js`). Nos trois développeurs ont travaillé **en parallèle, uniquement sur le front**, à partir d’un contrat de données (les « collections partagées ») : chaque page lit et écrit l’état partagé comme s’il était local, et le pair-à-pair s’en charge. En architecture classique, il aurait fallu en plus une API REST ou temps réel, une base, la gestion des connexions et des reconnexions, l’authentification, le déploiement et la supervision du serveur, et la coordination front/back.
+
+**2. Zéro coût d’infrastructure.** Hébergement : **0 €** (GitHub Pages ; l’image Docker statique peut aussi être servie n’importe où). Pas de serveur applicatif à payer, surveiller et mettre à jour, même quand personne ne s’en sert. Plus il y a d’utilisateurs, plus ils apportent eux-mêmes le calcul, le stockage et la bande passante : la facture ne bouge pas.
+
+**3. Rendre le web à ses utilisateurs.** Pas de compte, pas de propriétaire central : les données de l’explorateur **restent sur ses appareils** (IndexedDB) et ne sont partagées qu’avec les pairs de sa salle. Pas de point unique de contrôle ni de panne : si internet tombe, l’application continue ; si un pair disparaît, les autres gardent leur copie.
+
+**Les limites, honnêtement :**
+- **Confiance :** quiconque connaît le code de salle peut rejoindre et modifier les données. Une vraie mission aurait besoin d’un mot de passe de salle (Trystero le permet) et de modifications signées.
+- **Modération :** aucune autorité centrale pour retirer un message ou bannir un pair.
+- **Persistance :** si tous les pairs effacent leurs données, elles sont perdues ; pas de sauvegarde centrale.
+- **Horloges :** « la modification la plus récente gagne » suppose des horloges à peu près justes ; un appareil très en avance l’emporterait.
+- **Réseaux :** sans serveur TURN, certains réseaux d’entreprise ou d’université peuvent empêcher la connexion directe ; on dépend aussi de la disponibilité des relais publics.
+
+---
+
+## Défi Getlink Eurotunnel : « Mission sous la Manche »
+
+Un **mode Traversée** joue les 35 minutes sous la Manche (en 3 min 30, ou en temps réel), avec un panneau du jury pour déclencher chaque événement :
+- 🌊 **remous** : l’écran tremble (un simple encadré si l’utilisateur a demandé à réduire les animations) ;
+- 🌑 **tunnel** : mode sombre et **réseau coupé** ;
+- 🇬🇧 **contrôle britannique** : l’interface passe en **anglais** ;
+- 🇫🇷 **retour côté français** : retour au français ;
+- 🎲 **pause en famille** : jeu « Fais le sac de l’explorateur » et quiz du désert, **hors ligne et bilingues**.
+
+**Mode dégradé :** cockpit (dernière météo enregistrée), checklist, vigilance, jeux : tout continue ; les messages au QG sont gardés et partent à la sortie du tunnel. L’état est toujours visible (pastilles « Hors réseau », « 3 modif. en attente », étape de la traversée) et chaque événement s’explique en une phrase.
+
+👉 **Choix d’ergonomie, d’accessibilité et de mode dégradé, en détail : [docs/traversee.md](docs/traversee.md).**
+
+---
+
+## Défi EROOM
+
+- Le bandeau en bas de l’écran affiche en permanence **le poids de la page courante** et **le poids total de la session**, et indique pour chaque changement de page si la règle est respectée (✓/✗).
+- **Poids d’une page :** la taille de **toutes les ressources demandées pendant qu’elle est affichée, même servies par le cache** (le cache ne rend pas une page « gratuite »). Le bandeau montre à part ce qui a réellement circulé sur le réseau.
+- **Règle :** chaque page pèse au plus **⅔ de la précédente**, ou moins que notre **seuil** : _fixé dans la nuit d’après nos mesures_.
+- **Comment on tient la règle :** chaque page est un fragment chargé à la demande ; ce qui est déjà chargé ne l’est jamais deux fois ; chaque page existe en **version complète** et en **version sobre**, choisie automatiquement pour tenir le budget (on peut demander la version complète, signalée comme telle).
+- **Première page non gonflée :** pas de vidéo intégrée, polices système, pas d’image décorative.
+- _Tableau des mesures : ajouté dans la nuit._
+
+---
+
+## Défi « Le dRAMe de la pénurie »
+
+_Section complétée dans la nuit : taille de l’image, choix du Dockerfile, commande pour la lancer hors ligne._
+
+---
+
+## Défi TELEVORA : 30 secondes pour convaincre
+
+_Lien de la vidéo et fabrication : ajoutés dans la nuit._
+
+---
+
+## Équipe, licence, crédits
+
+- **Équipe Cods**, TEK-UP University : Yahia Khouni (chef d’équipe), Souhaib Ammani, Asma Hdiji.
+- Code sous licence **MIT** ; textes, images et vidéo sous **CC BY 4.0** ([LICENSE](LICENSE)). Ressources tierces : [CREDITS.md](CREDITS.md).
