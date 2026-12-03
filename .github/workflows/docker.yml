@@ -1,0 +1,41 @@
+# dRAMe: build the tiny image (docker/Dockerfile) and push it to ghcr.io/yahia-khouni/oasis:latest
+# amd64 + arm64. The Dockerfile cross-compiles, so no emulation is needed.
+name: docker
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: docker
+  cancel-in-progress: true
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ghcr.io/yahia-khouni/oasis:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/yahia-khouni/oasis
+            org.opencontainers.image.description=Oasis: the explorer's assistant, served offline by a tiny static server
+            org.opencontainers.image.licenses=MIT
+      - name: Image size
+        run: |
+          docker pull ghcr.io/yahia-khouni/oasis:latest
+          docker images ghcr.io/yahia-khouni/oasis
