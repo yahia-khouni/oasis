@@ -120,7 +120,17 @@ Un **mode Traversée** joue les 35 minutes sous la Manche (en 3 min 30, ou en te
 
 ## Défi « Le dRAMe de la pénurie »
 
-_Section complétée dans la nuit : taille de l’image, choix du Dockerfile, commande pour la lancer hors ligne._
+```sh
+docker run --rm -p 8080:80 ghcr.io/yahia-khouni/oasis
+# puis http://localhost:8080 : fonctionne sans internet
+```
+
+- **Taille sur le disque : environ 122 Ko** _(mesure à mettre à jour après le passage à la bibliothèque pair-à-pair allégée)_.
+- L’image ne contient **qu’un seul fichier** : un serveur HTTP de ~100 lignes de C **sans libc** (appels système directs, x86_64 et arm64, ~2 Ko de code), qui **embarque tout le site**, compressé avec zopfli et envoyé tel quel (`Content-Encoding: gzip`).
+- Construction multi-étapes, image finale `FROM scratch` ; rien n’est téléchargé au lancement (le jury teste hors ligne). Sur `localhost`, le service worker et les capteurs fonctionnent.
+- La légèreté vient d’abord de l’application elle-même : pas de framework, pages chargées à la demande, ~180 Ko de site au total.
+
+👉 Détails et choix : [docs/docker.md](docs/docker.md) · [docker/Dockerfile](docker/Dockerfile)
 
 ---
 
