@@ -72,7 +72,7 @@ export function mount(root, ctx) {
         <button type="button" class="btn btn-sm btn-ghost" data-sim="">${t('sim.off')}</button></div>
     </section>
     <p class="small muted">${t('auto')}</p>
-    <dialog class="vie-test" data-dialog><p data-test-msg>${t('testHelp')}</p><button type="button" class="vie-dot" data-dot aria-label="${t('tap')}"></button><p class="small muted" data-test-n></p></dialog>`;
+    <dialog class="vie-test" data-dialog><p data-test-msg aria-live="assertive">${t('testHelp')}</p><button type="button" class="vie-dot" data-dot aria-label="${t('tap')}"></button><p class="small muted" data-test-n></p></dialog>`;
 
   const $ = (s) => root.querySelector(s);
   const cache = {};
