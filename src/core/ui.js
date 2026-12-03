@@ -37,11 +37,13 @@ function renderChips() {
 }
 
 export const ui = {
-  alert({ level = 'info', title = '', body = '', vibrate = level === 'danger', sound = level === 'danger', action = null } = {}) {
+  alert({ level = 'info', title = '', body = '', vibrate = level === 'danger', sound = level === 'danger', action = null, key = null, ttl = level === 'info' ? 8000 : 0 } = {}) {
     const box = document.getElementById('alerts');
     if (!box) return;
+    if (key) box.querySelector(`[data-key="${CSS.escape(key)}"]`)?.remove(); // same key: replace
     const a = document.createElement('div');
     a.className = `alert alert-${level}`;
+    if (key) a.dataset.key = key;
     a.setAttribute('role', level === 'info' ? 'status' : 'alert');
     a.innerHTML = `<div class="alert-text"><strong>${esc(title)}</strong>${body ? `<span>${esc(body)}</span>` : ''}</div>
       ${action ? `<a class="btn btn-sm btn-primary" href="${esc(action.href)}">${esc(action.label)}</a>` : ''}
@@ -50,7 +52,7 @@ export const ui = {
     a.querySelector('a')?.addEventListener('click', () => a.remove());
     box.prepend(a);
     while (box.children.length > 3) box.lastElementChild.remove();
-    if (level === 'info') setTimeout(() => a.remove(), 8000);
+    if (ttl > 0) setTimeout(() => a.remove(), ttl);
     if (vibrate && navigator.vibrate) try { navigator.vibrate([250, 120, 250, 120, 400]); } catch {}
     if (sound) beep();
   },
