@@ -7,7 +7,7 @@ docker run --rm -p 8080:80 ghcr.io/yahia-khouni/oasis
 # puis ouvrir http://localhost:8080  (fonctionne sans internet)
 ```
 
-**Taille : environ 122 Ko sur le disque** (`docker images`, colonne CONTENT SIZE), dont ~117 Ko pour le site complet et ~5 Ko pour le serveur.
+**Taille : 78,9 Ko sur le disque** (78 919 octets, `docker image inspect --format {{.Size}}` ; la colonne de `docker images` sous Docker Desktop affiche ≈ 166 Ko car le magasin containerd additionne blob compressé et version décompressée). Première version : 122 Ko, avant l’allègement de la bibliothèque pair-à-pair.
 
 L'image ne contient **qu'un seul fichier** : `/oasis`, un serveur HTTP statique qui contient lui-même tout le site.
 

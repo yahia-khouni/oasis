@@ -125,7 +125,7 @@ docker run --rm -p 8080:80 ghcr.io/yahia-khouni/oasis
 # puis http://localhost:8080 : fonctionne sans internet
 ```
 
-- **Taille sur le disque : environ 122 Ko** _(mesure à mettre à jour après le passage à la bibliothèque pair-à-pair allégée)_.
+- **Taille sur le disque : 78,9 Ko** (78 919 octets, `docker image inspect --format {{.Size}}`). La colonne de `docker images` de Docker Desktop affiche davantage (≈ 166 Ko), car le magasin containerd y additionne le blob compressé et la version décompressée. Première version : 122 Ko ; nous avons ensuite remplacé la bibliothèque pair-à-pair par une version 6 fois plus légère.
 - L’image ne contient **qu’un seul fichier** : un serveur HTTP de ~100 lignes de C **sans libc** (appels système directs, x86_64 et arm64, ~2 Ko de code), qui **embarque tout le site**, compressé avec zopfli et envoyé tel quel (`Content-Encoding: gzip`).
 - Construction multi-étapes, image finale `FROM scratch` ; rien n’est téléchargé au lancement (le jury teste hors ligne). Sur `localhost`, le service worker et les capteurs fonctionnent.
 - La légèreté vient d’abord de l’application elle-même : pas de framework, pages chargées à la demande, ~180 Ko de site au total.
