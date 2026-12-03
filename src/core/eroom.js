@@ -14,6 +14,7 @@ const pages = []; // { route, t0, weight, transferred, budget, mode, forced }
 const manual = []; // { t, url, bytes }
 let prevSessionTotal = Number(sessionStorage.getItem('oasis.eroom.total') || 0);
 let prevSessionPages = Number(sessionStorage.getItem('oasis.eroom.pages') || 0);
+let offlineBytes = Number(sessionStorage.getItem('oasis.eroom.offline') || 0); // "Préparer la sortie" downloads, shown apart
 let el = null;
 let scheduled = false;
 
@@ -64,6 +65,12 @@ function persist() {
   // Note: the totals of earlier journeys are kept in prevSession*; this journey is added on top.
 }
 
+export function addOfflineBytes(bytes) {
+  offlineBytes += bytes;
+  sessionStorage.setItem('oasis.eroom.offline', String(offlineBytes));
+  schedule();
+}
+
 export function addManualWeight(url, bytes) {
   manual.push({ t: performance.now(), url, bytes });
   schedule();
@@ -103,14 +110,14 @@ export function current() {
 export function stats() {
   recompute();
   const journey = pages.reduce((s, p) => s + p.weight, 0);
-  return { pages: pages.map((p) => ({ ...p })), session: prevSessionTotal + journey, threshold: THRESHOLD };
+  return { pages: pages.map((p) => ({ ...p })), session: prevSessionTotal + journey + offlineBytes, offline: offlineBytes, threshold: THRESHOLD };
 }
 
 function render() {
   if (!el) return;
   const p = pages[pages.length - 1];
   if (!p) return;
-  const session = prevSessionTotal + pages.reduce((s, x) => s + x.weight, 0);
+  const session = prevSessionTotal + pages.reduce((s, x) => s + x.weight, 0) + offlineBytes;
   const isRef = p.budget === Infinity;
   const ok = isRef || p.weight <= p.budget;
   const verdict = isRef
@@ -125,7 +132,7 @@ function render() {
   el.innerHTML = `
     <span class="eroom-item"><b>EROOM</b></span>
     <span class="eroom-item">${t('eroom.page')} <b>${fmtBytes(p.weight)}</b> <small class="muted">(${fmtBytes(p.transferred)} ${t('eroom.transfer')})</small></span>
-    <span class="eroom-item">${t('eroom.session')} <b>${fmtBytes(session)}</b></span>
+    <span class="eroom-item">${t('eroom.session')} <b>${fmtBytes(session)}</b>${offlineBytes ? ` <small class="muted">(${t('eroom.offline', { n: fmtBytes(offlineBytes) })})</small>` : ''}</span>
     <span class="eroom-item">${verdict} ${mode}</span>
     <details class="eroom-help"${wasOpen}><summary aria-label="${t('eroom.help')}">?</summary><p>${t('eroom.explain', { th: fmtBytes(THRESHOLD) })}</p></details>`;
 }

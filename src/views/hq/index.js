@@ -160,10 +160,26 @@ export function mount(root, ctx) {
       <li class="cluster">${['follow', 'come', 'camp', 'heli'].map((c) => `<button type="button" class="btn btn-sm${r.command === c ? ' btn-primary' : ''}" data-cmd="${c}" data-robot="${esc(r.id)}">${t('cmd.' + c)}</button>`).join('')}</li>`).join('')}</ul>`);
   }
 
+  // Same rule as the Checklist page (contracts/app.md v1.2): an item counts if it is needed for the
+  // planned outing; it is missing if not packed, under its minimum charge, or not operational.
+  function needed(k, o) {
+    const h = o.hours ?? 4, lvl = o.level ?? 1;
+    switch (k.need) {
+      case 'long': return h >= 4;
+      case 'multi': return h > 24;
+      case 'robot': return o.mode === 'qrx16';
+      case 'hard': return lvl >= 2 || h > 24;
+      default: return true;
+    }
+  }
   function renderKit() {
-    const kit = shared.list('checklist');
-    const ready = kit.filter((k) => k.packed && k.ok !== false);
-    const missing = kit.filter((k) => !(k.packed && k.ok !== false)).map((k) => L(k, 'label'));
+    const o = shared.get('outing', 'next') || {};
+    const qrx = shared.get('robots', 'qrx16');
+    const kit = shared.list('checklist').filter((k) => needed(k, o));
+    const charge = (k) => (k.auto === 'qrx16' ? qrx?.battery : k.charge);
+    const isMissing = (k) => !k.packed || k.ok === false || (k.min != null && charge(k) != null && charge(k) < k.min);
+    const ready = kit.filter((k) => !isMissing(k));
+    const missing = kit.filter(isMissing).map((k) => L(k, 'label'));
     set('[data-kit]', `<h2>🎒 ${t('kit')}</h2>${kit.length ? `<div class="big">${t('kitReady', { a: ready.length, b: kit.length })}</div>
       <div class="meter ${missing.length ? 'warn' : 'ok'}"><span style="width:${Math.round((100 * ready.length) / kit.length)}%"></span></div>
       ${missing.length ? `<p class="small">${esc(t('missing', { list: missing.slice(0, 6).join(', ') + (missing.length > 6 ? '…' : '') }))}</p>` : ''}` : '<p class="muted small">–</p>'}`);
@@ -221,7 +237,7 @@ export function mount(root, ctx) {
   const offs = [
     shared.on('vitals', renderExplorer), shared.on('alerts', renderAlerts), shared.on('robots', () => { renderRobots(); renderMap(); }),
     shared.on('waypoints', () => { renderPlan(); renderMap(); }), shared.on('hazards', () => { renderPlan(); renderMap(); }),
-    shared.on('position', renderMap), shared.on('checklist', renderKit), shared.on('chat', renderChat), peer.on(renderExplorer),
+    shared.on('position', renderMap), shared.on('checklist', renderKit), shared.on('outing', renderKit), shared.on('chat', renderChat), peer.on(renderExplorer),
   ];
   const iv = setInterval(renderExplorer, 2000);
   return () => { offs.forEach((o) => o()); clearInterval(iv); };

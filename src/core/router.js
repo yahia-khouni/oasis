@@ -7,6 +7,7 @@ import { ui } from './ui.js';
 import { net } from './net.js';
 import { peer, setRole, checkRoomInHash } from './peer.js';
 import * as eroom from './eroom.js';
+import { offline } from './offline.js';
 
 export const ROUTES = ['mission', 'cockpit', 'checklist', 'vie', 'hq', 'traversee', 'robots'];
 const NAV = ['mission', 'cockpit', 'checklist', 'vie', 'hq'];
@@ -80,7 +81,7 @@ async function show(reason) {
     mode,
     params,
     navigate: (h) => { location.hash = h; },
-    store, shared, bus, ui, net, peer,
+    store, shared, bus, ui, net, peer, offline,
   };
   main.replaceChildren(root);
   try {

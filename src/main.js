@@ -9,6 +9,7 @@ import { runSeed } from './core/seed.js';
 import { net } from './core/net.js';
 import { peer } from './core/peer.js';
 import { startRouter } from './core/router.js';
+import { registerSW } from './core/offline.js';
 
 initUi();
 initEroom(document.getElementById('eroom'));
@@ -28,6 +29,7 @@ chips();
 for (const ev of ['net:change', 'peers:change', 'shared:pending', 'lang:change']) bus.on(ev, chips);
 
 startRouter();
+registerSW();
 
 // P2P after the first render, so the page shows immediately even if relays are slow.
 setTimeout(() => import('./core/p2p.js').then((m) => m.startP2P()).catch((e) => console.warn('[p2p]', e)), 0);

@@ -17,6 +17,8 @@ export const strings = {
     'go.traversee': 'Mode Traversée sous la Manche (hors connexion)',
     p2p: 'Sans serveur', p2pText: 'Les données passent directement d’un appareil à l’autre (pair-à-pair). Ouvrez le QG sur un second appareil ou un second onglet avec le même code de salle :',
     room: 'Salle', copy: 'Copier le lien', copied: 'Lien copié',
+    off: 'Hors réseau', offText: 'Les pages visitées restent disponibles hors réseau. Avant une sortie ou une traversée, téléchargez tout le reste d’un coup.',
+    prepare: 'Préparer la sortie (hors ligne)', preparing: 'Préparation… {d}/{t}', ready: 'Prêt hors ligne depuis {h}', readyNow: 'Prêt hors ligne : {n} fichiers, {kb} téléchargés.', fail: 'Échec : {m}', noSw: 'Ce navigateur ne permet pas le mode hors ligne.',
   },
   en: {
     title: 'Oasis',
@@ -33,6 +35,8 @@ export const strings = {
     'go.traversee': 'Channel crossing mode (offline)',
     p2p: 'No server', p2pText: 'Data goes straight from one device to another (peer-to-peer). Open HQ on a second device or tab with the same room code:',
     room: 'Room', copy: 'Copy link', copied: 'Link copied',
+    off: 'Offline', offText: 'Pages you have visited stay available offline. Before an outing or a crossing, download everything else in one go.',
+    prepare: 'Prepare the outing (offline)', preparing: 'Preparing… {d}/{t}', ready: 'Ready offline since {h}', readyNow: 'Ready offline: {n} files, {kb} downloaded.', fail: 'Failed: {m}', noSw: 'This browser does not support offline mode.',
   },
 };
 
@@ -68,6 +72,11 @@ export function mount(root, ctx) {
       <div class="cluster"><span class="badge badge-info">${t('room')} ${esc(peer.room)}</span>
         <button type="button" class="btn btn-sm" data-copy>${t('copy')}</button>
         <a class="btn btn-sm btn-primary" href="${esc(inviteUrl())}" target="_blank" rel="noopener">${t('nav.hq')} ↗</a></div>
+    </section>
+    <section class="card stack" aria-labelledby="m-off">
+      <h2 id="m-off">📦 ${t('off')}</h2>
+      <p class="small">${t('offText')}</p>
+      <div class="cluster"><button type="button" class="btn btn-primary" data-prepare>${t('prepare')}</button><span class="small" data-prep-status aria-live="polite"></span></div>
     </section>`;
 
   const stats = root.querySelector('[data-stats]');
@@ -88,6 +97,21 @@ export function mount(root, ctx) {
   }
   render();
   const offs = ['vitals', 'alerts', 'robots'].map((c) => shared.on(c, render));
+
+  const prepStatus = root.querySelector('[data-prep-status]');
+  const at = ctx.offline.preparedAt();
+  if (!ctx.offline.supported) prepStatus.textContent = t('noSw');
+  else if (at) prepStatus.textContent = '✓ ' + t('ready', { h: new Date(at).toLocaleTimeString(ctx.lang, { hour: '2-digit', minute: '2-digit' }) });
+  root.querySelector('[data-prepare]').onclick = async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const r = await ctx.offline.prepare(({ done, total }) => { prepStatus.textContent = t('preparing', { d: done, t: total }); });
+      prepStatus.textContent = '✓ ' + t('readyNow', { n: r.files, kb: Math.round(r.bytes / 1024) + (ctx.lang === 'fr' ? ' Ko' : ' KB') });
+    } catch (err) {
+      prepStatus.textContent = t('fail', { m: err.message });
+    } finally { btn.disabled = false; }
+  };
 
   root.querySelector('[data-copy]').onclick = async () => {
     try { await navigator.clipboard.writeText(inviteUrl()); ctx.ui.toast(t('copied')); } catch { ctx.ui.toast(inviteUrl()); }
