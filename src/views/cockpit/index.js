@@ -1,6 +1,6 @@
 // Cockpit: the explorer's portable dashboard (environment, weather, heat risk, position, alerts). Owner: Asma.
 import './style.css';
-import { CAMP, loadWeather, quickWeather, nextStorm, heatRisk, distBearing } from './wx.js';
+import { CAMP, loadWeather, quickWeather, simulate, localIso, nextStorm, heatRisk, distBearing } from './wx.js';
 
 export const richExtra = 6000; // extra.js: SVG map + forecast chart
 
@@ -14,6 +14,7 @@ export const strings = {
     rFeels: 'ressenti {t} °C', rBody: 'corps {t} °C', rHydr: 'hydratation {n} %', rAlert: 'vigilance {n} %', rHr: 'pouls {n} bpm',
     window: 'Meilleur départ : {when}', noWindow: 'Pas de créneau frais dans les 48 h.',
     env: 'Environnement', air: 'Air', ground: 'Sol', hum: 'Humidité', wind: 'Vent', gust: 'rafales {n}', uv: 'UV', feels: 'Ressenti',
+    'src.demo': 'Démo : la scène du sujet (11 h, jusqu’à 47 °C à l’ombre)', demo: '▶ Scène du sujet (47 °C)', demoOff: '↩ Météo réelle',
     'src.live': 'En direct · {time}', 'src.cache': 'Hors ligne · dernière mesure {time}', 'src.sim': 'Hors ligne · valeurs simulées',
     refresh: 'Actualiser', loading: 'Chargement…',
     pos: 'Position et itinéraire', toCamp: 'Camp de base', toHeli: 'Hélisurface', toWater: 'Point d’eau',
@@ -41,6 +42,7 @@ export const strings = {
     rFeels: 'feels like {t} °C', rBody: 'body {t} °C', rHydr: 'hydration {n} %', rAlert: 'alertness {n} %', rHr: 'pulse {n} bpm',
     window: 'Best start: {when}', noWindow: 'No cool window in the next 48 h.',
     env: 'Environment', air: 'Air', ground: 'Ground', hum: 'Humidity', wind: 'Wind', gust: 'gusts {n}', uv: 'UV', feels: 'Feels like',
+    'src.demo': 'Demo: the subject’s opening scene (11 am, up to 47 °C in the shade)', demo: '▶ Subject’s scene (47 °C)', demoOff: '↩ Real weather',
     'src.live': 'Live · {time}', 'src.cache': 'Offline · last reading {time}', 'src.sim': 'Offline · simulated values',
     refresh: 'Refresh', loading: 'Loading…',
     pos: 'Position and route', toCamp: 'Base camp', toHeli: 'Helipad', toWater: 'Water point',
@@ -73,8 +75,11 @@ export function mount(root, ctx) {
   const dayName = (date, i) => (i === 0 ? t('today') : new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00Z')));
   const isoWhen = (iso) => new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(iso.slice(0, 10) + 'T12:00Z')) + ' ' + iso.slice(11, 16);
 
-  let wx = null, settled = false, pos = { ...SIM_POS }, gps = false, watchId = null, extra = null, alive = true;
+  let wx = null, settled = false, demo = false, pos = { ...SIM_POS }, gps = false, watchId = null, extra = null, alive = true;
   const timers = [];
+  // Demo: the subject's opening scene, today 11:00 mission time, peak 47 °C. Local only, never shared.
+  const demoNow = () => Date.parse(localIso(Date.now()).slice(0, 10) + 'T11:00:00Z') - 2 * 3600e3;
+  const nowRef = () => (demo ? demoNow() : Date.now());
 
   root.innerHTML = `
     <h1>${t('title')}</h1>
@@ -84,7 +89,8 @@ export function mount(root, ctx) {
       <div class="row"><h2 id="ck-env" class="cockpit-h2">${t('env')}</h2>
         <button type="button" class="btn btn-sm btn-ghost" data-refresh>↻ ${t('refresh')}</button></div>
       <div class="grid-2 cockpit-stats" data-env></div>
-      <p class="small muted" data-src></p>
+      <div class="row"><p class="small muted" data-src></p>
+        <button type="button" class="btn btn-sm" data-demo aria-pressed="false">${t('demo')}</button></div>
     </section>
     <section class="card stack" aria-labelledby="ck-pos">
       <div class="row"><h2 id="ck-pos" class="cockpit-h2">${t('pos')}</h2>
@@ -117,14 +123,14 @@ export function mount(root, ctx) {
 
   function renderAlerts() {
     const items = [];
-    const storm = wx && nextStorm(wx);
+    const storm = wx && nextStorm(wx, nowRef());
     if (storm) {
       const h = Math.round(storm.inMin / 60);
       const title = storm.inMin < 60 ? t('stormNow', { gust: nf(storm.gust) }) : t('storm', { h, gust: nf(storm.gust) });
       items.push(['danger', '🌪️', title, t('stormBody')]);
       if (storm.inMin <= 24 * 60) once('storm:' + storm.time, { key: 'storm', ttl: storm.inMin < 180 ? 0 : 10000, level: storm.inMin < 180 ? 'danger' : 'warn', title, body: t('stormBody') });
       const hz = shared.get('hazards', 'storm-forecast');
-      if (settled && wx.src !== 'sim' && (!hz || hz.until !== storm.time)) {
+      if (settled && (wx.src === 'live' || wx.src === 'cache') && (!hz || hz.until !== storm.time)) {
         shared.set('hazards', 'storm-forecast', { lat: CAMP.lat, lon: CAMP.lon, kind: 'storm', level: 'warn', text: title, until: storm.time });
       }
     }
@@ -137,7 +143,7 @@ export function mount(root, ctx) {
       // Core already banners the robot's/HQ's companion alert ('a-' + hazard id): no second banner then.
       if (!shared.get('alerts', 'a-' + z.id)) once('snake:' + z.id + ':' + z._at, { level: 'danger', title, body, vibrate: true, sound: true });
     }
-    const risk = wx && heatRisk(wx, shared.get('vitals', 'explorer'));
+    const risk = wx && heatRisk(wx, shared.get('vitals', 'explorer'), nowRef());
     if (risk && risk.verdict === 'postpone') {
       const title = t('heat'), body = t('heatBody', { t: nf(risk.feels) });
       items.push(['danger', '🌡️', title, body]);
@@ -154,7 +160,7 @@ export function mount(root, ctx) {
     const el = $('[data-verdict]');
     if (!wx) return;
     const v = shared.get('vitals', 'explorer');
-    const r = heatRisk(wx, v);
+    const r = heatRisk(wx, v, nowRef());
     const [lvl, ico] = VERDICT[r.verdict];
     el.className = `verdict verdict-${lvl} cockpit-verdict`;
     el.innerHTML = `<p class="cockpit-vtitle"><span aria-hidden="true">${ico}</span> ${t('v.' + r.verdict)}</p>
@@ -171,7 +177,7 @@ export function mount(root, ctx) {
   function renderEnv() {
     if (!wx) return;
     const c = wx.cur, [ico, wk] = wc(c.code);
-    const r = heatRisk(wx, null);
+    const r = heatRisk(wx, null, nowRef());
     const cell = (label, value, unit, lvl, sub = '') => `<div class="stat"><span class="stat-value">${lvl ? `<span class="badge badge-${lvl}" aria-hidden="true">●</span> ` : ''}${value}<small> ${unit}</small></span><span class="stat-label">${label}${sub ? ' · ' + sub : ''}</span></div>`;
     const lv = (x, w, d) => (x >= d ? 'danger' : x >= w ? 'warn' : 'ok');
     $('[data-env]').innerHTML =
@@ -244,14 +250,23 @@ export function mount(root, ctx) {
   async function refresh(force) {
     const btn = $('[data-refresh]');
     btn.disabled = true;
-    if (!wx) { wx = await quickWeather(ctx); if (alive) { renderEnv(); renderVerdict(); renderAlerts(); } }
-    wx = await loadWeather(ctx, force);
+    if (demo) wx = { ...simulate(demoNow(), 47), src: 'demo', at: Date.now(), now: demoNow() };
+    else {
+      if (!wx) { wx = await quickWeather(ctx); if (alive) { renderEnv(); renderVerdict(); renderAlerts(); } }
+      wx = await loadWeather(ctx, force);
+    }
     settled = true;
     if (!alive) return;
     btn.disabled = false;
     renderEnv(); renderVerdict(); renderAlerts();
   }
   $('[data-refresh]').onclick = () => refresh(true);
+  $('[data-demo]').onclick = () => {
+    demo = !demo;
+    $('[data-demo]').textContent = t(demo ? 'demoOff' : 'demo');
+    $('[data-demo]').setAttribute('aria-pressed', String(demo));
+    refresh(false);
+  };
 
   const all = () => { renderVerdict(); renderAlerts(); renderPos(); };
   const offs = ['vitals', 'hazards', 'robots', 'waypoints'].map((c) => shared.on(c, all));

@@ -36,11 +36,11 @@ function normalize(j) {
 }
 
 // Plausible Namib summer weather for any moment (labelled "simulated" in the UI).
-export function simulate(now = Date.now()) {
+export function simulate(now = Date.now(), peakAt = null) {
   const temp = (ms) => {
     const h = new Date(ms + TZ_H * 3600e3).getUTCHours() + new Date(ms).getUTCMinutes() / 60;
     const day = Math.floor((ms + TZ_H * 3600e3) / 864e5);
-    const peak = 44 + (day % 4) - 1;            // 43..46 °C
+    const peak = peakAt ?? 44 + (day % 4) - 1;  // 43..46 °C (or a forced peak for the demo)
     const low = 21 + (day % 3);                 // 21..23 °C
     const x = h >= 5 && h <= 15 ? (1 - Math.cos(Math.PI * (h - 5) / 10)) / 2 : (1 + Math.cos(Math.PI * ((h - 15 + 24) % 24) / 14)) / 2;
     return { t: +(low + (peak - low) * x).toFixed(1), rh: Math.round(28 - 20 * x), day };

@@ -60,7 +60,7 @@ export function chart(wx, { lang, t, esc }) {
   const grid = [lo, (lo + hi) / 2, hi].map((v) => `<text class="cockpit-lbl" x="${l - 4}" y="${Y(v) + 4}" text-anchor="end">${v}°</text><line class="cockpit-grid" x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}"/>`).join('');
   const days = hs.map((x, i) => [x, i]).filter(([x]) => x.time.endsWith('T12:00')).map(([x, i]) =>
     `<text class="cockpit-lbl" x="${X(i)}" y="${h - 6}" text-anchor="middle">${esc(new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(x.time.slice(0, 10) + 'T12:00Z')))}</text>`).join('');
-  const nowI = hs.findIndex((x) => x.time >= localIso(Date.now() - 3600e3));
+  const nowI = hs.findIndex((x) => x.time >= localIso((wx.now || Date.now()) - 3600e3));
   const storms = hs.map((x, i) => (x.code >= 95 || x.gust >= 55 ? `<text x="${X(i)}" y="${top + 12}" text-anchor="middle" class="cockpit-ico-sm">⛈</text>` : '')).filter(Boolean).filter((_, i) => i % 3 === 0).join('');
   const max = Math.max(...ts), min = Math.min(...ts);
   return `<svg class="cockpit-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t('fc'))}: ${min}–${max} °C">
