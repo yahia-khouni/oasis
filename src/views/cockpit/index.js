@@ -202,7 +202,7 @@ export function mount(root, ctx) {
       const w = find(k);
       if (!w) return '';
       const { km, deg } = distBearing(pos, w);
-      return `<li class="row"><span>${ico} <b>${label}</b> <span class="small muted">${esc(w.name || '')}</span></span>
+      return `<li class="row"><span>${ico} <b>${label}</b> ${w.name && w.name.toLowerCase() !== label.toLowerCase() ? `<span class="small muted">${esc(w.name)}</span>` : ''}</span>
         <span class="cockpit-dist"><b>${nf(km, km < 10 ? 1 : 0)} km</b> <span class="cockpit-arrow" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true">↑</span> ${t(COMPASS[Math.round(deg / 45) % 8])} ${nf(deg)}°</span></li>`;
     }).join('');
     $('[data-possrc]').textContent = gps ? (pos.acc ? t('pos.gps', { acc: nf(pos.acc) }) : t('pos.wait')) : t('pos.sim');

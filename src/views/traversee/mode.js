@@ -79,7 +79,8 @@ export function fire(ev) {
   if (ev === 'end') { net.simulate(null); ui.setTheme(null); }
   if (EVENTS.includes(ev)) bus.emit('traversee:event', ev);
   const [title, body] = msg(st.lang)[ev];
-  ui.alert({ level: ev === 'tunnel' ? 'warn' : 'info', title: ICONS[ev] + ' ' + title, body: fill(body, { dur: fmtDur() }) });
+  const pause = ev === 'pause' ? { action: { href: '#/traversee?play=1', label: '🎒 ' + (st.lang === 'en' ? 'Play' : 'Jouer') } } : {};
+  ui.alert({ key: 'traversee', ttl: ev === 'tunnel' ? 12000 : 8000, level: ev === 'tunnel' ? 'warn' : 'info', title: ICONS[ev] + ' ' + title, body: fill(body, { dur: fmtDur() }), ...pause });
   st.phase = ev === 'remous' && st.phase ? st.phase : ev;
   st.log.unshift({ ev, at: Date.now() });
   st.log = st.log.slice(0, 20);
@@ -111,7 +112,7 @@ export function stop(finished = false) {
     ctx.ui.setTheme(null);
     if (!finished) {
       const [title, body] = msg(st.lang).stop;
-      ctx.ui.alert({ level: 'info', title: '🚆 ' + title, body });
+      ctx.ui.alert({ key: 'traversee', ttl: 6000, level: 'info', title: '🚆 ' + title, body });
     }
     if (ctx.lang !== st.startLang) ctx.ui.setLang(st.startLang);
     ctx.bus.emit('traversee:mode', false);

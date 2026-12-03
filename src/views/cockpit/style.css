@@ -8,11 +8,12 @@
 .cockpit-stats .stat-value > .badge { font-size: .6rem; vertical-align: middle; padding: 0 4px; }
 .cockpit-alert { display: flex; gap: var(--s3); align-items: flex-start; }
 .cockpit-alert > .badge { font-size: 1.2rem; padding: 4px 8px; }
-.cockpit-nav li { gap: var(--s2); flex-wrap: wrap; }
+.cockpit-nav li { gap: var(--s1) var(--s2); flex-wrap: wrap; }
+.cockpit-nav li > span:first-child { flex: 1 1 10em; }
 .cockpit-dist { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cockpit-arrow { display: inline-block; font-weight: 800; color: var(--accent); }
-.cockpit-day { display: grid; grid-template-columns: 3.5em 1.6em 1fr; gap: 2px var(--s2); align-items: center; }
-.cockpit-day > .small { grid-column: 3; }
+.cockpit-fc > li.cockpit-day { display: grid; grid-template-columns: 3.5em 1.6em 1fr; gap: 2px var(--s2); align-items: center; }
+.cockpit-fc > li.cockpit-day > .small { grid-column: 2 / -1; }
 .cockpit-map, .cockpit-chart { display: block; width: 100%; height: auto; border-radius: var(--r2); }
 .cockpit-sand { fill: var(--surface-2); }
 .cockpit-dune { fill: var(--bg); opacity: .7; }
