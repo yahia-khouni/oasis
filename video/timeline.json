@@ -13,10 +13,10 @@
   ],
   "voice": [
     { "file": "l1.wav", "t": 0.5, "text": "Namib. Quarante-sept degrés. Cent vingt et un jours, seul." },
-    { "file": "l2.wav", "t": 5.4, "text": "Sous cette chaleur, la vigilance chute… sans prévenir." },
-    { "file": "l3.wav", "t": 8.7, "text": "Oasis, lui, le détecte : ses réactions ralentissent. Alerte !" },
-    { "file": "l4.wav", "t": 13.4, "text": "Aucun réseau ? Oasis passe d'appareil à appareil, sans serveur." },
-    { "file": "l5.wav", "t": 17.6, "text": "Star Command reçoit l'alerte… et envoie QrX16.", "say": "Star Command reçoit l'alerte… et envoie Q R X seize." },
+    { "file": "l2.wav", "t": 5.5, "speed": 0.96, "text": "Sous cette chaleur, la vigilance chute… sans prévenir." },
+    { "file": "l3.wav", "t": 8.7, "speed": 0.95, "text": "Oasis, lui, le détecte : ses réactions ralentissent. Alerte !" },
+    { "file": "l4.wav", "t": 13.7, "speed": 0.95, "text": "Aucun réseau ? Oasis passe d'appareil à appareil, sans serveur." },
+    { "file": "l5.wav", "t": 17.95, "speed": 0.95, "text": "Star Command reçoit l'alerte… et envoie QrX16.", "say": "Star Command reçoit l'alerte… et envoie Q R X seize." },
     { "file": "l6.wav", "t": 21.3, "text": "Le robot le conduit jusqu'à l'hélisurface. Sain et sauf." },
     { "file": "l7.wav", "t": 26.5, "text": "Oasis. Même hors réseau, jamais seul." }
   ]
