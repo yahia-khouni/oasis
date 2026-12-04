@@ -7,8 +7,8 @@
     { "id": "s3", "t0": 8.5, "t1": 13, "what": "phone close-up, alertness drops, alert" },
     { "id": "s4", "t0": 13, "t1": 17.4, "what": "no network, peer-to-peer pulses phone > QrX16 > CH2019 > camp > Star Command" },
     { "id": "s5", "t0": 17.4, "t1": 21, "what": "Star Command room, operator sends QrX16" },
-    { "id": "s6", "t0": 21, "t1": 23.8, "what": "QrX16 rolls in, explorer climbs on" },
-    { "id": "s7", "t0": 23.8, "t1": 26.3, "what": "tracking drive to the helicopter pad, helicopter landing" },
+    { "id": "s6", "t0": 21, "t1": 24, "what": "QrX16 rolls in and lifts the unconscious explorer onto its litter" },
+    { "id": "s7", "t0": 24, "t1": 26.3, "what": "tracking drive to the helicopter pad, helicopter landing" },
     { "id": "s8", "t0": 26.3, "t1": 30, "what": "end card over the sunset" }
   ],
   "voice": [

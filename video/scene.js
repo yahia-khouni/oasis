@@ -379,6 +379,7 @@ if (NEWCHAR) {
     let c, half, fx;
     if (eb) { c = eb.getCenter(V(0, 0, 0)); const sz = eb.getSize(V(0, 0, 0)); half = Math.max(0.028, sz.z / 2 - 0.012); fx = eb.max.x + 0.014; console.log('eyes', c.x.toFixed(3), c.y.toFixed(3), c.z.toFixed(3), 'size', sz.x.toFixed(3), sz.y.toFixed(3), sz.z.toFixed(3), 'head', Hd.x.toFixed(3), Hd.y.toFixed(3)); }
     else { c = Hd.clone().add(V(0.09, 0.07, 0)); half = 0.032; fx = c.x + 0.01; console.log('eyes: not found'); }
+    hero.eyeOff = c.clone().sub(Hd);
     for (const sg of [-1, 1]) { const lens = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), gM); lens.scale.set(0.005, 0.021, 0.026); hero.hp.push(put('Head', lens, V(fx, c.y + 0.004, c.z + sg * half)));
       hero.hp.push(put('Head', rbox(0.11, 0.008, 0.006, 0.002, fM), V(fx - 0.055, c.y + 0.012, c.z + sg * (half + 0.03)))); }
     hero.hp.push(put('Head', rbox(0.006, 0.006, Math.max(0.01, 2 * half - 0.045), 0.002, fM), V(fx + 0.002, c.y + 0.01, c.z))); }
@@ -401,20 +402,33 @@ if (NEWCHAR) {
   put('spine_03', rbox(0.012, 0.022, 0.21, 0.006, strapM), Sp.clone().add(V(0.182, 0.04, 0)));
   vWalk = HM.clipSpeed(hero, 'Walk_Loop');
   hero.pose({ Sitting_Idle_Loop: 1 }, { Sitting_Idle_Loop: 0 }); hero.g.updateMatrixWorld(true); hero.bone('pelvis').getWorldPosition(sitOff);
+  // phone grip: the phone is fixed in the left fist (Idle_Torch_Loop), screen towards his eyes, its bottom 3.5 cm inside the fist
+  { hero.pose({ Idle_Torch_Loop: 1 }, { Idle_Torch_Loop: 3.9 }); hero.g.updateMatrixWorld(true);
+    const h = bw('hand_l'), el = bw('lowerarm_l'), palm = h.clone().addScaledVector(h.clone().sub(el).normalize(), 0.075); palm.y -= 0.02;
+    const n = bw('Head').add(hero.eyeOff).sub(palm).normalize(), u = V(0, 1, 0).addScaledVector(n, -n.y).normalize(), xa = u.clone().cross(n), PS = 0.9, GX = +(q.get('gx') ?? -0.04);
+    const m = new THREE.Matrix4().makeBasis(xa.clone().multiplyScalar(PS), u.clone().multiplyScalar(PS), n.clone().multiplyScalar(PS)); m.setPosition(palm.clone().addScaledVector(u, 0.19 * PS / 2 - 0.035).addScaledVector(xa, GX));
+    hero.phoneLocal = hero.bone('hand_l').matrixWorld.clone().invert().multiply(m); }
+  { hero.pose({ Idle_Loop: 1 }, { Idle_Loop: 0.6 }); hero.limp = []; // arms hanging along the body, relative to the torso
+    for (const nm of ['clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r']) { const b = hero.bone(nm); if (b) hero.limp.push([b, b.quaternion.clone()]); }
+    console.log('limp bones', hero.limp.length); }
+  // where his body lies after the collapse (Death01 held at 0.95 s), in his own frame: the litter is placed under that
+  { hero.pose({ Death01: 1 }, { Death01: 0.95 }); hero.g.updateMatrixWorld(true);
+    const hd = bw('Head'), ft = bw('foot_l').add(hero.bone('foot_r') ? bw('foot_r') : bw('foot_l')).multiplyScalar(0.5), pv = bw('pelvis');
+    const ax = hd.clone().sub(ft); ax.y = 0; const L = ax.length(); ax.normalize(); const c = hd.clone().add(ft).multiplyScalar(0.5);
+    hero.bodyT = new THREE.Matrix4().compose(V(c.x, 0, c.z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(-ax.z, ax.x)), V(1, 1, 1));
+    console.log('lying: centre', c.x.toFixed(2), c.z.toFixed(2), 'axis', ax.x.toFixed(2), ax.z.toFixed(2), 'len', L.toFixed(2), 'head y', hd.y.toFixed(2), 'pelvis', pv.x.toFixed(2), pv.y.toFixed(2), pv.z.toFixed(2), 'g', hero.g.position.length().toFixed(2), hero.g.scale.x); }
   console.log('clips', ['Death01', 'Sitting_Enter', 'Sitting_Exit', 'Hit_Chest', 'Crouch_Idle_Loop', 'Fixing_Kneeling'].map((n) => n + '=' + HM.clipDuration(n).toFixed(2)).join(' '));
   console.log('hero ready, walk speed', vWalk.toFixed(2), 'sit pelvis', sitOff.x.toFixed(2), sitOff.y.toFixed(2), sitOff.z.toFixed(2));
 }
 function poseHero(t) {
   const wWalk = t < 9.6 ? clamp(speedAt(t) / 0.45) : 0;
   const wPhone = sstep(7.7, 8.3, t) * (1 - sstep(13.9, 14.3, t));
-  const fall = sstep(13.95, 14.25, t) * (1 - sstep(22.45, 22.6, t));
-  const dFall = t < 18 ? 0.95 * ease(clamp((t - 14.0) / 0.95)) : 0.95 * (1 - ease(clamp((t - 21.7) / 0.8)));
-  const step = sstep(22.45, 22.6, t) * (1 - sstep(22.95, 23.1, t));
-  const wEnter = sstep(22.95, 23.1, t) * (1 - sstep(24.0, 24.15, t)), wRide = sstep(24.0, 24.15, t), kS = wEnter + wRide;
-  const k0 = (1 - wPhone) * (1 - fall) * (1 - kS) * (1 - step), kPh = wPhone * (1 - fall) * (1 - kS), kF = fall * (1 - kS);
+  const fall = sstep(13.95, 14.25, t), dFall = 0.95 * ease(clamp((t - 14.0) / 0.95)); // collapses, then stays limp: the robot does the rest
+  const k0 = (1 - wPhone) * (1 - fall), kPh = wPhone * (1 - fall), kF = fall;
   if (q.get('dbgpose')) { const [c, tt] = q.get('dbgpose').split(':'); hero.pose({ [c]: 1 }, { [c]: +tt }); return 0; }
-  hero.pose({ Walk_Loop: k0 * wWalk + step * (1 - kS) + 1e-4, Idle_Loop: k0 * (1 - wWalk), Idle_Torch_Loop: kPh, Death01: kF, Sitting_Enter: wEnter, Sitting_Idle_Loop: wRide },
-    { Walk_Loop: t < 20 ? sOf(t) / vWalk : (t - 22.45) * 1.1, Idle_Loop: t, Idle_Torch_Loop: 0.4 + t * 0.35, Death01: dFall, Sitting_Enter: 1.29 * clamp((t - 23.0) / 1.0), Sitting_Idle_Loop: t });
+  hero.pose({ Walk_Loop: k0 * wWalk + 1e-4, Idle_Loop: k0 * (1 - wWalk), Idle_Torch_Loop: kPh, Death01: kF },
+    { Walk_Loop: sOf(t) / vWalk, Idle_Loop: t, Idle_Torch_Loop: 0.4 + t * 0.35, Death01: dFall });
+  { const w = kF * sstep(14.45, 15.0, t); if (w > 0 && hero.limp) for (const [b, qq] of hero.limp) b.quaternion.slerp(qq, w); } // unconscious: arms and head go limp
   return wPhone;
 }
 
@@ -475,9 +489,7 @@ function makeQrx() {
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), glow('#ffb020', 5)); beacon.position.set(0.6, 2.56, 0.4); body.add(beacon);
   for (const s of [-1, 1]) { body.add(rbox(0.04, 0.1, 0.2, 0.02, glow('#fff6d8', 7), 1.16, 0.9, s * 0.42)); body.add(rbox(0.04, 0.08, 0.16, 0.02, glow('#ff2a1a', 4), -1.16, 0.95, s * 0.45)); }
   body.add(rbox(0.12, 0.16, 1.0, 0.04, dark, 1.2, 0.72, 0));
-  body.add(rbox(0.52, 0.08, 0.4, 0.035, seatM, 0, 0.6, 0.83)); body.add(rbox(0.5, 0.05, 0.3, 0.02, dark, 0, 0.545, 0.8));
-  for (const x of [-0.22, 0.22]) body.add(rbox(0.04, 0.42, 0.04, 0.01, dark, x, 0.38, 1.0));
-  body.add(rbox(0.52, 0.035, 0.3, 0.012, dark, 0, 0.17, 1.15)); body.add(rbox(0.5, 0.05, 0.05, 0.02, orange, 0, 1.06, 0.66));
+  for (const x of [-0.22, 0.22]) body.add(rbox(0.13, 0.15, 0.06, 0.02, dark, x, 1.0, 0.63)); // rescue-litter arm pivots
   const lc = document.createElement('canvas'); lc.width = 512; lc.height = 128; const x = lc.getContext('2d');
   x.fillStyle = '#eeebe4'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#1d2228'; x.font = 'bold 92px Segoe UI, Arial'; x.textBaseline = 'middle'; x.fillText('QrX16', 30, 68);
   x.fillStyle = '#ff6a1f'; x.fillRect(360, 34, 120, 62);
@@ -591,6 +603,23 @@ function makeHeli() {
   return { g, rotor, tr, strobe };
 }
 const heli = makeHeli(); desert.add(heli.g);
+// ---- QrX16 rescue litter: a padded stretcher on two telescopic arms, stowed along the robot's flank ----
+const LIT = (() => {
+  const g = new THREE.Group(); desert.add(g);
+  const frameM = dusty(M('#2a2d33', { roughness: 0.45, metalness: 0.7 }), 0.4), padM = dusty(P('#e2602a', { roughness: 0.7, sheen: 0.5, sheenColor: col('#ffd9b8') }), 0.5);
+  const railM = dusty(P('#e9e5dc', { roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3 }), 0.5), rodM = M('#a9b2bb', { metalness: 0.9, roughness: 0.28 }), bandM = M('#1d1f23', { roughness: 0.8 });
+  g.add(rbox(1.94, 0.05, 0.66, 0.02, frameM, 0, 0.025, 0));
+  g.add(rbox(1.84, 0.05, 0.56, 0.025, padM, 0, 0.07, 0));
+  for (const x of [-0.45, 0.45]) g.add(rbox(0.05, 0.052, 0.57, 0.01, bandM, x, 0.072, 0));
+  const rail = new THREE.Group(); g.add(rail);
+  rail.add(rbox(1.3, 0.16, 0.035, 0.015, railM, 0, 0.08, 0)); rail.add(rbox(1.3, 0.022, 0.04, 0.008, glow('#ff8a2a', 3), 0, 0.152, 0));
+  const mk = (m) => { m.castShadow = true; desert.add(m); return m; };
+  const arms = [0, 1].map(() => ({ sleeve: mk(cyl(1, 1, 1, frameM, 14)), rod: mk(cyl(1, 1, 1, rodM, 14)), h0: mk(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), frameM)), h1: mk(new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 12), frameM)) }));
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return { g, rail, arms };
+})();
+const UPY = V(0, 1, 0);
+function rodBetween(m, a, b, r) { const d = b.clone().sub(a); const L = Math.max(d.length(), 1e-4); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UPY, d.divideScalar(L)); m.scale.set(r, L, r); }
 
 // dust (deterministic particles around the pad)
 const dustN = 260; const dustSeed = []; { const r = rng(42); for (let i = 0; i < dustN; i++) dustSeed.push([r(), r(), r(), r()]); }
@@ -862,7 +891,7 @@ const S = new Float32Array(NF); for (let i = 1; i < NF; i++) S[i] = S[i - 1] + s
 const sOf = (t) => { const f = clamp(t * FPS, 0, NF - 1); const i = Math.floor(f); return lerp(S[i], S[Math.min(i + 1, NF - 1)], f - i); };
 const E0 = segLen[0] + 0; // explorer starts at (-14, 0, 0)
 const eStop = E0 + S[NF - 1];
-const DRIVE0 = 24.1, DRIVE1 = 28.0;
+const DRIVE0 = 24.15, DRIVE1 = 28.0;
 function robotS(t) {
   if (t < 21) return E0 + sOf(t) - 16;
   if (t < 22.3) return lerp(eStop - 16, eStop, ease((t - 21) / 1.3));
@@ -870,12 +899,41 @@ function robotS(t) {
   return lerp(eStop, routeLen - 10.5, ease((t - DRIVE0) / (DRIVE1 - DRIVE0)));
 }
 function heroDrift(t, dir) { return V(-dir.z, 0, dir.x).multiplyScalar(NEWCHAR ? 1.6 * ease(sstep(13.6, 15.0, t)) : 0); } // he stumbles off the track as he collapses
+// the rescue, as a function of t: the litter reaches down beside him, slides under him, lifts him onto the flank, the side rail closes
+const RS = { dep0: 22.0, dep1: 22.6, sc1: 23.0, lf1: 23.85, rl0: 23.7, rl1: 24.0 };
+const STOWP = V(0, 1.02, 0.97), FLIPQ = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI), ONEQ = new THREE.Quaternion(), ONE = V(1, 1, 1);
+let litFlip = null;
+function blendM(A, B, k, arc) { const pa = V(0, 0, 0), pb = V(0, 0, 0), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), sc = V(0, 0, 0);
+  A.decompose(pa, qa, sc); B.decompose(pb, qb, sc); pa.lerp(pb, k); pa.y += Math.sin(Math.PI * k) * arc; qa.slerp(qb, k); return new THREE.Matrix4().compose(pa, qa, ONE); }
+function updateLitter(t, actor) {
+  qrx.g.updateMatrixWorld(true); const B = qrx.body.matrixWorld;
+  let G = null;
+  if (actor && hero && hero.bodyT && t >= RS.dep0) { actor.updateMatrix(); G = actor.matrix.clone().multiply(hero.bodyT);
+    if (litFlip === null) litFlip = V(1, 0, 0).transformDirection(G).dot(routeAt(eStop).d) < 0; }
+  const sx = G && litFlip ? -1 : 1;
+  const S = B.clone().multiply(new THREE.Matrix4().compose(STOWP, sx < 0 ? FLIPQ : ONEQ, ONE));
+  let T = S, ride = false, raise = 0;
+  if (G) {
+    const dr = V(0, 0, 0).applyMatrix4(B).sub(V(0, 0, 0).applyMatrix4(G)); dr.y = 0; dr.normalize();
+    const R = new THREE.Matrix4().makeTranslation(dr.x * 0.72, 0, dr.z * 0.72).multiply(G);
+    if (t < RS.dep1) T = blendM(S, R, ease((t - RS.dep0) / (RS.dep1 - RS.dep0)), 0.35);
+    else if (t < RS.sc1) { const k = ease((t - RS.dep1) / (RS.sc1 - RS.dep1)); T = blendM(R, G, k, 0); raise = 0.09 * k; }
+    else { ride = true; if (t < RS.lf1) T = blendM(G, S, ease((t - RS.sc1) / (RS.lf1 - RS.sc1)), 0.3); }
+  }
+  T.decompose(LIT.g.position, LIT.g.quaternion, LIT.g.scale);
+  LIT.rail.position.set(0, 0.06, sx * 0.32); LIT.rail.rotation.set(sx * Math.PI / 2 * (1 - ease(sstep(RS.rl0, RS.rl1, t))), 0, 0);
+  LIT.arms.forEach((a, i) => { const x = i ? -0.22 : 0.22; const P0 = V(x, 1.0, 0.6).applyMatrix4(B), A0 = V(sx * x, 0.035, -sx * 0.29).applyMatrix4(T); const L = P0.distanceTo(A0);
+    rodBetween(a.rod, P0, A0, 0.022); rodBetween(a.sleeve, P0, P0.clone().lerp(A0, Math.min(1, 0.3 / L)), 0.038); a.h0.position.copy(P0); a.h1.position.copy(A0); });
+  if (ride) T.clone().multiply(hero.bodyT.clone().invert()).multiply(new THREE.Matrix4().makeTranslation(0, 0.09, 0)).decompose(actor.position, actor.quaternion, V(0, 0, 0));
+  else if (raise) actor.position.y += raise;
+}
 function placeOnGround(obj, p, d, lift = 0) { obj.position.set(p.x, groundH(p.x, p.z) + lift, p.z); obj.rotation.set(0, Math.atan2(-d.z, d.x), 0); }
 
 function sceneState(t) {
   const sE = E0 + sOf(t); const e = routeAt(sE);
   const sR = robotS(t); const r = routeAt(sR);
-  return { ePos: e.p, eDir: e.d, rPos: r.p, rDir: r.d, sE, sR };
+  const off = 0.55 * sstep(21.0, 22.3, t) * (1 - sstep(DRIVE0, DRIVE0 + 1.6, t));
+  return { ePos: e.p, eDir: e.d, rPos: r.p.clone().add(V(r.d.z, 0, -r.d.x).multiplyScalar(off)), rDir: r.d, sE, sR };
 }
 
 const ov = Object.fromEntries([...document.querySelectorAll('#ov > *')].map((el) => [el.id, el]));
@@ -886,6 +944,23 @@ function label(el, worldPos, a) {
   el.style.opacity = vis ? String(clamp(a)) : '0'; el.style.left = clamp((p.x + 1) / 2 * W, 170, W - 170) + 'px'; el.style.top = ((1 - p.y) / 2 * H - 20) + 'px';
 }
 const fade = (t, a, b, f = 0.35) => sstep(a, a + f, t) * (1 - sstep(b - f, b, t));
+// ---- end card: the mark draws itself (three peers on a ring around a drop of water), the wordmark tracks in, then the tagline ----
+const EN = (() => { const $ = (sel) => [...ov.end.querySelectorAll(sel)]; return { arcs: $('.arc'), nodes: $('.node'), drop: $('.drop')[0], rip: $('.ripple')[0], name: $('.name')[0], div: $('.divider')[0], tag: $('.tagline')[0], url: $('.url')[0], cred: $('.credits')[0] }; })();
+const backOut = (k) => { const c = 1.70158; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
+function endCard(t) {
+  show(ov.endbg, sstep(26.6, 27.6, t));
+  ov.end.style.opacity = t > 26.5 ? '1' : '0'; ov.end.style.transform = `scale(${lerp(1, 1.035, clamp((t - 26.5) / 3.5)).toFixed(4)})`;
+  EN.arcs.forEach((a, i) => { a.style.strokeDashoffset = (77 * (1 - ease(sstep(26.55 + i * 0.1, 27.1 + i * 0.1, t)))).toFixed(2); });
+  EN.nodes.forEach((n, i) => { const k = sstep(26.95 + i * 0.1, 27.25 + i * 0.1, t); n.style.opacity = String(k); n.style.transform = `scale(${Math.max(0, backOut(k)).toFixed(3)})`; });
+  { const k = sstep(27.1, 27.45, t); EN.drop.style.opacity = String(k); EN.drop.style.transform = `translateY(${(-26 * (1 - k) ** 2).toFixed(2)}px)`; }
+  { const k = sstep(27.4, 28.3, t); EN.rip.setAttribute('rx', (5 + 24 * k).toFixed(2)); EN.rip.setAttribute('ry', (1.4 + 5 * k).toFixed(2)); EN.rip.style.opacity = String(k > 0 ? 0.85 * (1 - k) : 0); }
+  { const k = ease(sstep(26.75, 27.6, t)), ls = lerp(0.8, 0.3, k); EN.name.style.opacity = String(k); EN.name.style.letterSpacing = ls.toFixed(3) + 'em'; EN.name.style.paddingLeft = ls.toFixed(3) + 'em';
+    EN.name.style.filter = `blur(${((1 - k) * 10).toFixed(2)}px) drop-shadow(0 6px 30px rgba(0,0,0,.45))`; EN.name.style.backgroundPosition = `${lerp(115, -15, sstep(28.0, 28.9, t)).toFixed(2)}% 0`; }
+  EN.div.style.width = (380 * ease(sstep(27.35, 27.85, t))).toFixed(1) + 'px';
+  { const k = ease(sstep(27.5, 28.0, t)); EN.tag.style.opacity = String(k); EN.tag.style.transform = `translateY(${((1 - k) * 18).toFixed(2)}px)`; }
+  { const k = ease(sstep(28.1, 28.5, t)); EN.url.style.opacity = String(k); EN.url.style.transform = `translateY(${((1 - k) * 12).toFixed(2)}px)`; }
+  EN.cred.style.opacity = String(0.75 * sstep(28.35, 28.85, t));
+}
 
 
 
@@ -930,12 +1005,8 @@ function update(t) {
   if (hero && hero.hp) for (const m of hero.hp) m.visible = shot.id !== 's3'; // the phone close-up (and the start of the pull-back) sits under the brim
   if (hero) {
     const yawR = Math.atan2(-st.eDir.z, st.eDir.x), base = st.ePos.clone().add(heroDrift(t, st.eDir)); base.y = groundH(base.x, base.z);
-    if (t < 22.5) { actor.position.copy(base); actor.rotation.set(0, yawR, 0); if (t < 14) actor.rotation.x = sway * 0.6; }
-    else {
-      qrx.g.updateMatrixWorld(true); const seatRoot = qrx.g.localToWorld(V(0, 0, 1.13)); const k = ease(sstep(22.5, 23.0, t));
-      actor.position.copy(base).lerp(seatRoot, k); actor.position.y += 0.2 * ease(sstep(23.15, 23.85, t));
-      actor.rotation.set(0, lerp(yawR, qrx.g.rotation.y - Math.PI / 2, k), 0);
-    }
+    actor.position.copy(base); actor.rotation.set(0, yawR, 0); if (t < 14) actor.rotation.x = sway * 0.6;
+    updateLitter(t, actor);
   }
   else if (t < 22.6) placeOnGround(actor, st.ePos, st.eDir);
   else {
@@ -944,6 +1015,7 @@ function update(t) {
     explorer.g.position.copy(ground).lerp(seat.add(V(0, -0.5, 0)), climb); explorer.g.position.y += Math.sin(climb * Math.PI) * 0.45;
     explorer.g.rotation.set(0, Math.atan2(-st.rDir.z, st.rDir.x), 0);
   }
+  if (!hero) updateLitter(t, null);
   updateTracks(st.sE, st.sR, 2);
 
   // ---- CH2019 circling the camp, camp light ----
@@ -963,7 +1035,8 @@ function update(t) {
   // ---- phone in the right hand ----
   explorer.g.updateMatrixWorld(true);
   const showPhone = phoneArm > 0.05; phone.visible = showPhone;
-  if (showPhone) { if (hero) { hero.g.updateMatrixWorld(true); hero.bone('hand_l').getWorldPosition(handW); const elW = hero.bone('lowerarm_l').getWorldPosition(V(0, 0, 0)); handW.addScaledVector(handW.clone().sub(elW).normalize(), 0.07); handW.y -= 0.03; } else explorer.hands[1].getWorldPosition(handW); phone.position.copy(handW); phone.position.y += (hero ? 0.07 : 0.1) + (t > 10.4 && t < 12.4 ? Math.sin(t * 90) * 0.003 : 0); drawPhone(t); }
+  if (showPhone) { if (hero) { hero.g.updateMatrixWorld(true); new THREE.Matrix4().multiplyMatrices(hero.bone('hand_l').matrixWorld, hero.phoneLocal).decompose(phone.position, phone.quaternion, phone.scale); }
+    else { explorer.hands[1].getWorldPosition(handW); phone.position.copy(handW); phone.position.y += 0.1; } drawPhone(t); }
 
   // ---- peer-to-peer links ----
   const phoneP = showPhone ? phone.position.clone() : st.ePos.clone().add(V(0, 1.2, 0));
@@ -995,6 +1068,7 @@ function update(t) {
       fov = 34; focus = pos.distanceTo(head); ap = 0.0007; heat = sstep(5, 8.3, t); sat = lerp(1.1, 0.62, sstep(5.5, 8.5, t)); break; }
     case 's3': { const k = ease((t - 8.5) / 4.5); const to = head.clone().add(V(0, 0.27, 0)).sub(phone.position); to.y = 0; to.normalize();
       pos = phone.position.clone().add(to.multiplyScalar(lerp(0.44, 0.3, k))).add(V(0, lerp(0.3, 0.2, k), lerp(-0.12, -0.06, k))).add(shake(t, 0.004)); look = phone.position.clone();
+      { const bz = V(Math.sin(t * 173), Math.sin(t * 191 + 1), Math.sin(t * 157 + 2)).multiplyScalar(0.0008 * sstep(10.4, 10.45, t) * (1 - sstep(11.0, 11.25, t))); pos.add(bz); look.add(bz); } // the alert buzzes in his hand
       fov = 38; focus = pos.distanceTo(look); ap = 0.004; heat = 0.45 * (1 - k); sat = lerp(0.72, 1.1, k);
       red = sstep(10.4, 10.8, t) * (0.6 + 0.4 * Math.sin(t * 12)) * (1 - sstep(12.3, 13, t)); vig = 0.55; break; }
     case 's4': { const k = ease(sstep(13, 14.6, t)); const mid = V(-36, 0, 14);
@@ -1014,13 +1088,18 @@ function update(t) {
       posePerson(operator, { point: sstep(18.3, 18.8, t) });
       if (operator.h) { const wi = sstep(18.2, 18.6, t) * (1 - sstep(19.6, 20.1, t)); operator.h.pose({ Idle_Loop: 1 - wi, Interact: wi }, { Idle_Loop: t, Interact: (t - 18.2) * 0.9 }); operator2.h.pose({ Idle_Talking_Loop: 1 }, { Idle_Talking_Loop: t }); }
       break; }
-    case 's6': { const k = (t - 21) / 2.8; pos = E.clone().add(V(lerp(4.8, 3.9, k), lerp(0.35, 0.75, k), lerp(4.2, 3.8, k))).add(shake(t, 0.025)); look = E.clone().add(V(-2.6 + k * 2.2, 0.95, 0));
+    case 's6': { const k = (t - 21) / 2.8; pos = E.clone().add(V(lerp(4.8, 3.9, k), lerp(0.35, 0.75, k), lerp(4.2, 3.8, k))).add(shake(t, 0.025)); look = E.clone().add(V(-2.6 + k * 2.2, 0.95 + 0.4 * ease(sstep(23.0, 23.9, t)), 0));
       fov = 38; focus = pos.distanceTo(st.rPos.clone().add(V(0, 1, 0))); ap = 0.0006; heat = 0.12; break; }
-    case 's7': { const k = (t - 23.8) / 2.5; const rp = st.rPos.clone(); rp.y = groundH(rp.x, rp.z); const side = V(st.rDir.z, 0, -st.rDir.x);
+    case 's7': { const k = (t - 24.0) / 2.3; const rp = st.rPos.clone(); rp.y = groundH(rp.x, rp.z); const side = V(st.rDir.z, 0, -st.rDir.x);
       pos = rp.clone().add(side.clone().multiplyScalar(lerp(-5.5, -3.2, k))).add(st.rDir.clone().multiplyScalar(lerp(-4.5, -6.5, k))).add(V(0, lerp(1.6, 2.4, k), 0)).add(shake(t, 0.04));
       const padP = PAD.clone(); padP.y = groundH(PAD.x, PAD.z) + 4; look = rp.clone().add(V(0, 1.4, 0)).lerp(padP, 0.55); fov = 44; focus = pos.distanceTo(rp); ap = 0.00025; break; }
-    default: { const k = ease((t - 26.3) / 3.7); const p0 = PAD.clone(); p0.y = groundH(PAD.x, PAD.z);
-      pos = p0.clone().add(V(lerp(-14, -26, k), lerp(4, 17, k), lerp(18, 34, k))); look = p0.clone().add(V(lerp(-6, 6, k), lerp(2, 10, k), lerp(0, -10, k))); fov = 44; vig = 0.55; break; }
+    default: { // s8: low and backlit at the pad, then a slow crane up and back into the sunset while the end card resolves
+      const k = ease(sstep(26.3, 30, t)), kc = ease(sstep(26.4, 29.8, t)); const p0 = PAD.clone(); p0.y = groundH(PAD.x, PAD.z);
+      const sd = V(sunDir.x, 0, sunDir.z).normalize(), sv = V(-sd.z, 0, sd.x), cs = q.get('s8') ? q.get('s8').split(',').map(Number) : [1.25, 34, 13, 10];
+      const th = lerp(0.12, cs[0], kc), d = V(0, 0, 0).addScaledVector(sd, Math.cos(th)).addScaledVector(sv, Math.sin(th));
+      pos = p0.clone().addScaledVector(d, -lerp(14, cs[1], kc)); pos.y = Math.max(p0.y + lerp(1.4, cs[2], kc), groundH(pos.x, pos.z) + 1.2);
+      look = p0.clone().addScaledVector(d, lerp(0, 45, kc)); look.y = p0.y + lerp(2.4, cs[3], kc);
+      fov = lerp(36, 44, k); focus = pos.distanceTo(p0); ap = 0.0005 * (1 - kc); vig = 0.62; leak = 1.0; bloom.strength = lerp(0.45, 0.6, k); break; }
   }
   if (q.get('camh') && hero) { const c = q.get('camh').split(',').map(Number); pos = hero.g.position.clone().add(V(c[0], c[1], c[2])); look = hero.g.position.clone().add(V(0, c[3] ?? 0.9, 0)); ap = 0; fov = 40; }
   if (q.get('cam')) { const c = q.get('cam').split(',').map(Number); pos = V(c[0], c[1], c[2]); look = V(c[3], c[4], c[5]); ap = 0; }
@@ -1031,7 +1110,7 @@ function update(t) {
   const wide = shot.id === 's4' || shot.id === 's8' || (shot.id === 's1' && t > 3);
   const ext = wide ? 75 : 16; Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); sun.shadow.camera.updateProjectionMatrix();
   if (renderPass.scene === desert) updateParticles(t, look);
-  if (phone.visible) { if (hero && shot.id === 's3') phone.position.add(camera.position.clone().sub(phone.position).normalize().multiplyScalar(0.05)); phone.lookAt(camera.position); phone.rotateZ(Math.sin(t * 1.7) * 0.03); }
+  if (phone.visible && !hero) { phone.lookAt(camera.position); phone.rotateZ(Math.sin(t * 1.7) * 0.03); }
   { const v = sunDir.clone().transformDirection(camera.matrixWorldInverse), th = Math.tan(camera.fov * Math.PI / 360); let lx = 9, ly = 9;
     if (-v.z > 0.15) { lx = v.x / -v.z / (th * camera.aspect); ly = v.y / -v.z / th; }
     if (Math.abs(lx) > 1.6 || Math.abs(ly) > 1.6) { const d = Math.hypot(v.x, v.y) || 1; lx = v.x / d * 1.6; ly = v.y / d * 1.6; }
@@ -1049,8 +1128,7 @@ function update(t) {
   const lhq = antennaTop.clone().lerp(farP, 0.18); lhq.y += 30; label(ov['l-hq'], lhq, s4 ? fade(t, 16.1, 17.3, 0.3) : 0);
   label(ov['l-heli'], PAD.clone().add(V(0, groundH(PAD.x, PAD.z) + 4, 0)), shot.id === 's7' ? fade(t, 24.2, 26.2, 0.3) : 0);
   show(ov.hqtag, 0);
-  const endA = sstep(27.0, 27.8, t);
-  show(ov.end, endA, `scale(${lerp(1.06, 1, ease(sstep(27.0, 28.4, t)))})`);
+  endCard(t);
   let sub = ''; if (SUBS && t < 26.4) for (const v of TL.voice) if (t >= v.t - 0.05 && t < v.t + v.dur + 0.25) sub = v.text;
   if (subEl.textContent !== sub) subEl.textContent = sub; subEl.style.opacity = sub ? '1' : '0';
 }
