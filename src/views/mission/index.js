@@ -31,7 +31,7 @@ export const strings = {
 
 // Hero illustration: hand-drawn SVG (a few hundred bytes), colours from the theme. Decorative.
 const HERO = `<svg class="mission-art" viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-  <circle class="a-sun" cx="820" cy="128" r="86"/>
+  <circle class="a-sun" cx="820" cy="178" r="74"/>
   <path class="a-bird" d="M580 178q7-7 14 0q7-7 14 0M636 196q5-5 10 0q5-5 10 0M540 204q4-4 8 0q4-4 8 0" fill="none" stroke-width="2"/>
   <path class="a-d0" d="M0 200C120 160 240 150 360 172s220 10 330-30 200-40 300-12 160 30 210 20V300H0z"/>
   <path class="a-d1" d="M0 236C140 190 290 186 420 210s230 2 340-40 190-26 270 4 120 20 170 8V300H0z"/>
