@@ -133,12 +133,14 @@ export function mount(root, ctx) {
     const robots = shared.list('robots');
     const pos = shared.list('position');
     const pts = [...wps, ...hzs, ...robots, ...pos].filter((p) => typeof p.lat === 'number').map(toXY);
-    const R = Math.max(2, ...pts.map((p) => Math.hypot(p.x, p.y))) * 1.15;
+    // Scale on what is within 50 km of camp; anything farther (e.g. a real GPS fix far from the Namib) is pinned to the edge.
+    const R = Math.max(2, ...pts.map((p) => Math.hypot(p.x, p.y)).filter((d) => d <= 50)) * 1.15;
     const S = 100 / R; // svg units per km (viewBox -100..100)
-    const at = (p) => { const q = toXY(p); return `x="${(q.x * S).toFixed(1)}" y="${(q.y * S).toFixed(1)}"`; };
+    const clamp = (q) => { const d = Math.hypot(q.x, q.y), m = R * 0.92; return d > m ? { x: (q.x / d) * m, y: (q.y / d) * m } : q; };
+    const at = (p) => { const q = clamp(toXY(p)); return `x="${(q.x * S).toFixed(1)}" y="${(q.y * S).toFixed(1)}"`; };
     const rings = [1, 2, 5, 10, 20].filter((k) => k < R).map((k) => `<circle r="${(k * S).toFixed(1)}" class="hq-ring"/><text x="${(k * S + 2).toFixed(1)}" y="-2" class="hq-ringlabel">${k} km</text>`).join('');
     const route = wps.filter((w) => w.kind === 'route' || w.kind === 'water' || w.kind === 'poi').sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-    const line = route.length ? `<polyline class="hq-route" points="0,0 ${route.map((w) => { const q = toXY(w); return `${(q.x * S).toFixed(1)},${(q.y * S).toFixed(1)}`; }).join(' ')}"/>` : '';
+    const line = route.length ? `<polyline class="hq-route" points="0,0 ${route.map((w) => { const q = clamp(toXY(w)); return `${(q.x * S).toFixed(1)},${(q.y * S).toFixed(1)}`; }).join(' ')}"/>` : '';
     set('[data-map]', `<svg viewBox="-110 -110 220 220" class="hq-map" role="img" aria-label="${t('map')}">
       ${rings}${line}<text x="0" y="-102" class="hq-n">N</text>
       ${wps.map((w) => `<text ${at(w)} class="hq-ico">${ICON[w.kind] || '•'}</text><text ${at(w)} dy="9" class="hq-lbl">${esc(w.name)}</text>`).join('')}
