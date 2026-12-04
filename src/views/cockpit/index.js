@@ -138,7 +138,7 @@ export function mount(root, ctx) {
     for (const z of shared.list('hazards')) {
       if (z.kind !== 'snake' || (z.until && typeof z.until === 'number' && z.until < now)) continue;
       const d = Math.round(distBearing(pos, z).km * 1000);
-      const title = t('snake', { d: nf(d) }), body = t('snakeBody', { by: z.text ? z.text : 'CH2019' });
+      const title = t('snake', { d: nf(d) }), body = t('snakeBody', { by: /CH2019/i.test(z.text || '') || !z.text ? 'CH2019' : 'Star Command' });
       items.push([z.level === 'danger' ? 'danger' : 'warn', '🐍', title, body]);
       // Core already banners the robot's/HQ's companion alert ('a-' + hazard id): no second banner then.
       if (!shared.get('alerts', 'a-' + z.id)) once('snake:' + z.id + ':' + z._at, { level: 'danger', title, body, vibrate: true, sound: true });
