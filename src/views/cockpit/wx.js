@@ -21,7 +21,7 @@ function normalize(j) {
     const hs = hours.filter((x) => x.time.startsWith(date));
     return {
       date, tmax: d.temperature_2m_max[i], tmin: d.temperature_2m_min[i],
-      rhmin: Math.min(...hs.map((x) => x.rh)), rhmax: Math.max(...hs.map((x) => x.rh)),
+      rhmin: hs.length ? Math.min(...hs.map((x) => x.rh)) : null, rhmax: hs.length ? Math.max(...hs.map((x) => x.rh)) : null,
       wind: d.wind_speed_10m_max[i], uv: d.uv_index_max[i], code: d.weather_code[i],
     };
   });
@@ -80,7 +80,9 @@ export async function loadWeather(ctx, force = false) {
   if (cached && fresh && !force && ctx.net.state() === 'online') return { ...cached, src: 'live' };
   if (ctx.net.state() !== 'offline') {
     try {
-      const wx = { at: Date.now(), ...normalize(await ctx.net.json(URL_WX, { timeout: 5000 })) };
+      // Sober (EROOM lite) version: 48 h of hourly data is enough for the verdict and the best start.
+      const url = ctx.mode === 'lite' ? URL_WX + '&forecast_hours=48' : URL_WX;
+      const wx = { at: Date.now(), ...normalize(await ctx.net.json(url, { timeout: 5000 })) };
       await ctx.store.set(KEY, wx).catch(() => {});
       return { ...wx, src: 'live' };
     } catch { /* offline, timeout or bad data: fall back */ }
