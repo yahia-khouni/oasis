@@ -52,3 +52,11 @@
 .view:not(.view-mission) .meter > span { background-image: linear-gradient(180deg, rgb(255 255 255 / .28), rgb(255 255 255 / 0)); transition: width .6s var(--fx-ease); }
 .view:not(.view-mission) a { transition: color .2s; }
 .view:not(.view-mission) .list > li { transition: background-color .2s; }
+
+/* Page header: stronger hierarchy on wide screens (phones unchanged), a readable intro line, and a faint warm glow behind the top of the page */
+@media (min-width: 900px) { .view:not(.view-mission) h1 { font-size: 2.15rem; letter-spacing: -.02em; } }
+.view:not(.view-mission) > h1 + p { max-width: 70ch; }
+.view:not(.view-mission) { position: relative; }
+.view:not(.view-mission)::before { content: ""; position: absolute; z-index: -1; top: -60px; right: -4%; width: min(680px, 90%); height: 340px; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 11%, transparent), transparent); }
+[data-theme="dark"] .view:not(.view-mission)::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 9%, transparent), transparent); }
