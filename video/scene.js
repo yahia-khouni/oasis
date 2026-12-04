@@ -407,7 +407,11 @@ if (NEWCHAR) {
     const h = bw('hand_l'), el = bw('lowerarm_l'), palm = h.clone().addScaledVector(h.clone().sub(el).normalize(), 0.075); palm.y -= 0.02;
     const n = bw('Head').add(hero.eyeOff).sub(palm).normalize(), u = V(0, 1, 0).addScaledVector(n, -n.y).normalize(), xa = u.clone().cross(n), PS = 0.9, GX = +(q.get('gx') ?? -0.04);
     const m = new THREE.Matrix4().makeBasis(xa.clone().multiplyScalar(PS), u.clone().multiplyScalar(PS), n.clone().multiplyScalar(PS)); m.setPosition(palm.clone().addScaledVector(u, 0.19 * PS / 2 - 0.035).addScaledVector(xa, GX));
-    hero.phoneLocal = hero.bone('hand_l').matrixWorld.clone().invert().multiply(m); }
+    hero.phoneLocal = hero.bone('hand_l').matrixWorld.clone().invert().multiply(m);
+    // close-up (s3) grip: the phone sits in front of the fist (the hand holds it from behind), centred on it, the fist behind its lower part
+    const P3 = +(q.get('ps') ?? 1.08), D3 = +(q.get('pd') ?? 0.055), U3 = +(q.get('pu') ?? 0.06), X3 = +(q.get('px') ?? 0.0);
+    const m3 = new THREE.Matrix4().makeBasis(xa.clone().multiplyScalar(P3), u.clone().multiplyScalar(P3), n.clone().multiplyScalar(P3)); m3.setPosition(palm.clone().addScaledVector(n, D3).addScaledVector(u, 0.19 * P3 / 2 - 0.045 + U3).addScaledVector(xa, X3));
+    hero.phoneLocal3 = hero.bone('hand_l').matrixWorld.clone().invert().multiply(m3); }
   { hero.pose({ Idle_Loop: 1 }, { Idle_Loop: 0.6 }); hero.limp = []; // arms hanging along the body, relative to the torso
     for (const nm of ['clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r']) { const b = hero.bone(nm); if (b) hero.limp.push([b, b.quaternion.clone()]); }
     console.log('limp bones', hero.limp.length); }
@@ -1035,7 +1039,7 @@ function update(t) {
   // ---- phone in the right hand ----
   explorer.g.updateMatrixWorld(true);
   const showPhone = phoneArm > 0.05; phone.visible = showPhone;
-  if (showPhone) { if (hero) { hero.g.updateMatrixWorld(true); new THREE.Matrix4().multiplyMatrices(hero.bone('hand_l').matrixWorld, hero.phoneLocal).decompose(phone.position, phone.quaternion, phone.scale); }
+  if (showPhone) { if (hero) { hero.g.updateMatrixWorld(true); new THREE.Matrix4().multiplyMatrices(hero.bone('hand_l').matrixWorld, shot.id === 's3' ? hero.phoneLocal3 : hero.phoneLocal).decompose(phone.position, phone.quaternion, phone.scale); }
     else { explorer.hands[1].getWorldPosition(handW); phone.position.copy(handW); phone.position.y += 0.1; } drawPhone(t); }
 
   // ---- peer-to-peer links ----
@@ -1067,9 +1071,9 @@ function update(t) {
     case 's2': { const k = (t - 5) / 3.5; pos = head.clone().add(V(lerp(1.2, 2.1, k), lerp(-0.15, 0.05, k), lerp(4.4, 3.1, k))).add(shake(t, 0.03)); look = head.clone().add(V(0.5, -0.2, 0));
       fov = 34; focus = pos.distanceTo(head); ap = 0.0007; heat = sstep(5, 8.3, t); sat = lerp(1.1, 0.62, sstep(5.5, 8.5, t)); break; }
     case 's3': { const k = ease((t - 8.5) / 4.5); const to = head.clone().add(V(0, 0.27, 0)).sub(phone.position); to.y = 0; to.normalize();
-      pos = phone.position.clone().add(to.multiplyScalar(lerp(0.44, 0.3, k))).add(V(0, lerp(0.3, 0.2, k), lerp(-0.12, -0.06, k))).add(shake(t, 0.004)); look = phone.position.clone();
+      pos = phone.position.clone().add(to.multiplyScalar(lerp(0.52, 0.4, k))).add(V(0, lerp(0.3, 0.2, k), lerp(-0.12, -0.06, k))).add(shake(t, 0.004)); look = phone.position.clone();
       { const bz = V(Math.sin(t * 173), Math.sin(t * 191 + 1), Math.sin(t * 157 + 2)).multiplyScalar(0.0008 * sstep(10.4, 10.45, t) * (1 - sstep(11.0, 11.25, t))); pos.add(bz); look.add(bz); } // the alert buzzes in his hand
-      fov = 38; focus = pos.distanceTo(look); ap = 0.004; heat = 0.45 * (1 - k); sat = lerp(0.72, 1.1, k);
+      fov = 38; focus = pos.distanceTo(look); ap = 0.004; heat = 0.06 * (1 - k); sat = lerp(0.72, 1.1, k);
       red = sstep(10.4, 10.8, t) * (0.6 + 0.4 * Math.sin(t * 12)) * (1 - sstep(12.3, 13, t)); vig = 0.55; break; }
     case 's4': { const k = ease(sstep(13, 14.6, t)); const mid = V(-36, 0, 14);
       const a = phone.visible ? phone.position.clone() : head.clone(); const close = a.clone().add(V(0.8, 1.6, 0.9)); // high and in front: clear of the hat brim
