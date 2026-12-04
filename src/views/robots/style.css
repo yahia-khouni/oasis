@@ -1,2 +1,4 @@
 .view-robots > * + * { margin-top: var(--s4); }
 .robots-card h2 { margin: 0; }
+/* the robot cards share the full width (auto-fit: no empty columns beside them) */
+.view-robots > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s4); }
