@@ -9,11 +9,12 @@
 .mission-tagline { font-family: var(--font-display); font-size: clamp(1.35rem, 3.2vw, 1.75rem); font-weight: 600; letter-spacing: -.01em; margin-bottom: var(--s3); }
 .mission-intro { color: #44352a; font-size: 1.06rem; max-width: 780px; }
 [data-theme="dark"] .mission-intro { color: #e2d6c8; }
-.mission-art { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); width: 95vw; height: 190px; z-index: 0;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.mission-art { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); width: 100vw; max-width: none; height: 190px; z-index: 0;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 @media (min-width: 900px) {
   .mission-hero { padding-bottom: 120px; min-height: 380px; }
-  .mission-art { height: 330px; bottom: -30px; }
+  .mission-art { height: clamp(240px, min(26vw, 40vh), 460px); bottom: -30px; }
+  .mission-hero { min-height: clamp(320px, min(30vw, 46vh), 520px); }
 }
 .a-sun { fill: #f5c48f; opacity: .55; }
 .a-bird { stroke: #8a6a4e; }

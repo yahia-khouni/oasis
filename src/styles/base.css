@@ -1,6 +1,10 @@
 /* Base layout and shared components. Documented in cods-bus/contracts/ui.md. */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* Larger screens: everything scales up a little (rem-based sizes), content uses more of the width. */
+@media (min-width: 1200px) { html { font-size: 17px; } }
+@media (min-width: 1600px) { html { font-size: 18px; } }
+body { overflow-x: clip; }
 body { margin: 0; font: var(--fs-md)/1.5 var(--font); background: var(--bg-grad), var(--bg); background-attachment: fixed; color: var(--ink); }
 h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 var(--s3); }
@@ -48,7 +52,7 @@ img, svg { max-width: 100%; }
   .tab { flex: 0 0 auto; flex-direction: row; gap: 6px; padding: 0 12px; margin: 0; font-size: var(--fs-sm); border-radius: 999px; }
   .tab-desktop { display: flex; }
   .eroom { bottom: 12px; left: 16px; right: 16px; border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); padding: 6px var(--s4); }
-  .main { padding: var(--s6) var(--s5) 96px; }
+  .main { width: min(var(--maxw), 90vw); padding: var(--s6) 0 96px; }
 }
 @media (min-width: 900px) and (max-width: 1239px) {
   /* Not enough room for the labels next to the brand and the chips: icons only (labels kept for screen readers). */
