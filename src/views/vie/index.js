@@ -2,12 +2,13 @@
 import './style.css';
 import { state, onChange, requestMotion, recordReaction, simulate, drink, arm, DEMO } from './monitor.js';
 import { icon } from '../../core/icons.js';
+import { HERO } from '../../core/art.js';
 
 export const strings = {
   fr: {
     title: 'Vie',
     sub: 'Vigilance surveillée automatiquement, transmise à Star Command.',
-    score: 'Vigilance',
+    score: 'Vigilance', 'h.ok': 'En bonne santé', 'h.warn': 'À surveiller', 'h.danger': 'En danger',
     'v.ok': 'En pleine possession de ses moyens', 'v.warn': 'Vigilance réduite', 'v.danger': 'Vigilance critique',
     sent: 'Transmis au QG il y a {s} s', notSent: 'Pas encore transmis', peers: 'QG connecté', noPeers: 'QG non connecté : envoi dès que possible',
     why: 'Pourquoi ce score',
@@ -29,7 +30,7 @@ export const strings = {
   en: {
     title: 'Life',
     sub: 'Alertness monitored automatically, sent to Star Command.',
-    score: 'Alertness',
+    score: 'Alertness', 'h.ok': 'Healthy', 'h.warn': 'To watch', 'h.danger': 'In danger',
     'v.ok': 'Fully in control', 'v.warn': 'Reduced alertness', 'v.danger': 'Critical alertness',
     sent: 'Sent to HQ {s} s ago', notSent: 'Not sent yet', peers: 'HQ connected', noPeers: 'HQ not connected: will send as soon as possible',
     why: 'Why this score',
@@ -58,21 +59,20 @@ export function mount(root, ctx) {
   const dur = (ms) => (ms >= 60e3 ? t('min', { n: Math.round(ms / 60e3) }) : t('sec', { n: Math.round(ms / 1000) }));
 
   root.innerHTML = `
-    <h1>${t('title')}</h1>
-    <p class="muted">${t('sub')}</p>
+    <header class="vie-hero">${HERO}<div class="vie-hero-text"><h1>${t('title')}</h1><p class="vie-sub">${t('sub')}</p><span class="vie-rule" aria-hidden="true"></span></div></header>
     <section class="card vie-score" aria-live="polite" data-score></section>
-    <div class="grid">
-      <section class="card stack" data-motion></section>
-      <section class="card stack" data-reaction></section>
-      <section class="card stack" data-body></section>
+    <div class="vie-cards">
+      <section class="card card-soft vie-card" data-motion></section>
+      <section class="card card-soft vie-card" data-reaction></section>
+      <section class="card card-soft vie-card" data-body></section>
     </div>
-    <section class="card stack">
+    <section class="card card-soft vie-demo">
       <h2 class="sec-title">${icon('play', { size: 22 })}${t('demo')}</h2>
-      <p class="small muted">${t('demoHelp', { a: DEMO.inactiveWarn / 60e3, c: DEMO.checkTimeout / 1000 })}</p>
+      <p class="small">${t('demoHelp', { a: DEMO.inactiveWarn / 60e3, c: DEMO.checkTimeout / 1000 })}</p>
       <div class="cluster">${['walk', 'rest', 'tired', 'fall'].map((m) => `<button type="button" class="btn btn-sm" data-sim="${m}">${t('sim.' + m)}</button>`).join('')}
-        <button type="button" class="btn btn-sm btn-ghost" data-sim="">${t('sim.off')}</button></div>
+        <button type="button" class="btn btn-sm" data-sim="">${t('sim.off')}</button></div>
     </section>
-    <p class="small muted">${t('auto')}</p>
+    <p class="vie-info">${icon('quiz', { size: 18 })}<span>${t('auto')}</span></p>
     <dialog class="vie-test" data-dialog><p data-test-msg aria-live="assertive">${t('testHelp')}</p><button type="button" class="vie-dot" data-dot aria-label="${t('tap')}"></button><p class="small muted" data-test-n></p></dialog>`;
 
   const $ = (s) => root.querySelector(s);
@@ -88,30 +88,37 @@ export function mount(root, ctx) {
       const vars = { x: (Math.round(v * 10) / 10).toString(), m: dur(v), v: Math.round(v * 10) / 10 };
       return `<li>${t('r.' + k, vars)}</li>`;
     }).join('');
+    const L = lvl(s.score);
     set('[data-score]', `
-      <div class="row"><div><div class="stat-label">${t('score')}</div><div class="big">${s.score}<small>/100</small></div></div>
-        <div class="verdict verdict-${lvl(s.score)}">${lvl(s.score) === 'ok' ? '✓' : '⚠'} ${t('v.' + lvl(s.score))}</div></div>
-      <div class="meter ${lvl(s.score)}"><span style="width:${s.score}%"></span></div>
-      ${s.check ? `<p class="vie-check"><b data-countdown></b> <button type="button" class="btn btn-sm btn-primary" data-test>${t('test')}</button></p>` : ''}
-      <details${s.reasons.length ? ' open' : ''}><summary>${t('why')}</summary><ul class="small">${reasons || `<li>${t('r.none')}</li>`}</ul></details>
-      <p class="small muted"><span data-ago></span> · ${peers ? '🛰️ ' + t('peers') : t('noPeers')}</p>`);
+      <div class="vie-left">
+        <div class="vie-gauge lv-${L}"><svg class="vie-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="v" cx="24" cy="24" r="21" stroke-dasharray="${(s.score / 100) * 131.9} 131.9"/></svg>
+          <span class="vie-shield">${icon('shield', { size: 30 })}</span>
+          <div><div class="stat-label">${t('score')}</div><div class="big">${s.score}<small>/100</small></div><span class="badge badge-${L} vie-pill">${t('h.' + L)}</span></div></div>
+        <details${s.reasons.length ? ' open' : ''}><summary>${t('why')}</summary><ul class="small">${reasons || `<li>${t('r.none')}</li>`}</ul></details>
+        <p class="small muted"><span data-ago></span> · ${peers ? '🛰️ ' + t('peers') : t('noPeers')}</p>
+      </div>
+      <div class="vie-right">
+        <div class="verdict verdict-${L}">${L === 'ok' ? icon('check', { size: 22 }) : '⚠'} ${t('v.' + L)}</div>
+        <div class="meter ${L}"><span style="width:${s.score}%"></span></div>
+        ${s.check ? `<p class="vie-check">${icon('clock', { size: 20 })}<b data-countdown></b> <button type="button" class="btn btn-primary" data-test>${t('test')}</button></p>` : ''}
+      </div>`);
     const idle = Date.now() - s.lastMoveAt;
-    set('[data-motion]', `<h2 class="sec-title">${icon('user', { size: 22 })}${t('motion')}</h2>
+    set('[data-motion]', `<span class="vie-ico">${icon('user', { size: 28 })}</span><div class="vie-cbody"><h2 class="vie-h">${t('motion')}</h2>
       <div class="stat"><span class="stat-value">${idle < 10e3 ? t('active') : t('still')}</span><span class="stat-label">${t('lastMove', { m: dur(idle) })} · ${t('steps', { n: s.steps.length })}</span></div>
       <p class="small muted">${t('m.' + s.motion)}</p>
-      ${s.motion === 'unknown' ? `<button type="button" class="btn btn-sm" data-motion-btn>${t('enable')}</button>` : ''}`);
+      ${s.motion === 'unknown' ? `<button type="button" class="btn btn-sm" data-motion-btn>${t('enable')}</button>` : ''}</div>`);
     const r = s.reaction;
-    set('[data-reaction]', `<h2 class="sec-title">${icon('bolt', { size: 22 })}${t('reaction')}</h2>
+    set('[data-reaction]', `<span class="vie-ico">${icon('bolt', { size: 28 })}</span><div class="vie-cbody"><h2 class="vie-h">${t('reaction')}</h2>
       <div class="grid-2"><div class="stat"><span class="stat-value">${r.last ? r.last + ' ms' : t('none')}</span><span class="stat-label">${t('last')}</span></div>
       <div class="stat"><span class="stat-value">${r.baseline ? r.baseline + ' ms' : '–'}</span><span class="stat-label">${t('baseline')}</span></div></div>
-      <button type="button" class="btn btn-sm" data-test>${t('test')}</button>`);
+      <button type="button" class="btn btn-sm" data-test>${t('test')}</button></div>`);
     const m = (v, lo, hi) => (v > hi ? 'danger' : v > lo ? 'warn' : 'ok');
-    set('[data-body]', `<h2 class="sec-title">${icon('heart', { size: 22 })}${t('body')}</h2>
+    set('[data-body]', `<span class="vie-ico">${icon('heart', { size: 28 })}</span><div class="vie-cbody"><h2 class="vie-h">${t('body')}</h2>
       <div class="grid-2"><div class="stat"><span class="stat-value">${Math.round(s.hr)}</span><span class="stat-label">${t('hr')} (bpm) <span class="badge badge-${m(s.hr, 105, 120)}">●</span></span></div>
       <div class="stat"><span class="stat-value">${s.temp.toFixed(1)}</span><span class="stat-label">${t('temp')} (°C) <span class="badge badge-${m(s.temp, 38, 38.5)}">●</span></span></div></div>
       <div class="stack"><div class="row small"><span>${t('hydration')}</span><b>${Math.round(s.hydration)} %</b></div>
         <div class="meter ${s.hydration < 50 ? 'danger' : s.hydration < 65 ? 'warn' : 'ok'}"><span style="width:${s.hydration}%"></span></div></div>
-      <div class="row"><span class="small muted">${t('watch')}</span><button type="button" class="btn btn-sm" data-drink>💧 ${t('drink')}</button></div>`);
+      <div class="row"><span class="small muted">${t('watch')}</span><button type="button" class="btn btn-sm" data-drink>💧 ${t('drink')}</button></div></div>`);
     const agoEl = $('[data-ago]');
     if (agoEl) agoEl.textContent = ago == null ? t('notSent') : t('sent', { s: ago });
     const cd = $('[data-countdown]');

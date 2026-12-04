@@ -1,8 +1,81 @@
-.view-vie > * + * { margin-top: var(--s4); }
-.vie-score .big small { font-size: var(--fs-md); color: var(--ink-2); font-weight: 600; }
-.vie-score > * + * { margin-top: var(--s3); }
-.vie-check { padding: var(--s3); border-radius: var(--r1); background: var(--warn-bg); color: var(--warn); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+/* Vie, in the Oasis design system: hero with the shared desert illustration, a vigilance dashboard (ring, score,
+   status pill, verdict, progress, test request), three monitoring cards, a demo panel and an info note.
+   CSS only on top of the existing markup hooks; the dune decoration of cards comes from .card-soft. Owner: Yahia. */
+.view-vie { --vie-gap: clamp(14px, 2.2vh, 22px); }
+.view-vie > * + * { margin-top: var(--vie-gap); }
+.view.view-vie::before { display: none; }
+.view.view-vie h1::after { display: none; }
+
+/* Hero */
+.vie-hero { position: relative; min-height: clamp(110px, 14vh, 170px); }
+.vie-hero-text { position: relative; z-index: 1; max-width: 760px; }
+.view-vie h1 { font-size: clamp(2.8rem, 8vh, 4rem); margin: 0 0 6px; }
+.vie-sub { font-family: var(--font-display); font-size: clamp(1.1rem, 2.6vh, 1.35rem); font-weight: 500; color: var(--ink); margin: 0; max-width: 32ch; }
+@media (min-width: 700px) { .vie-sub { max-width: none; } }
+.vie-rule { display: block; height: 3px; max-width: 520px; margin-top: 12px;
+  background: linear-gradient(var(--accent), var(--accent)) left center / 56px 3px no-repeat, linear-gradient(var(--line), var(--line)) left center / 100% 1px no-repeat; }
+.view-vie .mission-art { position: absolute; z-index: 0; right: calc(-1 * var(--s3)); top: -6px; width: 70vw; height: 170px; opacity: .6;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); }
+@media (min-width: 900px) {
+  .view-vie .mission-art { left: 42%; right: calc(50% - 50vw); width: auto; height: auto; opacity: 1;
+    top: calc(-1 * (var(--bar-h) + 44px)); bottom: -40px; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+}
+
+/* Vigilance dashboard */
+.vie-score { position: relative; z-index: 1; display: grid; gap: var(--s5); padding: clamp(18px, 2.6vh, 28px) clamp(18px, 2.4vw, 32px); }
+@media (min-width: 800px) { .vie-score { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .vie-left { padding-right: var(--s5); border-right: 1px solid var(--line); } }
+.vie-left > * + * { margin-top: var(--s3); }
+.vie-gauge { position: relative; display: flex; align-items: center; gap: var(--s5); }
+.vie-ring { flex: none; width: clamp(104px, 15vh, 132px); height: clamp(104px, 15vh, 132px); }
+.vie-ring circle { fill: none; stroke: var(--surface-2); stroke-width: 4; }
+.vie-ring .v { stroke: var(--ok); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.vie-gauge.lv-warn .vie-ring .v { stroke: var(--warn); } .vie-gauge.lv-danger .vie-ring .v { stroke: var(--danger); }
+.vie-shield { position: absolute; left: calc(clamp(104px, 15vh, 132px) / 2); top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center;
+  width: 52%; max-width: 64px; aspect-ratio: 1; border-radius: 50%; background: var(--t-green); color: var(--t-green-ink); }
+.vie-gauge.lv-warn .vie-shield { background: var(--t-sand); color: var(--t-sand-ink); } .vie-gauge.lv-danger .vie-shield { background: var(--t-rose); color: var(--t-rose-ink); }
+.vie-score .stat-label { font-size: 1rem; }
+.vie-score .big { font-size: clamp(2.6rem, 6vh, 3.2rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
+.vie-score .big small { font-size: 1.05rem; color: var(--ink-2); font-weight: 600; margin-left: 4px; }
+.vie-pill { margin-top: 8px; padding: 5px 12px 5px 10px; font-size: .82rem; font-weight: 600; gap: 6px; }
+.vie-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.vie-score details summary { cursor: pointer; font-weight: 600; }
+.vie-score details ul { margin: 6px 0 0; }
+.vie-right { display: flex; flex-direction: column; gap: var(--s4); justify-content: center; }
+.vie-right .verdict { align-self: flex-start; gap: 10px; padding: 12px 22px; border-radius: 16px; font-size: clamp(1.05rem, 2.4vh, 1.3rem); font-weight: 650; }
+.vie-right .meter { height: 10px; }
+.vie-check { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin: 0; padding: 12px 16px; border-radius: 16px;
+  background: var(--warn-bg); color: var(--warn); font-size: .92rem; }
+.vie-check b { flex: 1 1 16em; font-weight: 600; }
+.vie-check .btn { flex: none; }
+
+/* Monitoring cards: a round tinted icon, then title, main value and details. */
+.vie-cards { display: grid; gap: var(--vie-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.vie-card { display: flex; align-items: flex-start; gap: var(--s4); padding: clamp(16px, 2.4vh, 24px); }
+.vie-ico { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--t-sand); color: var(--accent); }
+.vie-cbody { flex: 1; min-width: 0; }
+.vie-cbody > * + * { margin-top: var(--s2); }
+.vie-h { font-size: 1.1rem; font-weight: 650; margin: 2px 0 0; }
+.vie-card .stat-value { font-size: 1.7rem; font-weight: 650; }
+.vie-card .grid-2 { gap: var(--s3); }
+.vie-card .btn { margin-top: var(--s3); }
+.vie-card .row .btn { margin-top: 0; }
+
+/* Demo panel and info note */
+.vie-demo { padding: clamp(16px, 2.4vh, 24px) clamp(18px, 2.4vw, 32px); }
+.vie-demo > * + * { margin-top: var(--s3); }
+.vie-demo p { color: var(--ink-2); }
+.vie-demo .btn { min-height: 42px; padding: 0 var(--s5); }
+.vie-info { display: flex; align-items: flex-start; gap: var(--s3); margin: 0; padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink-2); font-size: .88rem; }
+.vie-info .ico { flex: none; color: var(--accent); margin-top: 2px; }
+@media (max-width: 699px) { .vie-info { border-radius: var(--r2); } .vie-gauge { gap: var(--s4); } .vie-right .verdict { align-self: stretch; }
+  .vie-check .btn { width: 100%; } }
+
+/* Reaction test dialog (unchanged behaviour) */
 .vie-test { border: 0; border-radius: var(--r3); padding: var(--s5); text-align: center; background: var(--surface); color: var(--ink); width: min(92vw, 360px); }
 .vie-test::backdrop { background: rgb(0 0 0 / .6); }
 .vie-dot { width: 160px; height: 160px; border-radius: 50%; border: 0; background: var(--danger); margin: var(--s3) auto; display: block; cursor: pointer; }
 .vie-dot.go { background: var(--ok); }
+.view-vie .vie-card .grid-2 > .stat:first-child { border-left: 0; padding-left: 0; }
+.vie-card .btn { white-space: nowrap; }
