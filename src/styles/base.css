@@ -165,7 +165,7 @@ input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color:
     padding: 6px 8px 6px 10px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 18px rgb(60 30 10 / .14); }
   .eroom-item small { display: none; }
   .eroom-item b { font-size: .86rem; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; max-height: none; }
+  .chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; min-width: 0; max-height: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; }
 }
