@@ -76,7 +76,7 @@ Oasis est une application web **statique, local-first et pair-à-pair**, bilingu
 - **Modération :** aucune autorité centrale pour retirer un message ou bannir un pair.
 - **Persistance :** si tous les pairs effacent leurs données, elles sont perdues ; pas de sauvegarde centrale.
 - **Horloges :** « la modification la plus récente gagne » suppose des horloges à peu près justes ; un appareil très en avance l’emporterait.
-- **Réseaux :** sans serveur TURN, certains réseaux d’entreprise ou d’université peuvent empêcher la connexion directe ; on dépend aussi de la disponibilité des relais publics.
+- **Réseaux :** sans serveur TURN (un serveur qui relaierait nos données, ce que le défi exclut), certains réseaux mobiles (4G) et certains réseaux d’entreprise ou d’université empêchent la connexion directe. Les appareils doivent alors être sur le même réseau (même Wi-Fi ou partage de connexion) : c’est d’ailleurs le cas sur le terrain, où il n’y a pas de 4G et où le camp, les robots et le téléphone partagent un réseau local. L’application le dit d’elle-même si aucun appareil n’est trouvé au bout de 30 s. On dépend aussi de la disponibilité des relais publics de signalisation.
 
 ---
 
