@@ -1,6 +1,7 @@
 // Vie: remote life assistance (national subject, "TÉLÉ-ASSISTANCE VIE"). Owner: Yahia.
 import './style.css';
 import { state, onChange, requestMotion, recordReaction, simulate, drink, arm, DEMO } from './monitor.js';
+import { icon } from '../../core/icons.js';
 
 export const strings = {
   fr: {
@@ -66,7 +67,7 @@ export function mount(root, ctx) {
       <section class="card stack" data-body></section>
     </div>
     <section class="card stack">
-      <h2>${t('demo')}</h2>
+      <h2 class="sec-title">${icon('play', { size: 22 })}${t('demo')}</h2>
       <p class="small muted">${t('demoHelp', { a: DEMO.inactiveWarn / 60e3, c: DEMO.checkTimeout / 1000 })}</p>
       <div class="cluster">${['walk', 'rest', 'tired', 'fall'].map((m) => `<button type="button" class="btn btn-sm" data-sim="${m}">${t('sim.' + m)}</button>`).join('')}
         <button type="button" class="btn btn-sm btn-ghost" data-sim="">${t('sim.off')}</button></div>
@@ -95,17 +96,17 @@ export function mount(root, ctx) {
       <details${s.reasons.length ? ' open' : ''}><summary>${t('why')}</summary><ul class="small">${reasons || `<li>${t('r.none')}</li>`}</ul></details>
       <p class="small muted"><span data-ago></span> · ${peers ? '🛰️ ' + t('peers') : t('noPeers')}</p>`);
     const idle = Date.now() - s.lastMoveAt;
-    set('[data-motion]', `<h2>${t('motion')}</h2>
+    set('[data-motion]', `<h2 class="sec-title">${icon('user', { size: 22 })}${t('motion')}</h2>
       <div class="stat"><span class="stat-value">${idle < 10e3 ? t('active') : t('still')}</span><span class="stat-label">${t('lastMove', { m: dur(idle) })} · ${t('steps', { n: s.steps.length })}</span></div>
       <p class="small muted">${t('m.' + s.motion)}</p>
       ${s.motion === 'unknown' ? `<button type="button" class="btn btn-sm" data-motion-btn>${t('enable')}</button>` : ''}`);
     const r = s.reaction;
-    set('[data-reaction]', `<h2>${t('reaction')}</h2>
+    set('[data-reaction]', `<h2 class="sec-title">${icon('bolt', { size: 22 })}${t('reaction')}</h2>
       <div class="grid-2"><div class="stat"><span class="stat-value">${r.last ? r.last + ' ms' : t('none')}</span><span class="stat-label">${t('last')}</span></div>
       <div class="stat"><span class="stat-value">${r.baseline ? r.baseline + ' ms' : '–'}</span><span class="stat-label">${t('baseline')}</span></div></div>
       <button type="button" class="btn btn-sm" data-test>${t('test')}</button>`);
     const m = (v, lo, hi) => (v > hi ? 'danger' : v > lo ? 'warn' : 'ok');
-    set('[data-body]', `<h2>${t('body')}</h2>
+    set('[data-body]', `<h2 class="sec-title">${icon('heart', { size: 22 })}${t('body')}</h2>
       <div class="grid-2"><div class="stat"><span class="stat-value">${Math.round(s.hr)}</span><span class="stat-label">${t('hr')} (bpm) <span class="badge badge-${m(s.hr, 105, 120)}">●</span></span></div>
       <div class="stat"><span class="stat-value">${s.temp.toFixed(1)}</span><span class="stat-label">${t('temp')} (°C) <span class="badge badge-${m(s.temp, 38, 38.5)}">●</span></span></div></div>
       <div class="stack"><div class="row small"><span>${t('hydration')}</span><b>${Math.round(s.hydration)} %</b></div>

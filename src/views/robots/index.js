@@ -3,6 +3,7 @@
 // shared `commands` collection (written by Star Command or the explorer's device) and publishes its
 // telemetry in `robots`. CH2019 patrols the camp and reports snakes (hazards + alerts).
 import './style.css';
+import { icon } from '../../core/icons.js';
 
 export const strings = {
   fr: {
@@ -58,7 +59,7 @@ export function mount(root, ctx) {
       <a class="btn btn-sm${which.length === 1 && which[0] === 'ch2019' ? ' btn-primary' : ''}" href="#/robots?r=ch2019">CH2019</a>
       <button type="button" class="btn btn-sm btn-ghost" data-pause>${t('pause')}</button></div>
     <div class="grid" data-cards></div>
-    <section class="card stack"><h2>${t('log')}</h2><ul class="list small" data-log></ul></section>`;
+    <section class="card stack"><h2 class="sec-title">${icon('list', { size: 22 })}${t('log')}</h2><ul class="list small" data-log></ul></section>`;
 
   const $ = (s) => root.querySelector(s);
 
@@ -126,7 +127,7 @@ export function mount(root, ctx) {
       const cmd = shared.get('commands', id)?.command;
       const st = ctx.lang === 'en' ? r.status_en : r.status_fr;
       const b = Math.round(r.battery);
-      return `<section class="card stack robots-card"><div class="row"><h2>🤖 ${id.toUpperCase()}</h2><span class="badge badge-info">${esc(st || '')}</span></div>
+      return `<section class="card stack robots-card"><div class="row"><h2 class="sec-title"><span class="ico-tile sm ${id === 'qrx16' ? 'sand' : 'blue'}">${icon('robot', { size: 18 })}</span>${id.toUpperCase()}</h2><span class="badge badge-info">${esc(st || '')}</span></div>
         <div class="stack"><div class="row small"><span>${t('battery')}</span><b>${b} %</b></div><div class="meter ${b < 25 ? 'danger' : b < 50 ? 'warn' : 'ok'}"><span style="width:${b}%"></span></div></div>
         <p class="small muted">${t('toCamp', { d: fmtD(distKm(r, CAMP), ctx.lang) })}${exp ? ' · ' + t('toExp', { d: fmtD(distKm(r, exp), ctx.lang) }) : ''}</p>
         ${id === 'qrx16' ? `<p class="small">${t('order')} : <b>${cmd ? esc(t('m.' + cmd)) : t('none')}</b></p>${!exp ? `<p class="small muted">${t('noExplorer')}</p>` : ''}`

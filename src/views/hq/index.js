@@ -1,6 +1,7 @@
 // Star Command: the HQ peer. Owner: Yahia.
 // Everything here travels peer-to-peer through ctx.shared: no server sees it.
 import './style.css';
+import { icon } from '../../core/icons.js';
 
 export const strings = {
   fr: {
@@ -69,13 +70,13 @@ export function mount(root, ctx) {
     <div class="hq-grid">
       <section class="card stack hq-explorer" data-explorer aria-live="polite"></section>
       <section class="card stack" data-alerts></section>
-      <section class="card stack hq-mapcard"><h2>${t('map')}</h2><div data-map></div></section>
+      <section class="card stack hq-mapcard"><h2 class="sec-title">${icon('map', { size: 22 })}${t('map')}</h2><div data-map></div></section>
       <section class="card stack" data-robots></section>
       <section class="card stack" data-kit></section>
-      <section class="card stack hq-chat"><h2>${t('chat')}</h2><div class="hq-msgs" data-msgs aria-live="polite"></div>
+      <section class="card stack hq-chat"><h2 class="sec-title">${icon('chat', { size: 22 })}${t('chat')}</h2><div class="hq-msgs" data-msgs aria-live="polite"></div>
         <form class="cluster" data-say><label class="sr" for="hq-say">${t('say')}</label><input id="hq-say" name="text" placeholder="${t('say')}" autocomplete="off" required maxlength="280"><button class="btn btn-primary btn-sm">${t('send')}</button></form>
         <div class="stack"><span class="small muted">${t('quick')}</span><div class="cluster">${['delay', 'drink', 'camp', 'ok'].map((q) => `<button type="button" class="btn btn-sm" data-quick="${q}">${t('q.' + q)}</button>`).join('')}</div></div></section>
-      <section class="card stack hq-plan"><h2>${t('plan')}</h2><ul class="list" data-wps></ul>
+      <section class="card stack hq-plan"><h2 class="sec-title">${icon('pin', { size: 22 })}${t('plan')}</h2><ul class="list" data-wps></ul>
         <form class="hq-form" data-addwp><b>${t('addWp')}</b>
           <label>${t('name')}<input name="name" required maxlength="40"></label>
           <label>${t('kind')}<select name="kind">${['route', 'water', 'poi', 'heli'].map((k) => `<option value="${k}">${t(k)}</option>`).join('')}</select></label>
@@ -102,7 +103,7 @@ export function mount(root, ctx) {
     const age = v ? Date.now() - (v.updated || v._at) : null;
     const s = v?.alertness ?? null;
     const lv = s == null ? 'info' : s < 40 ? 'danger' : s < 60 ? 'warn' : 'ok';
-    set('[data-explorer]', `<div class="row"><h2>🧭 ${t('explorer')}</h2><span class="badge ${here ? 'badge-ok' : 'badge-warn'}">${here ? t('connected') : t('notConnected')}</span></div>
+    set('[data-explorer]', `<div class="row"><h2 class="sec-title">${icon('user', { size: 22 })}${t('explorer')}</h2><span class="badge ${here ? 'badge-ok' : 'badge-warn'}">${here ? t('connected') : t('notConnected')}</span></div>
       ${v ? `<div class="row"><div><div class="stat-label">${t('alertness')}</div><div class="big">${s}<small>/100</small></div></div>
         <div class="grid-2 hq-vitals"><div class="stat"><span class="stat-value">${v.hr}</span><span class="stat-label">${t('hr')} bpm</span></div>
         <div class="stat"><span class="stat-value">${v.temp}</span><span class="stat-label">${t('temp')} °C</span></div>
@@ -119,7 +120,7 @@ export function mount(root, ctx) {
 
   function renderAlerts() {
     const list = shared.list('alerts').sort((a, b) => (!!a.acked_by - !!b.acked_by) || b._at - a._at).slice(0, 8);
-    set('[data-alerts]', `<h2>${t('alerts')}</h2>${list.length ? `<ul class="list">${list.map((a) => `<li class="hq-alert ${a.acked_by ? 'done' : 'lv-' + esc(a.level)}">
+    set('[data-alerts]', `<h2 class="sec-title">${icon('alert', { size: 22 })}${t('alerts')}</h2>${list.length ? `<ul class="list">${list.map((a) => `<li class="hq-alert ${a.acked_by ? 'done' : 'lv-' + esc(a.level)}">
       <span class="badge badge-${a.level === 'danger' ? 'danger' : a.level === 'warn' ? 'warn' : 'info'}">${a.level === 'info' ? 'i' : '!'}</span>
       <span class="hq-grow"><b>${esc(a.title)}</b><br><span class="small muted">${esc(a.body || '')} · ${new Date(a._at).toLocaleTimeString(ctx.lang, { hour: '2-digit', minute: '2-digit' })}</span></span>
       ${a.acked_by ? `<span class="badge badge-ok">✓ ${t('acked')}</span>` : `<button type="button" class="btn btn-sm btn-primary" data-ack="${esc(a.id)}">${t('ack')}</button>`}</li>`).join('')}</ul>` : `<p class="muted">${t('noAlerts')}</p>`}`);
@@ -157,7 +158,7 @@ export function mount(root, ctx) {
 
   function renderRobots() {
     const robots = shared.list('robots');
-    set('[data-robots]', `<h2>${t('robots')}</h2><ul class="list">${robots.map((r) => {
+    set('[data-robots]', `<h2 class="sec-title">${icon('robot', { size: 22 })}${t('robots')}</h2><ul class="list">${robots.map((r) => {
       const ordered = shared.get('commands', r.id)?.command;
       const pending = ordered && ordered !== r.command;
       return `<li class="hq-robot"><span class="hq-grow"><b>${esc(r.id.toUpperCase())}</b> · ${esc(L(r, 'status'))}<br>
@@ -186,7 +187,7 @@ export function mount(root, ctx) {
     const isMissing = (k) => !k.packed || k.ok === false || (k.min != null && charge(k) != null && charge(k) < k.min);
     const ready = kit.filter((k) => !isMissing(k));
     const missing = kit.filter(isMissing).map((k) => L(k, 'label'));
-    set('[data-kit]', `<h2>🎒 ${t('kit')}</h2>${kit.length ? `<div class="big">${t('kitReady', { a: ready.length, b: kit.length })}</div>
+    set('[data-kit]', `<h2 class="sec-title">${icon('backpack', { size: 22 })}${t('kit')}</h2>${kit.length ? `<div class="big">${t('kitReady', { a: ready.length, b: kit.length })}</div>
       <div class="meter ${missing.length ? 'warn' : 'ok'}"><span style="width:${Math.round((100 * ready.length) / kit.length)}%"></span></div>
       ${missing.length ? `<p class="small">${esc(t('missing', { list: missing.slice(0, 6).join(', ') + (missing.length > 6 ? '…' : '') }))}</p>` : ''}` : '<p class="muted small">–</p>'}`);
   }
