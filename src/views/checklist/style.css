@@ -1,30 +1,87 @@
-.view-checklist > * + * { margin-top: var(--s4); }
-.checklist-h2 { font-size: var(--fs-lg); margin: 0; }
-.checklist-tabs .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.checklist-seg { display: grid; gap: var(--s1); }
-.checklist-seg .btn[aria-pressed="true"], .checklist-toggle[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); font-weight: 800; }
-.checklist-toggle[aria-pressed="false"] { opacity: .85; }
-.checklist-verdict { flex-direction: column; align-items: stretch; gap: var(--s1); }
+/* Checklist & outings, in the Oasis design system: hero with the shared desert illustration and pill tabs,
+   then cards with a round tinted icon (outing planner, each kit category), a soft verdict and pill toggles.
+   Logic and data hooks are Asma's and unchanged; this file is layout only. */
+.view-checklist { --cl-gap: clamp(12px, 2vh, 20px); }
+.view-checklist > * + *, .cl-body > * + * { margin-top: var(--cl-gap); }
+.view.view-checklist::before { display: none; }
+.view.view-checklist h1::after { display: none; }
+
+/* Hero */
+.cl-hero { position: relative; min-height: clamp(120px, 16vh, 180px); }
+.cl-hero-text { position: relative; z-index: 1; }
+.view-checklist h1 { font-size: clamp(2.3rem, 7vh, 3.6rem); margin: 0 0 clamp(10px, 2vh, 18px); }
+.checklist-tabs { gap: var(--s2); }
+.checklist-tabs .btn { border-radius: 999px; padding: 0 20px; min-height: 44px; background: color-mix(in srgb, var(--surface) 80%, transparent); font-weight: 600; }
+.checklist-tabs .btn .ico { color: var(--accent); }
+.checklist-tabs .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 6px 16px -8px var(--accent); }
+.checklist-tabs .btn[aria-pressed="true"] .ico { color: inherit; }
+.view-checklist .mission-art { position: absolute; z-index: 0; right: calc(-1 * var(--s3)); top: -6px; width: 70vw; height: 150px; opacity: .45;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); }
+@media (min-width: 900px) {
+  .view-checklist .mission-art { left: 40%; right: calc(50% - 50vw); width: auto; height: auto; opacity: 1;
+    top: calc(-1 * (var(--bar-h) + 44px)); bottom: -36px; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+}
+
+/* Cards: round tinted icon, then title and content. */
+.cl-card { display: flex; align-items: flex-start; gap: clamp(12px, 1.6vw, 22px); padding: clamp(16px, 2.4vh, 24px) clamp(16px, 2.2vw, 28px); }
+.cl-ico { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--t-sand); color: var(--accent); }
+.cl-cbody { flex: 1; min-width: 0; }
+.cl-cbody > * + * { margin-top: var(--s3); }
+.checklist-h2 { font-size: 1.2rem; font-weight: 650; letter-spacing: -.01em; margin: 4px 0 0; }
+.cl-segs { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); }
+.checklist-seg { display: grid; gap: 6px; }
+.checklist-seg .btn { border-radius: 999px; }
+.checklist-seg .btn[aria-pressed="true"], .checklist-toggle[aria-pressed="true"] { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); font-weight: 700; }
+
+/* Verdict: soft background, round icon, list of what is missing. */
+.checklist-verdict { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: var(--s3) var(--s4); padding: clamp(14px, 2.2vh, 22px) clamp(16px, 2.2vw, 28px); border-radius: var(--r2); }
+.cl-vico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: currentColor; }
+.cl-vico .ico { color: var(--surface); }
+.cl-vbody > * + * { margin-top: 6px; }
 .checklist-verdict p, .checklist-verdict ul { margin: 0; }
-.checklist-verdict ul { padding-left: 1.2em; font-size: var(--fs-md); font-weight: 600; }
-.checklist-verdict a { color: inherit; font-size: var(--fs-md); }
-.checklist-vtitle { font-size: var(--fs-xl); }
-.list > li.checklist-item { display: grid; gap: var(--s2); align-items: start; }
-.checklist-name { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+.checklist-vtitle { font-size: 1.2rem; font-weight: 650; }
+.checklist-verdict ul { padding-left: 1.1em; font-size: .95rem; font-weight: 500; }
+.checklist-verdict a { color: inherit; font-size: .95rem; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Items: status mark, name, quantity, then pill toggles and the charge slider. */
+.cl-card .list { margin: var(--s2) 0 0; }
+.list > li.checklist-item { display: grid; gap: var(--s2); align-items: start; padding: 10px 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.list > li.checklist-item:first-child { border-top: 0; padding-top: 4px; }
+.checklist-name { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.checklist-name b { font-weight: 600; }
+.checklist-st { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+.checklist-st .ico { width: 14px; height: 14px; }
+.checklist-st.is-ok { color: var(--ok); background: var(--ok-bg); }
+.checklist-st.is-missing { color: var(--danger); background: var(--danger-bg); }
 .checklist-item.is-missing .checklist-name b { color: var(--danger); }
-.checklist-name .small { color: var(--ink-2); margin-left: var(--s1); }
+.checklist-name .small { color: var(--ink-2); }
+.checklist-ctl { gap: var(--s2); padding-left: 32px; }
+.checklist-toggle { border-radius: 999px; }
+.checklist-toggle[aria-pressed="false"] { opacity: .85; }
+.checklist-toggle .ico, .checklist-tabs .btn .ico { flex: none; }
 .checklist-charge { display: inline-flex; align-items: center; gap: var(--s2); }
 .checklist-charge input { width: 110px; accent-color: var(--accent); }
-.checklist-task { display: flex; gap: var(--s3); align-items: flex-start; cursor: pointer; padding: var(--s1) 0; list-style: none; }
+details.card > summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+.cl-foot { display: flex; align-items: center; gap: var(--s3); margin: 0; padding: 10px 12px 10px 18px; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--accent); }
+.cl-foot .btn { border-radius: 999px; }
+
+/* Protocols tab */
+.checklist-summary { font-size: 1rem; margin: 0; }
+.checklist-tasks { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); padding: 4px clamp(14px, 2vw, 24px); }
+.checklist-task { display: flex; gap: var(--s3); align-items: flex-start; cursor: pointer; padding: 10px 0; list-style: none; }
 .checklist-task::-webkit-details-marker { display: none; }
 .checklist-task .badge { flex: none; margin-top: 2px; }
-.checklist-spec { padding: var(--s2) 0 var(--s2) var(--s4); }
+.checklist-spec { padding: var(--s2) 0 var(--s3) var(--s4); }
 .checklist-spec ol { margin: 0; padding-left: 1.2em; }
 .checklist-val input { font-size: var(--fs-lg); padding: var(--s2); max-width: 10em; border: 1px solid var(--line); border-radius: var(--r1); background: var(--surface); color: var(--ink); }
-.checklist-summary { font-size: var(--fs-md); }
-details.card > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
-.checklist-cat { display: flex; align-items: center; gap: var(--s3); }
-.checklist-st { display: inline-flex; align-self: center; }
-.checklist-st.is-ok { color: var(--ok); }
-.checklist-st.is-missing { color: var(--danger); }
-.checklist-tabs .btn .ico, .checklist-toggle .ico { flex: none; }
+
+@media (min-width: 900px) {
+  .list > li.checklist-item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .checklist-ctl { padding-left: 0; justify-content: flex-end; }
+}
+@media (max-width: 699px) {
+  .cl-ico { width: 46px; height: 46px; } .cl-ico .ico { width: 22px; height: 22px; }
+  .checklist-ctl { padding-left: 0; }
+  .cl-foot { border-radius: var(--r2); flex-wrap: wrap; }
+}

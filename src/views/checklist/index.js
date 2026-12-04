@@ -3,6 +3,7 @@ import './style.css';
 import { quickWeather, heatRisk } from '../cockpit/wx.js';
 import { keepFocus } from './focus.js';
 import { icon } from '../../core/icons.js';
+import { HERO } from '../../core/art.js';
 
 export const strings = {
   fr: {
@@ -77,12 +78,12 @@ export function mount(root, ctx) {
   let alive = true, battery = null, risk = null;
   if (['out', 'tasks'].includes(ctx.params?.get('tab'))) tab = ctx.params.get('tab');
 
-  root.innerHTML = `<h1>${t('title')}</h1>
+  root.innerHTML = `<header class="cl-hero">${HERO}<div class="cl-hero-text"><h1>${t('title')}</h1>
     <div class="cluster checklist-tabs" role="group" aria-label="${t('title')}">
       <button type="button" class="btn" data-tab="out">${icon('bag')} ${t('tabOut')}</button>
       <button type="button" class="btn" data-tab="tasks">${icon('list')} ${t('tabTasks')} <span class="badge" data-count></span></button>
-    </div>
-    <div data-body></div>`;
+    </div></div></header>
+    <div data-body class="cl-body"></div>`;
   const body = root.querySelector('[data-body]');
 
   // ---------- Outing ----------
@@ -129,20 +130,21 @@ export function mount(root, ctx) {
       <div class="cluster">${vals.map((v) => `<button type="button" class="btn btn-sm" data-o="${name}" data-v="${v}" aria-pressed="${v === cur}">${txt(v)}</button>`).join('')}</div></div>`;
     const wxLine = risk ? `<p><a href="#/cockpit">${icon('thermo', { size: 18 })} ${esc(t('wx', { v: t('v.' + risk.verdict), t: Math.round(risk.feels) }))}</a></p>` : '';
     body.innerHTML = `
-      <section class="card stack" aria-labelledby="cl-o"><h2 id="cl-o" class="checklist-h2 sec-title">${icon('compass')} ${t('outing')}</h2>
-        ${seg('dur', DURS, o.hours, (v) => (v < 24 ? t('h', { n: v }) : t('d', { n: v / 24 })))}
+      <section class="card card-soft cl-card cl-outing" aria-labelledby="cl-o"><span class="cl-ico">${icon('calendar', { size: 26 })}</span><div class="cl-cbody"><h2 id="cl-o" class="checklist-h2">${t('outing')}</h2>
+        <div class="cl-segs">${seg('dur', DURS, o.hours, (v) => (v < 24 ? t('h', { n: v }) : t('d', { n: v / 24 })))}
         ${seg('mode', ['foot', 'qrx16'], o.mode, (v) => t(v === 'foot' ? 'foot' : 'robot'))}
-        ${seg('level', [1, 2, 3], o.level, (v) => t('l' + v))}
+        ${seg('level', [1, 2, 3], o.level, (v) => t('l' + v))}</div></div>
       </section>
       <div class="verdict ${miss.length ? 'verdict-danger' : 'verdict-ok'} checklist-verdict" aria-live="polite">
-        <p class="checklist-vtitle">${miss.length ? '⛔ ' + t('notReady', { n: miss.length }) : '✅ ' + t('ready')}</p>
+        <span class="cl-vico">${icon(miss.length ? 'alert' : 'check', { size: 22 })}</span><div class="cl-vbody">
+        <p class="checklist-vtitle">${miss.length ? t('notReady', { n: miss.length }) : t('ready')}</p>
         ${miss.length ? `<ul>${miss.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : `<p>${t('readyBody')}</p>`}
-        ${wxLine}
+        ${wxLine}</div>
       </div>
-      ${CATS.map((c) => { const xs = req.filter((x) => x.cat === c); return xs.length ? `<section class="card stack"><h2 class="checklist-h2 checklist-cat"><span class="ico-tile sm ${CAT_TILE[c][1]}">${icon(CAT_TILE[c][0])}</span> ${t('cat.' + c)}</h2>
-        <ul class="list">${xs.map((x) => itemRow(x, o)).join('')}</ul></section>` : ''; }).join('')}
+      ${CATS.map((c) => { const xs = req.filter((x) => x.cat === c); return xs.length ? `<section class="card card-soft cl-card"><span class="cl-ico">${icon(CAT_TILE[c][0], { size: 26 })}</span><div class="cl-cbody"><h2 class="checklist-h2 checklist-cat">${t('cat.' + c)}</h2>
+        <ul class="list">${xs.map((x) => itemRow(x, o)).join('')}</ul></div></section>` : ''; }).join('')}
       ${other.length ? `<details class="card"><summary>${t('notNeeded', { n: other.length })}</summary><ul class="list">${other.map((x) => itemRow(x, o)).join('')}</ul></details>` : ''}
-      <button type="button" class="btn btn-ghost" data-unpack>↩ ${t('unpack')}</button>`;
+      <p class="cl-foot">${icon('bag', { size: 18 })}<button type="button" class="btn btn-sm" data-unpack>${t('unpack')}</button></p>`;
   }
 
   // ---------- Protocols ----------
