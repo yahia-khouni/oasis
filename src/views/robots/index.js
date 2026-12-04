@@ -4,6 +4,7 @@
 // telemetry in `robots`. CH2019 patrols the camp and reports snakes (hazards + alerts).
 import './style.css';
 import { icon } from '../../core/icons.js';
+import { HERO } from '../../core/art.js';
 
 export const strings = {
   fr: {
@@ -51,8 +52,8 @@ export function mount(root, ctx) {
   const addLog = (s) => { log.unshift(new Date().toLocaleTimeString(ctx.lang) + ' · ' + s); log.length = Math.min(log.length, 8); };
 
   root.innerHTML = `
-    <h1>${t('title')}</h1>
-    <p class="muted">${t('sub')}</p>
+    <header class="rb-hero">${HERO}<div class="rb-hero-text"><h1>${t('title')}</h1>
+    <p class="muted">${t('sub')}</p></div></header>
     <div class="cluster robots-pick"><span class="small muted">${t('which')} :</span>
       <a class="btn btn-sm${which.length === 2 ? ' btn-primary' : ''}" href="#/robots">${t('both')}</a>
       <a class="btn btn-sm${which.length === 1 && which[0] === 'qrx16' ? ' btn-primary' : ''}" href="#/robots?r=qrx16">QrX16</a>
@@ -127,11 +128,11 @@ export function mount(root, ctx) {
       const cmd = shared.get('commands', id)?.command;
       const st = ctx.lang === 'en' ? r.status_en : r.status_fr;
       const b = Math.round(r.battery);
-      return `<section class="card stack robots-card"><div class="row"><h2 class="sec-title"><span class="ico-tile sm ${id === 'qrx16' ? 'sand' : 'blue'}">${icon('robot', { size: 18 })}</span>${id.toUpperCase()}</h2><span class="badge badge-info">${esc(st || '')}</span></div>
-        <div class="stack"><div class="row small"><span>${t('battery')}</span><b>${b} %</b></div><div class="meter ${b < 25 ? 'danger' : b < 50 ? 'warn' : 'ok'}"><span style="width:${b}%"></span></div></div>
-        <p class="small muted">${t('toCamp', { d: fmtD(distKm(r, CAMP), ctx.lang) })}${exp ? ' · ' + t('toExp', { d: fmtD(distKm(r, exp), ctx.lang) }) : ''}</p>
+      return `<section class="card card-soft stack robots-card"><div class="row"><h2 class="sec-title"><span class="ico-tile sm ${id === 'qrx16' ? 'sand' : 'blue'}">${icon('robot', { size: 18 })}</span>${id.toUpperCase()}</h2><span class="badge badge-info">${esc(st || '')}</span></div>
+        <div class="stack"><div class="row small"><span>${icon('battery', { size: 16 })} ${t('battery')}</span><b>${b} %</b></div><div class="meter ${b < 25 ? 'danger' : b < 50 ? 'warn' : 'ok'}"><span style="width:${b}%"></span></div></div>
+        <p class="small muted robots-dist">${icon('pin', { size: 16 })} ${t('toCamp', { d: fmtD(distKm(r, CAMP), ctx.lang) })}${exp ? ' · ' + t('toExp', { d: fmtD(distKm(r, exp), ctx.lang) }) : ''}</p>
         ${id === 'qrx16' ? `<p class="small">${t('order')} : <b>${cmd ? esc(t('m.' + cmd)) : t('none')}</b></p>${!exp ? `<p class="small muted">${t('noExplorer')}</p>` : ''}`
-          : `<button type="button" class="btn btn-sm btn-danger" data-snake>🐍 ${t('snake')}</button>`}
+          : `<button type="button" class="btn btn-sm btn-danger" data-snake>${icon('alert', { size: 16 })} ${t('snake')}</button>`}
       </section>`;
     }).join('');
     $('[data-log]').innerHTML = log.map((l) => `<li>${esc(l)}</li>`).join('') || `<li class="muted">${t('noLog')}</li>`;

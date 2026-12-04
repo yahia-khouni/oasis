@@ -2,3 +2,31 @@
 .robots-card h2 { margin: 0; }
 /* the robot cards share the full width (auto-fit: no empty columns beside them) */
 .view-robots > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s4); }
+/* Oasis design system: desert hero, segmented simulation picker, robot cards with round icon, pill status, battery and distance rows. Layout only. */
+.view.view-robots::before { display: none; }
+.rb-hero { position: relative; min-height: clamp(110px, 14vh, 160px); }
+.rb-hero-text { position: relative; z-index: 1; }
+.rb-hero-text p { max-width: 60ch; margin: 0; }
+.view-robots h1 { font-size: clamp(2.1rem, 6vh, 3.2rem); margin: 0 0 clamp(8px, 1.6vh, 14px); }
+.view-robots > :not(.rb-hero) { position: relative; z-index: 1; }
+.view-robots .mission-art { position: absolute; z-index: 0; right: calc(-1 * var(--s3)); top: -6px; width: 70vw; height: 150px; opacity: .45;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); }
+@media (min-width: 900px) {
+  .view-robots .mission-art { left: 40%; right: calc(50% - 50vw); width: auto; height: auto; opacity: 1;
+    top: calc(-1 * (var(--bar-h) + 44px)); bottom: -36px; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+}
+.robots-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 4px 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 85%, transparent); box-shadow: var(--shadow); }
+.robots-pick .btn { border-radius: 999px; border-color: transparent; background: none; min-height: 38px; padding: 0 16px; font-weight: 600; box-shadow: none; }
+.robots-pick .btn:hover { background: var(--surface-2); }
+.robots-pick .btn-primary, .robots-pick .btn-primary:hover { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 16px -8px var(--accent); }
+.robots-card .ico-tile { border-radius: 50%; }
+.robots-card h2 { font-size: 1.35rem; letter-spacing: .01em; }
+.robots-card .badge { padding: 5px 12px; font-weight: 600; }
+.robots-card .row.small span { display: inline-flex; align-items: center; gap: 6px; }
+.robots-dist { display: flex; align-items: center; gap: 6px; }
+.robots-card .ico { color: var(--accent); flex: none; }
+.robots-card .meter { height: 8px; }
+.robots-card [data-snake] { border-radius: 999px; align-self: flex-start; }
+.robots-card [data-snake] .ico { color: inherit; }
+.view-robots [data-log] > li.muted { justify-content: center; padding: var(--s5) 0; }
+@media (max-width: 599px) { .robots-pick { border-radius: 22px; padding-left: 12px; } .robots-pick .btn { padding: 0 11px; } }
