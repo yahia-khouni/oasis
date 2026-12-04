@@ -119,9 +119,11 @@ export function heatRisk(wx, vitals, now = Date.now()) {
   const pts = [{ t: wx.cur.t, rh: wx.cur.rh, uv: wx.cur.uv }, ...next];
   const feel = (p) => heatIndex(p.t, p.rh) + ((p.uv || 0) >= 8 ? 2 : 0);   // + full-sun load
   const feels = Math.max(...pts.map(feel));
+  const peak = pts.find((p) => feel(p) === feels);
+  const peakAt = peak && peak.time ? peak.time.slice(11, 16) : null;   // null = now
   const reasons = [];
   let level = feels < 27 ? 0 : feels < 32 ? 1 : feels < 41 ? 2 : feels < 54 ? 3 : 4;
-  reasons.push({ key: 'rFeels', vars: { t: Math.round(feels) } });
+  reasons.push(peakAt ? { key: 'rFeelsAt', vars: { t: Math.round(feels), h: peakAt } } : { key: 'rFeels', vars: { t: Math.round(feels) } });
   const v = vitals || {};
   if (v.temp >= 39) { level += 2; reasons.push({ key: 'rBody', vars: { t: v.temp } }); }
   else if (v.temp >= 38) { level += 1; reasons.push({ key: 'rBody', vars: { t: v.temp } }); }
@@ -132,12 +134,16 @@ export function heatRisk(wx, vitals, now = Date.now()) {
   level = Math.min(4, level);
   const verdict = level <= 1 ? 'go' : level === 2 ? 'caution' : 'postpone';
   // Next cooler start within 48 h (feels-like under 32 °C) when we advise to wait.
-  let window = null;
-  if (verdict !== 'go' && feel(pts[0]) >= 32) {
+  let window = null, backBy = null;
+  if (verdict !== 'go' && feel(pts[0]) < 32) {
+    // Cool now, hot later: a short outing now is possible if back before the heat.
+    const hot = next.find((x) => x.time > localIso(now) && feel(x) >= 32);
+    if (hot) backBy = hot.time.slice(11, 16);
+  } else if (verdict !== 'go') {
     const h = wx.hours.find((x) => x.time > localIso(now) && x.time <= localIso(now + 48 * 3600e3) && feel(x) < 32);
     if (h) window = h.time;
   }
-  return { level, verdict, feels, reasons, window };
+  return { level, verdict, feels, peakAt, reasons, window, backBy };
 }
 
 // Distance (km) and initial bearing (deg) between two points.

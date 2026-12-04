@@ -12,8 +12,8 @@ export const strings = {
     'vs.go': 'Risque de coup de chaleur faible pour les 6 prochaines heures.',
     'vs.caution': 'Risque modéré : partez tôt, buvez 1 L/h, pauses à l’ombre.',
     'vs.postpone': 'Risque élevé de coup de chaleur dans les 6 prochaines heures.',
-    rFeels: 'ressenti {t} °C', rBody: 'corps {t} °C', rHydr: 'hydratation {n} %', rAlert: 'vigilance {n} %', rHr: 'pouls {n} bpm',
-    window: 'Meilleur départ : {when}', noWindow: 'Pas de créneau frais dans les 48 h.',
+    rFeels: 'ressenti {t} °C', rFeelsAt: 'ressenti max {t} °C vers {h}', rBody: 'corps {t} °C', rHydr: 'hydratation {n} %', rAlert: 'vigilance {n} %', rHr: 'pouls {n} bpm',
+    window: 'Meilleur départ : {when}', noWindow: 'Pas de créneau frais dans les 48 h.', nowUntil: 'Au frais jusqu’à {h} : sortie courte possible maintenant, retour avant {h}.',
     env: 'Environnement', air: 'Air', ground: 'Sol', hum: 'Humidité', wind: 'Vent', gust: 'rafales {n}', uv: 'UV', feels: 'Ressenti',
     'src.demo': 'Démo : la scène du sujet (11 h, jusqu’à 47 °C à l’ombre)', demo: '▶ Scène du sujet (47 °C)', demoOff: '↩ Météo réelle',
     'src.live': 'En direct · {time}', 'src.cache': 'Hors ligne · dernière mesure {time}', 'src.sim': 'Hors ligne · valeurs simulées',
@@ -26,7 +26,7 @@ export const strings = {
     storm: 'Tempête prévue dans {h} h ({gust} km/h)', stormNow: 'Tempête en cours ({gust} km/h)',
     stormBody: 'Rentrez au camp ou abritez-vous. Protégez les panneaux solaires.',
     snake: 'Serpent signalé à {d} m', snakeBody: 'Signalé par {by}. Restez à distance, contournez la zone.',
-    heat: 'Coup de chaleur : reportez la sortie', heatBody: 'Ressenti {t} °C. Restez à l’ombre et buvez.',
+    heat: 'Coup de chaleur : reportez la sortie', heatBody: 'Ressenti jusqu’à {t} °C dans les 6 h. Restez à l’ombre et buvez.',
     body: 'Corps', bodyLine: '{t} °C · hydratation {h} % · vigilance {a} %', robots: 'Robots',
     credit: 'Météo : Open-Meteo.com (CC BY 4.0)',
     N: 'N', NE: 'NE', E: 'E', SE: 'SE', S: 'S', SW: 'SO', W: 'O', NW: 'NO',
@@ -40,8 +40,8 @@ export const strings = {
     'vs.go': 'Low heatstroke risk for the next 6 hours.',
     'vs.caution': 'Moderate risk: leave early, drink 1 L/h, rest in the shade.',
     'vs.postpone': 'High heatstroke risk in the next 6 hours.',
-    rFeels: 'feels like {t} °C', rBody: 'body {t} °C', rHydr: 'hydration {n} %', rAlert: 'alertness {n} %', rHr: 'pulse {n} bpm',
-    window: 'Best start: {when}', noWindow: 'No cool window in the next 48 h.',
+    rFeels: 'feels like {t} °C', rFeelsAt: 'feels like up to {t} °C around {h}', rBody: 'body {t} °C', rHydr: 'hydration {n} %', rAlert: 'alertness {n} %', rHr: 'pulse {n} bpm',
+    window: 'Best start: {when}', noWindow: 'No cool window in the next 48 h.', nowUntil: 'Cool until {h}: a short outing now is possible, back before {h}.',
     env: 'Environment', air: 'Air', ground: 'Ground', hum: 'Humidity', wind: 'Wind', gust: 'gusts {n}', uv: 'UV', feels: 'Feels like',
     'src.demo': 'Demo: the subject’s opening scene (11 am, up to 47 °C in the shade)', demo: '▶ Subject’s scene (47 °C)', demoOff: '↩ Real weather',
     'src.live': 'Live · {time}', 'src.cache': 'Offline · last reading {time}', 'src.sim': 'Offline · simulated values',
@@ -54,7 +54,7 @@ export const strings = {
     storm: 'Storm expected in {h} h ({gust} km/h)', stormNow: 'Storm now ({gust} km/h)',
     stormBody: 'Go back to camp or take shelter. Protect the solar panels.',
     snake: 'Snake reported {d} m away', snakeBody: 'Reported by {by}. Keep your distance, go around the area.',
-    heat: 'Heatstroke: postpone the outing', heatBody: 'Feels like {t} °C. Stay in the shade and drink.',
+    heat: 'Heatstroke: postpone the outing', heatBody: 'Feels like up to {t} °C within 6 h. Stay in the shade and drink.',
     body: 'Body', bodyLine: '{t} °C · hydration {h} % · alertness {a} %', robots: 'Robots',
     credit: 'Weather: Open-Meteo.com (CC BY 4.0)',
     N: 'N', NE: 'NE', E: 'E', SE: 'SE', S: 'S', SW: 'SW', W: 'W', NW: 'NW',
@@ -167,7 +167,7 @@ export function mount(root, ctx) {
     el.innerHTML = `<p class="cockpit-vtitle"><span aria-hidden="true">${ico}</span> ${t('v.' + r.verdict)}</p>
       <p>${t('vs.' + r.verdict)}</p>
       <p class="small">${r.reasons.map((x) => esc(t(x.key, x.vars))).join(' · ')}</p>
-      ${r.verdict !== 'go' && r.feels >= 32 ? `<p><b>${r.window ? t('window', { when: isoWhen(r.window) }) : t('noWindow')}</b></p>` : ''}`;
+      ${r.verdict !== 'go' && r.feels >= 32 ? `<p><b>${r.backBy ? t('nowUntil', { h: r.backBy }) : r.window ? t('window', { when: isoWhen(r.window) }) : t('noWindow')}</b></p>` : ''}`;
     $('[data-body]').innerHTML = v
       ? `${icon('heart', { size: 16 })} <b>${t('body')}</b> : ${esc(t('bodyLine', { t: nf(v.temp, 1), h: nf(v.hydration), a: nf(v.alertness) }))}<br>`
         + `${icon('robots', { size: 16 })} <b>${t('robots')}</b> : ${shared.list('robots').map((r) => `${esc(r.id.toUpperCase())} ${nf(r.battery)} % · ${esc(lang === 'en' ? r.status_en : r.status_fr)}`).join(' — ')}`
