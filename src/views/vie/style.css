@@ -79,3 +79,4 @@
 .vie-dot.go { background: var(--ok); }
 .view-vie .vie-card .grid-2 > .stat:first-child { border-left: 0; padding-left: 0; }
 .vie-card .btn { white-space: nowrap; }
+@media (max-width: 899px) { .vie-sub { max-width: 62%; } .view-vie .mission-art { opacity: .45; } }
