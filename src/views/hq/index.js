@@ -63,10 +63,11 @@ export function mount(root, ctx) {
   const link = (route) => location.origin + location.pathname + route + (route.includes('?') ? '&' : '?') + 'room=' + encodeURIComponent(peer.room);
 
   root.innerHTML = `
-    <div class="row hq-head"><div><h1>${t('title')}</h1><p class="muted small">${t('sub')}</p></div>
-      <div class="cluster"><span class="badge badge-info">${t('room')} ${esc(peer.room)}</span>
-        <button type="button" class="btn btn-sm" data-copy="#/vie">📱 ${t('inviteExplorer')}</button>
-        <button type="button" class="btn btn-sm btn-ghost" data-copy="#/robots?r=qrx16">🤖 ${t('inviteRobot')}</button></div></div>
+    <header class="hq-head"><h1>${t('title')}</h1>
+      <div class="cluster hq-links"><span class="badge badge-info hq-room">${icon('hq', { size: 16 })} ${t('room')} ${esc(peer.room)}</span>
+        <button type="button" class="btn btn-sm" data-copy="#/vie">${icon('user', { size: 18 })} ${t('inviteExplorer')}</button>
+        <button type="button" class="btn btn-sm" data-copy="#/robots?r=qrx16">${icon('robot', { size: 18 })} ${t('inviteRobot')}</button></div>
+      <p class="muted small hq-sub">${t('sub')}</p></header>
     <div class="hq-grid">
       <section class="card stack hq-explorer" data-explorer aria-live="polite"></section>
       <section class="card stack" data-alerts></section>
@@ -77,20 +78,20 @@ export function mount(root, ctx) {
         <form class="cluster" data-say><label class="sr" for="hq-say">${t('say')}</label><input id="hq-say" name="text" placeholder="${t('say')}" autocomplete="off" required maxlength="280"><button class="btn btn-primary btn-sm">${t('send')}</button></form>
         <div class="stack"><span class="small muted">${t('quick')}</span><div class="cluster">${['delay', 'drink', 'camp', 'ok'].map((q) => `<button type="button" class="btn btn-sm" data-quick="${q}">${t('q.' + q)}</button>`).join('')}</div></div></section>
       <section class="card stack hq-plan"><h2 class="sec-title">${icon('pin', { size: 22 })}${t('plan')}</h2><ul class="list" data-wps></ul>
-        <form class="hq-form" data-addwp><b>${t('addWp')}</b>
+        <details class="hq-add"><summary class="btn btn-sm">+ ${t('addWp')}</summary><form class="hq-form" data-addwp>
           <label>${t('name')}<input name="name" required maxlength="40"></label>
           <label>${t('kind')}<select name="kind">${['route', 'water', 'poi', 'heli'].map((k) => `<option value="${k}">${t(k)}</option>`).join('')}</select></label>
           <label>${t('dist')}<input name="dist" type="number" min="0" max="50" step="0.1" value="2" required></label>
           <label>${t('bearing')}<input name="bearing" type="number" min="0" max="359" value="90" required></label>
-          <button class="btn btn-sm btn-primary">${t('add')}</button></form>
-        <h3>${t('hazards')}</h3><ul class="list" data-hzs></ul>
-        <form class="hq-form" data-addhz><b>${t('addHz')}</b>
+          <button class="btn btn-sm btn-primary">${t('add')}</button></form></details></section>
+      <section class="card stack hq-hz"><h2 class="sec-title">${icon('alert', { size: 22 })}${t('hazards')}</h2><ul class="list" data-hzs></ul>
+        <details class="hq-add"><summary class="btn btn-sm">+ ${t('addHz')}</summary><form class="hq-form" data-addhz>
           <label>${t('kind')}<select name="kind">${['storm', 'snake', 'heat', 'terrain'].map((k) => `<option value="${k}">${t('hz.' + k)}</option>`).join('')}</select></label>
           <label>${t('level')}<select name="level">${['warn', 'danger', 'info'].map((k) => `<option value="${k}">${t('lv.' + k)}</option>`).join('')}</select></label>
           <label>${t('text')}<input name="text" required maxlength="80"></label>
           <label>${t('dist')}<input name="dist" type="number" min="0" max="50" step="0.1" value="5" required></label>
           <label>${t('bearing')}<input name="bearing" type="number" min="0" max="359" value="200" required></label>
-          <button class="btn btn-sm btn-primary">${t('add')}</button></form></section>
+          <button class="btn btn-sm btn-primary">${t('add')}</button></form></details></section>
     </div>`;
 
   const $ = (s) => root.querySelector(s);
