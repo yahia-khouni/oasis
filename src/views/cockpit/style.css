@@ -7,7 +7,7 @@
 .cockpit-stats .badge, .cockpit-fc .badge { padding: 0 6px; }
 .cockpit-stats .stat-value > .badge { font-size: .6rem; vertical-align: middle; padding: 0 4px; }
 .cockpit-alert { display: flex; gap: var(--s3); align-items: flex-start; }
-.cockpit-alert > .badge { font-size: 1.2rem; padding: 4px 8px; }
+.cockpit-alert { align-items: center; }
 .cockpit-nav li { gap: var(--s1) var(--s2); flex-wrap: wrap; }
 .cockpit-nav li > span:first-child { flex: 1 1 10em; }
 .cockpit-dist { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -34,3 +34,6 @@
 .cockpit-band-warn { fill: var(--warn-bg); }
 .cockpit-band-danger { fill: var(--danger-bg); }
 .cockpit-now { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.cockpit-dest { display: flex; align-items: center; gap: var(--s3); }
+.cockpit-nav li > span:first-child { flex: 1 1 12em; }
+.cockpit-nav .ico-tile + span { line-height: 1.25; }

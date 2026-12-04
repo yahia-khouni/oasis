@@ -1,5 +1,6 @@
 // Cockpit: the explorer's portable dashboard (environment, weather, heat risk, position, alerts). Owner: Asma.
 import './style.css';
+import { icon } from '../../core/icons.js';
 import { CAMP, loadWeather, quickWeather, simulate, localIso, nextStorm, heatRisk, distBearing } from './wx.js';
 
 export const richExtra = 6000; // extra.js: SVG map + forecast chart
@@ -84,30 +85,30 @@ export function mount(root, ctx) {
   root.innerHTML = `
     <h1>${t('title')}</h1>
     <div class="verdict cockpit-verdict" data-verdict aria-live="polite"><p>${t('loading')}</p></div>
-    <section class="card stack" aria-labelledby="ck-al"><h2 id="ck-al" class="cockpit-h2">${t('alerts')}</h2><ul class="list cockpit-alerts" data-alerts></ul></section>
-    <section class="card stack" aria-labelledby="ck-env">
-      <div class="row"><h2 id="ck-env" class="cockpit-h2">${t('env')}</h2>
+    <section class="card stack" aria-labelledby="ck-al"><h2 id="ck-al" class="cockpit-h2 sec-title">${icon('alert')} ${t('alerts')}</h2><ul class="list cockpit-alerts" data-alerts></ul></section>
+    <section class="card card-soft stack" aria-labelledby="ck-env">
+      <div class="row"><h2 id="ck-env" class="cockpit-h2 sec-title">${icon('thermo')} ${t('env')}</h2>
         <button type="button" class="btn btn-sm btn-ghost" data-refresh>↻ ${t('refresh')}</button></div>
       <div class="grid-2 cockpit-stats" data-env></div>
       <div class="row"><p class="small muted" data-src></p>
         <button type="button" class="btn btn-sm" data-demo aria-pressed="false">${t('demo')}</button></div>
     </section>
     <section class="card stack" aria-labelledby="ck-pos">
-      <div class="row"><h2 id="ck-pos" class="cockpit-h2">${t('pos')}</h2>
+      <div class="row"><h2 id="ck-pos" class="cockpit-h2 sec-title">${icon('map')} ${t('pos')}</h2>
         <button type="button" class="btn btn-sm btn-ghost" data-gps></button></div>
       <ul class="list cockpit-nav" data-nav></ul>
       <p class="small muted" data-possrc></p>
       <div data-map></div>
     </section>
     <section class="card stack" aria-labelledby="ck-fc">
-      <h2 id="ck-fc" class="cockpit-h2">${t('fc')}</h2>
+      <h2 id="ck-fc" class="cockpit-h2 sec-title">${icon('calendar')} ${t('fc')}</h2>
       <div data-chart></div>
       <ul class="list cockpit-fc" data-fc></ul>
       <p class="small muted">${t('credit')}</p>
     </section>
     <section class="card stack">
       <p data-body class="small"></p>
-      <div class="cluster"><a class="btn btn-primary" href="#/checklist">✅ ${t('go')}</a><a class="btn" href="#/vie">❤️ ${t('vie')}</a></div>
+      <div class="cluster"><a class="btn btn-primary" href="#/checklist">${icon('bag')} ${t('go')}</a><a class="btn" href="#/vie">${icon('heart')} ${t('vie')}</a></div>
     </section>`;
   const $ = (s) => root.querySelector(s);
 
@@ -127,7 +128,7 @@ export function mount(root, ctx) {
     if (storm) {
       const h = Math.round(storm.inMin / 60);
       const title = storm.inMin < 60 ? t('stormNow', { gust: nf(storm.gust) }) : t('storm', { h, gust: nf(storm.gust) });
-      items.push(['danger', '🌪️', title, t('stormBody')]);
+      items.push(['danger', 'storm', title, t('stormBody')]);
       if (storm.inMin <= 24 * 60) once('storm:' + storm.time, { key: 'storm', ttl: storm.inMin < 180 ? 0 : 10000, level: storm.inMin < 180 ? 'danger' : 'warn', title, body: t('stormBody') });
       const hz = shared.get('hazards', 'storm-forecast');
       if (settled && (wx.src === 'live' || wx.src === 'cache') && (!hz || hz.until !== storm.time)) {
@@ -139,20 +140,20 @@ export function mount(root, ctx) {
       if (z.kind !== 'snake' || (z.until && typeof z.until === 'number' && z.until < now)) continue;
       const d = Math.round(distBearing(pos, z).km * 1000);
       const title = t('snake', { d: nf(d) }), body = t('snakeBody', { by: /CH2019/i.test(z.text || '') || !z.text ? 'CH2019' : 'Star Command' });
-      items.push([z.level === 'danger' ? 'danger' : 'warn', '🐍', title, body]);
+      items.push([z.level === 'danger' ? 'danger' : 'warn', 'alert', title, body]);
       // Core already banners the robot's/HQ's companion alert ('a-' + hazard id): no second banner then.
       if (!shared.get('alerts', 'a-' + z.id)) once('snake:' + z.id + ':' + z._at, { level: 'danger', title, body, vibrate: true, sound: true });
     }
     const risk = wx && heatRisk(wx, shared.get('vitals', 'explorer'), nowRef());
     if (risk && risk.verdict === 'postpone') {
       const title = t('heat'), body = t('heatBody', { t: nf(risk.feels) });
-      items.push(['danger', '🌡️', title, body]);
+      items.push(['danger', 'thermo', title, body]);
       once('heat:' + new Date().toDateString(), { level: 'warn', title, body });
     }
     $('[data-alerts]').innerHTML = items.length
-      ? items.map(([lvl, ico, title, body]) => `<li class="cockpit-alert"><span class="badge badge-${lvl}" aria-hidden="true">${ico}</span>
+      ? items.map(([lvl, ico, title, body]) => `<li class="cockpit-alert"><span class="ico-tile sm ${lvl === 'danger' ? 'rose' : 'sand'}">${icon(ico)}</span>
           <span><b>${esc(title)}</b><br><span class="small">${esc(body)}</span></span></li>`).join('')
-      : `<li><span class="badge badge-ok" aria-hidden="true">✓</span> ${t('noAlert')}</li>`;
+      : `<li class="cockpit-alert"><span class="ico-tile sm green">${icon('check')}</span> ${t('noAlert')}</li>`;
   }
 
   // ---- heat verdict ----
@@ -166,10 +167,10 @@ export function mount(root, ctx) {
     el.innerHTML = `<p class="cockpit-vtitle"><span aria-hidden="true">${ico}</span> ${t('v.' + r.verdict)}</p>
       <p>${t('vs.' + r.verdict)}</p>
       <p class="small">${r.reasons.map((x) => esc(t(x.key, x.vars))).join(' · ')}</p>
-      ${r.verdict !== 'go' ? `<p><b>${r.window ? t('window', { when: isoWhen(r.window) }) : t('noWindow')}</b></p>` : ''}`;
+      ${r.verdict !== 'go' && r.feels >= 32 ? `<p><b>${r.window ? t('window', { when: isoWhen(r.window) }) : t('noWindow')}</b></p>` : ''}`;
     $('[data-body]').innerHTML = v
-      ? `❤️ <b>${t('body')}</b> : ${esc(t('bodyLine', { t: nf(v.temp, 1), h: nf(v.hydration), a: nf(v.alertness) }))}<br>`
-        + `🤖 <b>${t('robots')}</b> : ${shared.list('robots').map((r) => `${esc(r.id.toUpperCase())} ${nf(r.battery)} % · ${esc(lang === 'en' ? r.status_en : r.status_fr)}`).join(' — ')}`
+      ? `${icon('heart', { size: 16 })} <b>${t('body')}</b> : ${esc(t('bodyLine', { t: nf(v.temp, 1), h: nf(v.hydration), a: nf(v.alertness) }))}<br>`
+        + `${icon('robots', { size: 16 })} <b>${t('robots')}</b> : ${shared.list('robots').map((r) => `${esc(r.id.toUpperCase())} ${nf(r.battery)} % · ${esc(lang === 'en' ? r.status_en : r.status_fr)}`).join(' — ')}`
       : '';
   }
 
@@ -203,16 +204,16 @@ export function mount(root, ctx) {
   function renderPos() {
     const wps = shared.list('waypoints');
     const find = (k) => wps.find((w) => w.kind === k) || (k === 'camp' ? { ...CAMP, name: t('toCamp') } : null);
-    const rows = [['camp', '⛺', t('toCamp')], ['heli', '🚁', t('toHeli')], ['water', '💧', t('toWater')]];
-    $('[data-nav]').innerHTML = rows.map(([k, ico, label]) => {
+    const rows = [['camp', 'tent', t('toCamp'), 'sand'], ['heli', 'heli', t('toHeli'), 'violet'], ['water', 'drop', t('toWater'), 'blue']];
+    $('[data-nav]').innerHTML = rows.map(([k, ico, label, tile]) => {
       const w = find(k);
       if (!w) return '';
       const { km, deg } = distBearing(pos, w);
-      return `<li class="row"><span>${ico} <b>${label}</b> ${w.name && w.name.toLowerCase() !== label.toLowerCase() ? `<span class="small muted">${esc(w.name)}</span>` : ''}</span>
+      return `<li class="row"><span class="cockpit-dest"><span class="ico-tile sm ${tile}">${icon(ico)}</span><span><b>${label}</b> ${w.name && w.name.toLowerCase() !== label.toLowerCase() ? `<span class="small muted">${esc(w.name)}</span>` : ''}</span></span>
         <span class="cockpit-dist"><b>${nf(km, km < 10 ? 1 : 0)} km</b> <span class="cockpit-arrow" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true">↑</span> ${t(COMPASS[Math.round(deg / 45) % 8])} ${nf(deg)}°</span></li>`;
     }).join('');
     $('[data-possrc]').textContent = gps ? (pos.acc ? t('pos.gps', { acc: nf(pos.acc) }) : t('pos.wait')) : t('pos.sim');
-    $('[data-gps]').textContent = gps ? '🎯 ' + t('useSim') : '📍 ' + t('useGps');
+    $('[data-gps]').innerHTML = icon('pin') + ' ' + (gps ? t('useSim') : t('useGps'));
     if (extra) {
       $('[data-map]').innerHTML = extra.map({
         me: pos, waypoints: wps.length ? wps : [{ ...CAMP, kind: 'camp', name: t('camp') }],
