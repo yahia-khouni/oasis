@@ -1,3 +1,4 @@
+import './extra.css';
 // Cockpit rich mode only: hand-made SVG map (no tiles) and the 4-day temperature chart.
 import { CAMP, localIso } from './wx.js';
 

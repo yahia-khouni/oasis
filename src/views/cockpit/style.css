@@ -68,35 +68,6 @@
 .cockpit-dist { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .9rem; }
 .cockpit-arrow { display: inline-block; font-weight: 800; color: var(--accent); }
 
-/* Map: sand with faint contour lines behind the SVG. */
-.ck-map { border-radius: var(--r2); overflow: hidden; background: #f1dcc0;
-  background-image: repeating-radial-gradient(ellipse at 30% 40%, transparent 0 22px, rgb(176 120 70 / .14) 22px 23px), repeating-radial-gradient(ellipse at 85% 85%, transparent 0 18px, rgb(176 120 70 / .12) 18px 19px); }
-[data-theme="dark"] .ck-map { background-color: #2e2219; }
-.cockpit-map { display: block; width: 100%; height: clamp(240px, 36vh, 420px); }
-.cockpit-chart { display: block; width: 100%; height: auto; max-height: 22vh; }
-.cockpit-sand { fill: transparent; }
-.cockpit-dune { fill: #e9c9a0; opacity: .35; }
-[data-theme="dark"] .cockpit-dune { fill: #4a3424; }
-.cockpit-route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 5; }
-.cockpit-evac { stroke: var(--info); stroke-width: 2; stroke-dasharray: 2 4; }
-.cockpit-home { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.cockpit-ico { font-size: 18px; }
-.cockpit-ico-sm { font-size: 11px; }
-.cockpit-lbl { font: 650 10px var(--font); fill: var(--ink); paint-order: stroke; stroke: #f6e6d0; stroke-width: 3px; }
-[data-theme="dark"] .cockpit-lbl { stroke: #2e2219; }
-.cockpit-hz { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 1.5; opacity: .75; }
-.cockpit-hz-danger { fill: var(--danger-bg); stroke: var(--danger); }
-.cockpit-me { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-.cockpit-me-halo { fill: var(--accent); opacity: .22; }
-.cockpit-north { fill: var(--ink); }
-.cockpit-scale { stroke: var(--ink); stroke-width: 2; }
-
-/* Forecast */
-.cockpit-temp { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
-.cockpit-grid { stroke: var(--line); stroke-width: 1; }
-.cockpit-band-warn { fill: var(--warn-bg); }
-.cockpit-band-danger { fill: var(--danger-bg); }
-.cockpit-now { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .cockpit-fc { list-style: none; margin: 0; padding: 0; }
 .cockpit-fc > li.cockpit-day { display: grid; grid-template-columns: 3.2em 1.5em 1fr; gap: 0 var(--s2); align-items: center; padding: 4px 0; font-size: .85rem; }
 .cockpit-fc > li.cockpit-day + li { border-top: 1px solid var(--line); }
@@ -113,7 +84,6 @@
 .ck-actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
 @media (max-width: 999px) { .ck-dock { border-radius: var(--r3); } }
 @media (max-width: 599px) { .ck-bigs { grid-template-columns: 1fr 1fr; } .ck-big .stat-value { font-size: 1.3rem; } }
-@media (min-width: 1000px) { .ck-mapcard { display: flex; flex-direction: column; } .ck-map { flex: 1; display: flex; } .ck-map .cockpit-map { height: auto; min-height: 100%; } }
 /* Lighter version (no map or chart loaded): no empty map card. */
 .ck-mapcard:has(.ck-map:empty) { display: none; }
 @media (min-width: 1000px) { .ck-row2:has(.ck-map:empty) { grid-template-columns: 1fr; } }
