@@ -11,7 +11,7 @@ const items = new Map(); // 'col/id' -> record
 const listeners = new Map(); // col -> Set(cb)
 const dirtyCols = new Set();
 let transport = null; // { send(records) } provided by p2p.js
-let pending = 0;
+const pending = new Set(); // records changed while they could not be delivered (counted once each)
 
 const key = (col, id) => col + '/' + id;
 const newer = (a, b) => !b || a._at > b._at || (a._at === b._at && a._by > b._by);
@@ -47,8 +47,8 @@ function write(col, id, v) {
   const rec = { col, id: String(id), v, _by: peer.id, _at: Math.max(Date.now(), (prev?._at || 0) + 1) };
   apply(rec);
   if (!transport || !transport.send([rec])) {
-    pending++;
-    bus.emit('shared:pending', pending);
+    pending.add(key(col, id));
+    bus.emit('shared:pending', pending.size);
   }
 }
 
@@ -94,5 +94,5 @@ export function receive(records) {
 }
 export const snapshot = () => [...items.values()];
 export function setTransport(t) { transport = t; }
-export function clearPending() { pending = 0; bus.emit('shared:pending', 0); }
-export const pendingCount = () => pending;
+export function clearPending() { pending.clear(); bus.emit('shared:pending', 0); }
+export const pendingCount = () => pending.size;

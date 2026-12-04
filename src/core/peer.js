@@ -1,6 +1,7 @@
 // This device/tab's identity in the P2P room.
 // - id: per tab (sessionStorage), so two tabs of the same browser are two peers (demo on one laptop).
-// - role: 'explorer' | 'hq' | 'robot', set by the page the tab is on (see router).
+// - role: 'explorer' | 'hq' | 'robot', set by the page the tab is on (see router). A tab that has only
+//   seen neutral pages (Mission, Traversée) is a 'visitor': it never writes the explorer's data.
 // - room: shared by all tabs of the browser (localStorage) or taken from the URL (?room=...).
 import { bus } from './bus.js';
 
@@ -13,7 +14,7 @@ function rid(n = 8) {
 let id = sessionStorage.getItem('oasis.peer');
 if (!id) sessionStorage.setItem('oasis.peer', (id = rid(10)));
 
-let role = sessionStorage.getItem('oasis.role') || 'explorer';
+let role = sessionStorage.getItem('oasis.role') || 'visitor';
 
 function roomFromHash() {
   const q = location.hash.split('?')[1];

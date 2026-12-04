@@ -81,7 +81,7 @@ export function mount(root, ctx) {
     const moving = !next.arrived;
     let battery = r.battery ?? 80;
     const atCamp = distKm(next, CAMP) < 0.05;
-    battery = Math.max(5, Math.min(100, battery + (moving ? -0.4 : atCamp ? 0.8 : 0)));
+    battery = Math.max(5, Math.min(100, battery + (moving ? -0.15 : atCamp ? 1 : 0.3))); // solar panels recharge it when stopped
     let mode = cmd;
     let key = 'm.' + cmd;
     if (!moving && (cmd === 'come' || cmd === 'heli' || cmd === 'camp')) {
@@ -102,7 +102,8 @@ export function mount(root, ctx) {
     angle += 0.35;
     const R = 0.15; // km
     const lat = CAMP.lat + (R * Math.cos(angle)) / KM_LAT, lon = CAMP.lon + (R * Math.sin(angle)) / KM_LON;
-    const battery = Math.max(10, (r.battery ?? 70) - 0.05);
+    const b0 = r.battery ?? 70;
+    const battery = Math.max(10, Math.min(100, b0 + (b0 < 60 ? 0.1 : -0.05))); // solar: hovers around 60 %
     shared.set('robots', 'ch2019', { lat, lon, battery: Math.round(battery * 10) / 10, mode: 'patrol', status_fr: strings.fr['m.patrol'], status_en: strings.en['m.patrol'] });
     if (Math.random() < 0.012) snake();
   }

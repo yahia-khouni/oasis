@@ -28,6 +28,7 @@ export const state = {
   hr: 88, temp: 37.4, hydration: 78,
   reaction: { baseline: null, last: null, at: 0 },
   check: null, // { since } when a check is pending
+  quietUntil: 0, // after an answered check, no new check before this time (unless a new fall)
   score: 90,
   reasons: [],
   sentAt: 0,
@@ -91,7 +92,9 @@ export async function recordReaction(ms) {
   await store.set('vie.baseline', r.baseline);
   state.check = null;
   state.lastMoveAt = Date.now();
-  if (state.sim === 'fall') state.sim = 'rest';
+  state.fallAt = 0; // he answered: not unconscious
+  state.quietUntil = Date.now() + 2 * 60e3; // the test just answered stands for 2 minutes
+  if (state.sim === 'fall' || state.sim === 'tired') state.sim = 'rest';
   compute(true);
 }
 
@@ -102,7 +105,9 @@ export function simulate(mode) {
   if (mode === 'walk') state.lastMoveAt = now;
   if (mode === 'rest') state.lastMoveAt = now;
   if (mode === 'tired') { state.lastMoveAt = now - DEMO.inactiveWarn - 1000; state.reaction.last = Math.round((state.reaction.baseline || 330) * 1.6); }
-  if (mode === 'fall') { state.fallAt = now; state.lastMoveAt = now - 5000; }
+  if (mode === 'fall') { state.fallAt = now; state.lastMoveAt = now - 5000; state.quietUntil = 0; }
+  if (mode === 'tired') state.quietUntil = 0;
+  if (!mode) { state.fallAt = 0; state.check = null; }
   compute(true);
 }
 
@@ -146,7 +151,7 @@ function compute(force = false) {
   state.reasons = reasons;
 
   // Ask for a check only when signals degrade, and escalate if there is no answer.
-  if (state.armed && !state.check && (state.score < 60 || fallen)) {
+  if (state.armed && !state.check && (fallen || (state.score < 60 && now > state.quietUntil))) {
     state.check = { since: now };
     bus.emit('vie:check');
     ui.alert({
