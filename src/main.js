@@ -21,7 +21,9 @@ function chips() {
   const s = net.state();
   ui.status('net', (s === 'online' ? '● ' : s === 'degraded' ? '◐ ' : '○ ') + t('net.' + s));
   const n = peer.peers().length;
-  ui.status('peers', n ? t('peers.n', { n }) : t('peers.alone'));
+  const icon = { explorer: '🧭', hq: '🛰️', robot: '🤖' };
+  const who = peer.peers().map((p) => icon[p.role] || '👁').sort().join('');
+  ui.status('peers', n ? t('peers.n', { n }) + ' ' + who : t('peers.alone'));
   const p = pendingCount();
   ui.status('pending', p ? t('pending', { n: p }) : null);
 }

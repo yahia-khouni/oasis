@@ -20,7 +20,7 @@ export const strings = {
     testHelp: 'Touchez le cercle dès qu’il devient vert. 3 essais.', wait: 'Attendez le vert…', tap: 'Touchez !', early: 'Trop tôt, on recommence', result: 'Temps de réaction : {ms} ms',
     checkPending: 'Test demandé : sans réponse dans {s} s, le QG est alerté et QrX16 vient vous chercher.',
     body: 'Constantes', hr: 'Pouls', temp: 'Température', hydration: 'Hydratation', drink: 'J’ai bu', watch: 'Montre connectée (simulée)',
-    demo: 'Démonstration', demoHelp: 'Délais accélérés pour la démo (inactivité : {a} s, réponse : {c} s).',
+    demo: 'Démonstration', demoHelp: 'Délais de démonstration : alerte d’inactivité après {a} min, réponse attendue en {c} s.',
     'sim.walk': 'Marche', 'sim.rest': 'Repos', 'sim.tired': 'Épuisement', 'sim.fall': 'Chute', 'sim.off': 'Arrêter la simulation',
     auto: 'Aucune saisie nécessaire : Oasis déduit la vigilance des capteurs et ne propose un test que si les signaux faiblissent. Sans réponse, le QG et QrX16 sont prévenus automatiquement.',
     min: '{n} min', sec: '{n} s',
@@ -42,7 +42,7 @@ export const strings = {
     testHelp: 'Tap the circle as soon as it turns green. 3 tries.', wait: 'Wait for green…', tap: 'Tap!', early: 'Too early, again', result: 'Reaction time: {ms} ms',
     checkPending: 'Test requested: with no answer within {s} s, HQ is alerted and QrX16 comes to get you.',
     body: 'Vital signs', hr: 'Heart rate', temp: 'Temperature', hydration: 'Hydration', drink: 'I drank', watch: 'Connected watch (simulated)',
-    demo: 'Demo', demoHelp: 'Accelerated delays for the demo (inactivity: {a} s, answer: {c} s).',
+    demo: 'Demo', demoHelp: 'Demo delays: inactivity warning after {a} min, answer expected within {c} s.',
     'sim.walk': 'Walking', 'sim.rest': 'Resting', 'sim.tired': 'Exhaustion', 'sim.fall': 'Fall', 'sim.off': 'Stop simulation',
     auto: 'No input needed: Oasis infers alertness from sensors and only offers a test when signals weaken. With no answer, HQ and QrX16 are warned automatically.',
     min: '{n} min', sec: '{n} s',
@@ -67,7 +67,7 @@ export function mount(root, ctx) {
     </div>
     <section class="card stack">
       <h2>${t('demo')}</h2>
-      <p class="small muted">${t('demoHelp', { a: DEMO.inactiveWarn / 1000, c: DEMO.checkTimeout / 1000 })}</p>
+      <p class="small muted">${t('demoHelp', { a: DEMO.inactiveWarn / 60e3, c: DEMO.checkTimeout / 1000 })}</p>
       <div class="cluster">${['walk', 'rest', 'tired', 'fall'].map((m) => `<button type="button" class="btn btn-sm" data-sim="${m}">${t('sim.' + m)}</button>`).join('')}
         <button type="button" class="btn btn-sm btn-ghost" data-sim="">${t('sim.off')}</button></div>
     </section>

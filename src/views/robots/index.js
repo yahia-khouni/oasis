@@ -105,7 +105,7 @@ export function mount(root, ctx) {
     const b0 = r.battery ?? 70;
     const battery = Math.max(10, Math.min(100, b0 + (b0 < 60 ? 0.1 : -0.05))); // solar: hovers around 60 %
     shared.set('robots', 'ch2019', { lat, lon, battery: Math.round(battery * 10) / 10, mode: 'patrol', status_fr: strings.fr['m.patrol'], status_en: strings.en['m.patrol'] });
-    if (Math.random() < 0.012) snake();
+    if (Math.random() < 0.002) snake(); // ~ one snake every 15-20 min; the button triggers one on demand
   }
 
   function snake() {

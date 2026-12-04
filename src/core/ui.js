@@ -109,5 +109,10 @@ export function initUi() {
   };
   labels();
   bus.on('lang:change', labels);
-  bus.on('alert:new', (a) => ui.alert({ level: a.level, title: a.title, body: a.body }));
+  // Alerts from other peers: only fresh ones pop up (old ones arriving with a resync stay in the lists),
+  // and one banner per kind of alert (same title replaces the previous banner).
+  bus.on('alert:new', (a) => {
+    if (Date.now() - (a._at || 0) > 120e3) return;
+    ui.alert({ level: a.level, title: a.title, body: a.body, key: 'shared:' + a.title });
+  });
 }

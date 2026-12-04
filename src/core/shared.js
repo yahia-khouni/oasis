@@ -38,7 +38,7 @@ function apply(rec) {
   items.set(k, rec);
   sharedDB.put(rec).catch(() => {});
   notifySoon(rec.col);
-  if (rec.col === 'alerts' && rec.v && rec._by !== peer.id && !rec.v.acked_by) bus.emit('alert:new', { id: rec.id, ...rec.v });
+  if (rec.col === 'alerts' && rec.v && rec._by !== peer.id && !rec.v.acked_by) bus.emit('alert:new', { id: rec.id, ...rec.v, _at: rec._at });
   return true;
 }
 

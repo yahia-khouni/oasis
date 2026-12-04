@@ -14,7 +14,8 @@ import { peer } from '../../core/peer.js';
 import { getLang } from '../../core/i18n.js';
 
 // Demo timings are accelerated (the jury can't wait 10 minutes).
-export const DEMO = { inactiveWarn: 45e3, inactiveCrit: 90e3, checkTimeout: 30e3, tick: 3e3 };
+// Inactivity alone (a phone lying on a table) must not raise alarms during a demo: minutes, not seconds.
+export const DEMO = { inactiveWarn: 3 * 60e3, inactiveCrit: 6 * 60e3, checkTimeout: 30e3, tick: 3e3 };
 
 const L = (fr, en) => (getLang() === 'en' ? en : fr);
 
@@ -155,6 +156,7 @@ function compute(force = false) {
     state.check = { since: now };
     bus.emit('vie:check');
     ui.alert({
+      key: 'vie-esc', // one banner for the whole check -> alert -> acknowledged sequence
       level: 'warn', vibrate: true, sound: true,
       title: L('Vérification de vigilance', 'Alertness check'),
       body: L('Vos signaux faiblissent. Touchez pour un test de 5 secondes.', 'Your signals are weakening. Tap for a 5-second test.'),
@@ -177,7 +179,17 @@ function escalate(fallen) {
     body: `Score ${state.score}/100. QrX16 appelé automatiquement. / QrX16 called automatically.`,
   });
   shared.set('commands', 'qrx16', { command: 'come', by_role: 'explorer', auto: true });
-  ui.alert({ level: 'danger', title: L('Star Command prévenu', 'Star Command notified'), body: L('Pas de réponse : le QG est alerté et QrX16 arrive.', 'No response: HQ is alerted and QrX16 is on its way.') });
+  escalatedId = id;
+  ui.alert({ key: 'vie-esc', level: 'danger', title: L('Star Command prévenu', 'Star Command notified'), body: L('Pas de réponse : le QG est alerté et QrX16 arrive.', 'No response: HQ is alerted and QrX16 is on its way.') });
+}
+
+// When Star Command acknowledges our alert, the explorer's banner says so (replaces "Star Command prévenu").
+let escalatedId = null;
+function watchAck(list) {
+  const a = escalatedId && list.find((x) => x.id === escalatedId);
+  if (!a || !a.acked_by) return;
+  escalatedId = null;
+  ui.alert({ key: 'vie-esc', level: 'info', ttl: 15000, title: L('Star Command a pris en compte', 'Star Command acknowledged'), body: L('Le QG suit la situation. QrX16 est en route.', 'HQ is on it. QrX16 is on its way.') });
 }
 
 function send(force) {
@@ -197,6 +209,7 @@ export async function startMonitor() {
   state.reaction.baseline = (await store.get('vie.baseline')) || null;
   const v = shared.get('vitals', 'explorer');
   if (v) Object.assign(state, { hr: v.hr ?? state.hr, temp: v.temp ?? state.temp, hydration: v.hydration ?? state.hydration });
+  shared.on('alerts', watchAck);
   for (const ev of ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart']) addEventListener(ev, onInteraction, { passive: true });
   // Android/desktop browsers deliver motion events without a prompt; iOS needs the button on the Vie page.
   // Others report 'unsupported' until a real motion event arrives (laptops without sensors).
