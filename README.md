@@ -103,19 +103,19 @@ Un **mode Traversée** joue les 35 minutes sous la Manche (en 3 min 30, ou en te
 - **Comment on tient la règle :** chaque page est un fragment chargé à la demande, et ce qui est déjà chargé ne l’est jamais deux fois. Chaque page existe en **version complète** et en **version sobre** (sans carte détaillée ni graphique, par exemple), choisie automatiquement pour tenir le budget ; on peut demander la version complète, signalée comme telle.
 - **Première page non gonflée :** polices système, aucun fichier image (l’illustration et les icônes sont dessinées en SVG dans le code), vidéo non intégrée (simple lien). Elle pèse 41 Ko, dont 9 Ko pour la bibliothèque pair-à-pair, chargée une seule fois pour toute la session (nous sommes passés à une version plus ancienne et 6 fois plus légère de Trystero, réduite au seul mode Nostr : 151 Ko → 21 Ko non compressés).
 - **Hors ligne :** rien n’est téléchargé en cachette ; « Préparer la sortie » télécharge le reste à la demande, et ce volume est affiché à part dans le total de la session.
-- Une session complète (les 7 pages) pèse environ **81 Ko**.
+- Une session complète (les 7 pages) pèse environ **87 Ko**.
 
 **Mesures** (site en ligne, deux parcours dans des ordres différents) :
 
 | Parcours A | Poids | Budget | | Parcours B | Poids | Budget | |
 |---|---|---|---|---|---|---|---|
 | Mission | 41 Ko | référence | | Mission | 41 Ko | référence | |
-| Cockpit | 14 Ko | 27 Ko | ✓ | Vie | 4 Ko | 27 Ko | ✓ |
-| Checklist | 6,3 Ko | 12 Ko | ✓ | Star Command | 6,3 Ko | 12 Ko | ✓ |
-| Vie | 4 Ko | 12 Ko | ✓ | Robots | 3,1 Ko | 12 Ko | ✓ |
-| Star Command | 6,3 Ko | 12 Ko | ✓ | Traversée | 7 Ko | 12 Ko | ✓ |
-| Traversée | 6,6 Ko | 12 Ko | ✓ | Checklist | 8,1 Ko | 12 Ko | ✓ |
-| Robots | 3,1 Ko | 12 Ko | ✓ | Cockpit (version sobre) | 8,6 Ko | 12 Ko | ✓ |
+| Cockpit | 14 Ko | 28 Ko | ✓ | Vie | 5,7 Ko | 28 Ko | ✓ |
+| Checklist | 7,2 Ko | 12 Ko | ✓ | Star Command | 7,2 Ko | 12 Ko | ✓ |
+| Vie | 5,7 Ko | 12 Ko | ✓ | Robots | 3,9 Ko | 12 Ko | ✓ |
+| Star Command | 7,2 Ko | 12 Ko | ✓ | Traversée | 7,7 Ko | 12 Ko | ✓ |
+| Traversée | 7,4 Ko | 12 Ko | ✓ | Checklist | 9 Ko | 12 Ko | ✓ |
+| Robots | 3,9 Ko | 12 Ko | ✓ | Cockpit (version sobre) | 8,6 Ko | 12 Ko | ✓ |
 
 Le seuil était de 10 Ko jusqu’à 06:10 ; la refonte visuelle du Cockpit (illustration, carte et prévisions côte à côte) l’a porté à 11 Ko sur le parcours Mission → Vie → Cockpit. Plutôt que de dégrader cette page, nous avons fixé le seuil à 12 Ko, mesures à l’appui.
 
