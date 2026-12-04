@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: var(--fs-md)/1.5 var(--font); background: var(--bg-grad), var(--bg); background-attachment: fixed; color: var(--ink); }
-h1, h2 { font-weight: 800; letter-spacing: -.01em; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 var(--s3); }
 h1 { font-size: var(--fs-xl); }
 h2 { font-size: var(--fs-lg); }

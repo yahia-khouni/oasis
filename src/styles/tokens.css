@@ -1,6 +1,9 @@
 /* Oasis design tokens. Desert palette: sand, terracotta, night sky. System fonts only (no download). */
 :root {
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* The most modern font already installed on each device (nothing downloaded): Segoe UI Variable (Windows 11),
+     SF Pro (Apple), Roboto / Google Sans (Android), Inter or Cantarell (Linux). */
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Google Sans Text", Roboto, Inter, system-ui, "Segoe UI", Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Google Sans", Roboto, Inter, system-ui, "Segoe UI", sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;

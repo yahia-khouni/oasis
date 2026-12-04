@@ -41,19 +41,16 @@ export const strings = {
   },
 };
 
-const LINKS = [
-  ['cockpit', 'compass', 'sand'], ['checklist', 'check', 'green'], ['vie', 'heart', 'rose'], ['hq', 'satellite', 'violet'], ['traversee', 'train', 'blue'],
-];
-
 // Hero illustration: hand-drawn SVG (a few hundred bytes), colours from the theme. Decorative.
-const HERO = `<svg class="mission-art" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-  <circle class="a-sun" cx="420" cy="110" r="78"/>
-  <path class="a-bird" d="M250 70q6-6 12 0q6-6 12 0M300 96q4-4 8 0q4-4 8 0" fill="none" stroke-width="2"/>
-  <path class="a-d1" d="M0 230C90 180 170 170 250 196s150 4 220-46 110-30 130-22V300H0z"/>
-  <path class="a-d2" d="M0 262c80-34 160-40 250-20s190 10 260-30 70-14 90-8V300H0z"/>
-  <path class="a-rock" d="M440 300l18-70 30-14h40l28 12 14 30 30 42z"/>
-  <g class="a-man"><path d="M512 166h14l4 34h-22z"/><rect x="524" y="168" width="11" height="24" rx="4"/><path d="M512 200l-2 18h6l4-14 4 14h6l-2-18z"/>
-  <circle cx="519" cy="157" r="6"/><path d="M506 152h26v3h-26zM512 146h14v7h-14z"/><path d="M503 172l-8 46" stroke-width="3" fill="none"/></g>
+const HERO = `<svg class="mission-art" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="a-sun" cx="820" cy="128" r="86"/>
+  <path class="a-bird" d="M560 150q7-7 14 0q7-7 14 0M616 172q5-5 10 0q5-5 10 0M520 182q4-4 8 0q4-4 8 0" fill="none" stroke-width="2"/>
+  <path class="a-d0" d="M0 200C120 160 240 150 360 172s220 10 330-30 200-40 300-12 160 30 210 20V300H0z"/>
+  <path class="a-d1" d="M0 236C140 190 290 186 420 210s230 2 340-40 190-26 270 4 120 20 170 8V300H0z"/>
+  <path class="a-d2" d="M0 270c120-30 260-36 400-18s280 8 400-24 260-12 400 8V300H0z"/>
+  <g transform="translate(-100 0)"><path class="a-rock" d="M930 300l20-74 32-14h44l30 13 15 30 32 45z"/>
+  <g class="a-man"><path d="M999 168h15l4 36h-23z"/><rect x="1011" y="170" width="12" height="25" rx="4"/><path d="M998 203l-2 19h7l4-15 4 15h7l-2-19z"/>
+  <circle cx="1006" cy="158" r="6.5"/><path d="M992 153h28v3h-28zM999 146h14v8h-14z"/><path d="M989 174l-9 48" stroke-width="3" fill="none"/></g></g>
 </svg>`;
 
 export function mount(root, ctx) {
@@ -66,7 +63,7 @@ export function mount(root, ctx) {
       <div class="mission-hero-text">
         <h1>${t('title')}</h1>
         <p class="mission-tagline">${t('tagline')}</p>
-        <p class="muted">${t('intro')}</p>
+        <p class="mission-intro">${t('intro')}</p>
       </div>
     </header>
     <section class="card stack mission-glance" aria-labelledby="m-state">
@@ -74,15 +71,8 @@ export function mount(root, ctx) {
       <div class="mission-stats" data-stats></div>
       <p class="small muted mission-robots"><span class="ico-tile sm">${icon('robot', { size: 18 })}</span><span data-robots></span></p>
     </section>
-    <section class="stack" aria-labelledby="m-go">
-      <h2 id="m-go" class="sec-title">${icon('bolt', { size: 22 })}${t('go')}</h2>
-      <div class="mission-links">
-        ${LINKS.map(([n, ico, tone]) => `<a class="card mission-link" href="#/${n}"><span class="ico-tile ${tone}">${icon(ico, { size: 24 })}</span>
-          <span class="mission-link-text"><b>${t('nav.' + n)}</b><span class="small muted">${t('go.' + n)}</span></span>${icon('chevron', { size: 18, cls: 'mission-chev' })}</a>`).join('')}
-      </div>
-    </section>
     <section class="card card-soft stack" aria-labelledby="m-p2p">
-      <h2 id="m-p2p" class="sec-title">${icon('nodes', { size: 22 })}${t('p2p')}</h2>
+      <h2 id="m-p2p" class="sec-title">${icon('p2p', { size: 22 })}${t('p2p')}</h2>
       <p class="small">${t('p2pText')}</p>
       <div class="cluster"><span class="badge badge-info">${t('room')} ${esc(peer.room)}</span>
         <button type="button" class="btn btn-sm" data-copy>${icon('copy', { size: 16 })}${t('copy')}</button>
@@ -102,15 +92,17 @@ export function mount(root, ctx) {
     const v = shared.get('vitals', 'explorer') || {};
     const alerts = shared.list('alerts').filter((a) => !a.acked_by);
     const tone = { ok: 'green', warn: 'sand', danger: 'rose' };
-    const cell = (label, value, lvl, ico) => `<div class="mission-stat lv-${lvl}"><span class="ico-tile ${tone[lvl]}">${icon(ico, { size: 24 })}</span><span class="stat"><span class="stat-value">${esc(value)}</span><span class="stat-label">${label}</span></span></div>`;
+    const cell = (label, value, lvl, ico, big) => `<div class="mission-stat lv-${lvl}${big ? ' big-stat' : ''}"><span class="ico-tile ${tone[lvl]}">${icon(ico, { size: big ? 30 : 24 })}</span><span class="stat"><span class="stat-value">${esc(value)}</span><span class="stat-label">${label}</span></span></div>`;
     const a = v.alertness ?? 100;
     const al = level(a, 60, 40, true);
     // Alertness as a ring gauge (SVG), the others as icon tiles.
-    const ring = `<div class="mission-stat lv-${al}"><svg class="mission-ring" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="v" cx="24" cy="24" r="20" stroke-dasharray="${(a / 100) * 125.7} 125.7"/></svg><span class="stat"><span class="stat-value">${esc(v.alertness ?? '–')} %</span><span class="stat-label">${t('alertness')}</span></span></div>`;
+    const ring = `<div class="mission-stat big-stat lv-${al}"><svg class="mission-ring" viewBox="0 0 48 48" width="76" height="76" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="v" cx="24" cy="24" r="20" stroke-dasharray="${(a / 100) * 125.7} 125.7"/></svg><span class="stat"><span class="stat-value">${esc(v.alertness ?? '–')} %</span><span class="stat-label">${t('alertness')}</span></span></div>`;
+    // Three columns: alertness | temperature | heart rate above alerts.
     stats.innerHTML = ring +
-      cell(t('temp'), (v.temp ?? '–') + ' °C', level(v.temp ?? 0, 38, 39.5), 'thermo') +
+      cell(t('temp'), (v.temp ?? '–') + ' °C', level(v.temp ?? 0, 38, 39.5), 'thermo', true) +
+      `<div class="mission-col3">` +
       cell(t('hr'), (v.hr ?? '–') + ' bpm', level(v.hr ?? 0, 110, 140), 'heart') +
-      cell(t('alerts'), alerts.length ? String(alerts.length) : t('none'), alerts.length ? 'danger' : 'ok', 'alert');
+      cell(t('alerts'), alerts.length ? String(alerts.length) : t('none'), alerts.length ? 'danger' : 'ok', 'alert') + `</div>`;
     const robots = shared.list('robots');
     robotsEl.textContent = robots.length ? t('robots') + ' : ' + robots.map((r) => `${r.id.toUpperCase()} ${r.battery}% · ${ctx.lang === 'en' ? r.status_en : r.status_fr}`).join(' — ') : '';
   }
