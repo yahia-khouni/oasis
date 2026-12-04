@@ -6,7 +6,7 @@
 .view.view-cockpit h1::after { display: none; }             /* the accent rule sits under the subtitle here */
 
 /* Hero */
-.ck-hero { position: relative; min-height: clamp(130px, 19vh, 210px); }
+.ck-hero { position: relative; min-height: clamp(110px, 13vh, 160px); }
 .ck-hero-text { position: relative; z-index: 1; max-width: 960px; }
 .view-cockpit h1 { font-size: clamp(2.6rem, 7vh, 3.8rem); margin: 0 0 4px; }
 .ck-subrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
