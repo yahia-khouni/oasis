@@ -1,9 +1,10 @@
 // Desert-survival quiz, 10 questions, FR/EN, offline. State survives a language switch. Owner: Asma.
+import { icon } from '../../core/icons.js';
 const S = {
-  fr: { title: '❓ Quiz du désert', intro: '10 questions pour survivre dans le Namib… et sous la Manche !', start: '▶ Commencer', next: 'Question suivante →',
+  fr: { title: 'Quiz du désert', intro: '10 questions pour survivre dans le Namib… et sous la Manche !', start: '▶ Commencer', next: 'Question suivante →',
     q: 'Question {i} / {n}', yes: '✅ Bravo !', no: '❌ Raté…', end: 'Résultat : {n} / {t}', again: '↻ Recommencer',
     r3: 'Expert du désert ! Tu peux partir avec l’explorateur.', r2: 'Bien joué, encore un peu d’entraînement.', r1: 'Le désert, ça s’apprend : rejoue !' },
-  en: { title: '❓ Desert quiz', intro: '10 questions to survive in the Namib… and under the Channel!', start: '▶ Start', next: 'Next question →',
+  en: { title: 'Desert quiz', intro: '10 questions to survive in the Namib… and under the Channel!', start: '▶ Start', next: 'Next question →',
     q: 'Question {i} / {n}', yes: '✅ Well done!', no: '❌ Missed…', end: 'Result: {n} / {t}', again: '↻ Play again',
     r3: 'Desert expert! You can go with the explorer.', r2: 'Well played, a bit more practice.', r1: 'The desert takes learning: play again!' },
 };
@@ -52,17 +53,17 @@ function render() {
   if (!view) return;
   const { el, lang } = view, s = S[lang] || S.fr, k = lang === 'en' ? 1 : 0;
   if (q.phase === 'intro') {
-    el.innerHTML = `<h3>${s.title}</h3><p>${s.intro}</p><button type="button" class="btn btn-primary btn-block" data-q="start">${s.start}</button>`;
+    el.innerHTML = `<h3 class="sec-title">${icon('quiz')} ${s.title}</h3><p>${s.intro}</p><button type="button" class="btn btn-primary btn-block" data-q="start">${s.start}</button>`;
     return;
   }
   if (q.phase === 'done') {
     const r = q.ok >= 8 ? 'r3' : q.ok >= 5 ? 'r2' : 'r1';
-    el.innerHTML = `<h3>${s.title}</h3><p class="trav-score" aria-live="polite">${'⭐'.repeat(r === 'r3' ? 3 : r === 'r2' ? 2 : 1)} ${fill(s.end, { n: q.ok, t: Q.length })}</p>
+    el.innerHTML = `<h3 class="sec-title">${icon('quiz')} ${s.title}</h3><p class="trav-score" aria-live="polite">${'⭐'.repeat(r === 'r3' ? 3 : r === 'r2' ? 2 : 1)} ${fill(s.end, { n: q.ok, t: Q.length })}</p>
       <p>${s[r]}</p><button type="button" class="btn btn-primary btn-block" data-q="start">${s.again}</button>`;
     return;
   }
   const [qq, answers, why] = Q[q.i], ord = q.order[q.i];
-  el.innerHTML = `<h3>${s.title}</h3><p class="small muted">${fill(s.q, { i: q.i + 1, n: Q.length })}</p>
+  el.innerHTML = `<h3 class="sec-title">${icon('quiz')} ${s.title}</h3><p class="small muted">${fill(s.q, { i: q.i + 1, n: Q.length })}</p>
     <div class="meter ok"><span style="width:${(q.i / Q.length) * 100}%"></span></div>
     <p class="trav-question" id="trav-q">${qq[k]}</p>
     <div class="stack" role="group" aria-labelledby="trav-q">${ord.map((a) => {

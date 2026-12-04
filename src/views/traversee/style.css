@@ -24,3 +24,6 @@
 .trav-answer.is-right { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); opacity: 1; }
 .trav-answer.is-wrong { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .trav-train { transition: none; } }
+.trav-works li { gap: var(--s3); }
+.trav-launch .ico, [data-act] .ico { flex: none; }
+details.card > summary.sec-title { gap: 10px; }

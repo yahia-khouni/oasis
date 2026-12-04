@@ -2,20 +2,21 @@
 import './style.css';
 import * as mode from './mode.js';
 import { keepFocus } from '../checklist/focus.js';
+import { icon } from '../../core/icons.js';
 
 export const strings = {
   fr: {
     title: 'Traversée sous la Manche',
     intro: 'Votre téléphone embarque dans Le Shuttle : 35 minutes sous la mer, réseau instable puis coupé. Oasis continue de fonctionner, et la famille a de quoi jouer.',
-    launch: '🚆 Lancer le mode Traversée', stop: '⏹ Arrêter', speed: 'Durée de la démonstration',
+    launch: 'Lancer le mode Traversée', stop: 'Arrêter', speed: 'Durée de la démonstration',
     fast: '3 min 30 (accéléré)', real: '35 min (réelle)', preparing: 'Préparation hors ligne… {done}/{total}',
     prepFail: 'Préparation hors ligne impossible ici : le mode démarre quand même.',
     now: 'Maintenant', left: '{m} min avant l’arrivée', net: 'Réseau', theme: 'Thème', lang: 'Langue',
     'net.online': '🟢 en ligne', 'net.degraded': '🟠 faible', 'net.offline': '🔴 coupé',
     works: 'Ce qui marche pendant la traversée',
-    w1: '🧭 Cockpit : dernière météo enregistrée, position, alertes', w2: '✅ Checklist : protocoles et sac, modifiables',
-    w3: '❤️ Vie : vigilance mesurée sur le téléphone', w4: '🛰️ Star Command : vos modifications attendent la sortie du tunnel, puis partent seules',
-    family: 'Pause en famille', game: '🎒 Fais le sac', quiz: '❓ Quiz du désert',
+    w1: 'Cockpit : dernière météo enregistrée, position, alertes', w2: 'Checklist : protocoles et sac, modifiables',
+    w3: 'Vie : vigilance mesurée sur le téléphone', w4: 'Star Command : vos modifications attendent la sortie du tunnel, puis partent seules',
+    family: 'Pause en famille', game: 'Fais le sac', quiz: 'Quiz du désert',
     jury: 'Panneau du jury : déclencher un événement', events: 'Événements', network: 'Réseau simulé',
     'ev.remous': '🌊 Remous', 'ev.tunnel': '🌑 Tunnel', 'ev.uk': '🇬🇧 Contrôle britannique', 'ev.fr': '🇫🇷 Retour côté français', 'ev.pause': '🎲 Pause en famille',
     real0: 'Réel', log: 'Journal de la traversée', idle: 'Mode Traversée inactif.', prepared: 'Prêt hors ligne depuis {t}',
@@ -25,15 +26,15 @@ export const strings = {
   en: {
     title: 'Channel crossing',
     intro: 'Your phone boards Le Shuttle: 35 minutes under the sea, an unstable then missing network. Oasis keeps working, and the family has something to play.',
-    launch: '🚆 Start crossing mode', stop: '⏹ Stop', speed: 'Demo duration',
+    launch: 'Start crossing mode', stop: 'Stop', speed: 'Demo duration',
     fast: '3 min 30 (sped up)', real: '35 min (real)', preparing: 'Preparing offline… {done}/{total}',
     prepFail: 'Offline preparation not possible here: the mode starts anyway.',
     now: 'Now', left: '{m} min to arrival', net: 'Network', theme: 'Theme', lang: 'Language',
     'net.online': '🟢 online', 'net.degraded': '🟠 weak', 'net.offline': '🔴 down',
     works: 'What works during the crossing',
-    w1: '🧭 Cockpit: last saved weather, position, alerts', w2: '✅ Checklist: protocols and bag, editable',
-    w3: '❤️ Life: alertness measured on the phone', w4: '🛰️ Star Command: your edits wait for the tunnel exit, then go by themselves',
-    family: 'Family break', game: '🎒 Pack the bag', quiz: '❓ Desert quiz',
+    w1: 'Cockpit: last saved weather, position, alerts', w2: 'Checklist: protocols and bag, editable',
+    w3: 'Life: alertness measured on the phone', w4: 'Star Command: your edits wait for the tunnel exit, then go by themselves',
+    family: 'Family break', game: 'Pack the bag', quiz: 'Desert quiz',
     jury: 'Jury panel: trigger an event', events: 'Events', network: 'Simulated network',
     'ev.remous': '🌊 Turbulence', 'ev.tunnel': '🌑 Tunnel', 'ev.uk': '🇬🇧 British border control', 'ev.fr': '🇫🇷 Back on the French side', 'ev.pause': '🎲 Family break',
     real0: 'Real', log: 'Crossing log', idle: 'Crossing mode off.', prepared: 'Ready offline since {t}',
@@ -54,20 +55,21 @@ export function mount(root, ctx) {
 
   root.innerHTML = `<h1>${t('title')}</h1>
     <p class="muted">${t('intro')}</p>
-    <section class="card stack trav-state" data-state></section>
-    <section class="card stack" aria-labelledby="tr-w"><h2 id="tr-w" class="trav-h2">${t('works')}</h2>
-      <ul class="list"><li><a href="#/cockpit">${t('w1')}</a></li><li><a href="#/checklist">${t('w2')}</a></li><li><a href="#/vie">${t('w3')}</a></li><li>${t('w4')}</li></ul></section>
-    <section class="card stack" aria-labelledby="tr-f"><h2 id="tr-f" class="trav-h2">🎲 ${t('family')}</h2>
-      <div class="cluster"><button type="button" class="btn" data-act="game">${t('game')}</button><button type="button" class="btn" data-act="quiz">${t('quiz')}</button></div>
+    <section class="card card-soft stack trav-state" data-state></section>
+    <section class="card stack" aria-labelledby="tr-w"><h2 id="tr-w" class="trav-h2 sec-title">${icon('check')} ${t('works')}</h2>
+      <ul class="list trav-works"><li><span class="ico-tile sm sand">${icon('cockpit')}</span><a href="#/cockpit">${t('w1')}</a></li><li><span class="ico-tile sm green">${icon('checklist')}</span><a href="#/checklist">${t('w2')}</a></li>
+        <li><span class="ico-tile sm rose">${icon('heart')}</span><a href="#/vie">${t('w3')}</a></li><li><span class="ico-tile sm blue">${icon('satellite')}</span><span>${t('w4')}</span></li></ul></section>
+    <section class="card stack" aria-labelledby="tr-f"><h2 id="tr-f" class="trav-h2 sec-title">${icon('dice')} ${t('family')}</h2>
+      <div class="cluster"><button type="button" class="btn" data-act="game">${icon('bag')} ${t('game')}</button><button type="button" class="btn" data-act="quiz">${icon('quiz')} ${t('quiz')}</button></div>
       <div data-activity class="stack trav-activity"></div></section>
-    <details class="card" data-jury><summary>🎛️ ${t('jury')}</summary>
+    <details class="card" data-jury><summary class="sec-title">${icon('sliders')} ${t('jury')}</summary>
       <div class="stack trav-jury"><p class="small muted">${t('events')}</p>
         <div class="cluster">${mode.EVENTS.map((e) => `<button type="button" class="btn btn-sm" data-ev="${e}">${t('ev.' + e)}</button>`).join('')}</div>
         <p class="small muted">${t('network')}</p>
         <div class="cluster" data-nets>${['online', 'degraded', 'offline'].map((s) => `<button type="button" class="btn btn-sm" data-net="${s}">${t('net.' + s)}</button>`).join('')}
           <button type="button" class="btn btn-sm btn-ghost" data-net="">${t('real0')}</button></div>
       </div></details>
-    <section class="card stack" aria-labelledby="tr-l"><h2 id="tr-l" class="trav-h2">${t('log')}</h2><ol class="list trav-log" data-log></ol></section>`;
+    <section class="card stack" aria-labelledby="tr-l"><h2 id="tr-l" class="trav-h2 sec-title">${icon('list')} ${t('log')}</h2><ol class="list trav-log" data-log></ol></section>`;
   const $ = (s) => root.querySelector(s);
 
   function renderState() {
@@ -91,7 +93,7 @@ export function mount(root, ctx) {
         <fieldset class="trav-speed"><legend class="small muted">${t('speed')}</legend><div class="cluster">
           <button type="button" class="btn btn-sm" data-speed="10" aria-pressed="${speed === 10}">${t('fast')}</button>
           <button type="button" class="btn btn-sm" data-speed="1" aria-pressed="${speed === 1}">${t('real')}</button></div></fieldset>
-        <button type="button" class="btn btn-primary btn-block trav-launch" data-launch>${t('launch')}</button>`;
+        <button type="button" class="btn btn-primary btn-block trav-launch" data-launch>${icon('traversee')} ${t('launch')}</button>`;
     }
     root.querySelectorAll('[data-net]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.net ? net.isSimulated() && b.dataset.net === s : !net.isSimulated())));
     $('[data-log]').innerHTML = st.log.map((x) => `<li><span class="small muted">${hhmm(x.at)}</span> ${mode.ICONS[x.ev]} ${t('lg.' + x.ev)}</li>`).join('') || `<li class="muted">—</li>`;

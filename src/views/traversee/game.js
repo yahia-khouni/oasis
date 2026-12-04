@@ -1,9 +1,10 @@
 // "Fais le sac de l'explorateur": a bilingual offline family game using the checklist's kit. Owner: Asma.
+import { icon } from '../../core/icons.js';
 // State is module-level so a language switch (re-mount) in the middle of a game keeps the game going.
 
 const S = {
   fr: {
-    title: '🎒 Fais le sac de l’explorateur',
+    title: 'Fais le sac de l’explorateur',
     rules: 'Demain, l’explorateur part 1 journée à pied dans le désert. Touche les objets pour les mettre dans son sac. Attention : {kg} kg maximum et {s} secondes !',
     play: '▶ Jouer', again: '↻ Rejouer', close: 'Fermer le sac', time: '⏱ {s} s', weight: '🎒 {w} / {max} kg',
     heavy: 'Trop lourd ! Retire quelque chose.', score: 'Score : {n} points', best: 'Record : {n}',
@@ -11,7 +12,7 @@ const S = {
     inBag: 'dans le sac', out: 'hors du sac',
   },
   en: {
-    title: '🎒 Pack the explorer’s bag',
+    title: 'Pack the explorer’s bag',
     rules: 'Tomorrow the explorer walks for 1 day in the desert. Tap the items to put them in the bag. Careful: {kg} kg max and {s} seconds!',
     play: '▶ Play', again: '↻ Play again', close: 'Close the bag', time: '⏱ {s} s', weight: '🎒 {w} / {max} kg',
     heavy: 'Too heavy! Take something out.', score: 'Score: {n} points', best: 'Best: {n}',
@@ -69,14 +70,14 @@ function render() {
   if (!view) return;
   const { el, lang } = view, s = S[lang] || S.fr, L = (x) => x[lang] || x.fr;
   if (g.phase === 'intro') {
-    el.innerHTML = `<h3>${s.title}</h3><p>${fill(s.rules, { kg: MAX, s: SECS })}</p>
+    el.innerHTML = `<h3 class="sec-title">${icon('bag')} ${s.title}</h3><p>${fill(s.rules, { kg: MAX, s: SECS })}</p>
       ${g.best ? `<p class="small">${fill(s.best, { n: g.best })}</p>` : ''}
       <button type="button" class="btn btn-primary btn-block" data-g="play">${s.play}</button>`;
     return;
   }
   if (g.phase === 'play') {
     const w = weight();
-    el.innerHTML = `<h3>${s.title}</h3>
+    el.innerHTML = `<h3 class="sec-title">${icon('bag')} ${s.title}</h3>
       <div class="row trav-hud"><b class="trav-time ${g.left <= 10 ? 'is-low' : ''}">${fill(s.time, { s: g.left })}</b>
         <b>${fill(s.weight, { w: w.toFixed(1), max: MAX })}</b></div>
       <div class="meter ${w > MAX * 0.85 ? 'danger' : w > MAX * 0.6 ? 'warn' : 'ok'}"><span style="width:${Math.min(100, (w / MAX) * 100)}%"></span></div>
@@ -87,7 +88,7 @@ function render() {
   }
   const forgot = g.items.filter((x) => x.ok && !g.bag.has(x.id)), useless = g.items.filter((x) => !x.ok && g.bag.has(x.id));
   const stars = g.score >= 120 ? 3 : g.score >= 80 ? 2 : g.score >= 40 ? 1 : 0;
-  el.innerHTML = `<h3>${s.title}</h3>
+  el.innerHTML = `<h3 class="sec-title">${icon('bag')} ${s.title}</h3>
     <p class="trav-score" aria-live="polite">${'⭐'.repeat(stars) || '🌵'} ${fill(s.score, { n: g.score })}</p>
     <p class="small">${fill(s.best, { n: g.best })}</p>
     ${!forgot.length && !useless.length ? `<p><b>${s.perfect}</b></p>` : ''}
