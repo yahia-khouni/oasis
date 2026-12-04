@@ -59,7 +59,7 @@ export function mount(root, ctx) {
       <div class="mission-hero-text">
         <h1>${t('title')}</h1>
         <div class="mission-tagrow"><p class="mission-tagline">${t('tagline')}</p>
-        <a class="btn btn-sm mission-video" href="https://drive.google.com/file/d/16k9Li4oDrF0S-ouc0e0CGucT23aF_OW5/view" target="_blank" rel="noopener">${icon('play', { size: 16 })}${t('video')} ↗</a></div>
+        <a class="btn btn-sm mission-video" href="https://drive.google.com/file/d/1JefZXljW9TXFnW5uBnQR0CGfxliynQ10/view" target="_blank" rel="noopener">${icon('play', { size: 16 })}${t('video')} ↗</a></div>
         <span class="mission-rule" aria-hidden="true"></span>
         <p class="mission-intro">${t('intro')}</p>
       </div>
