@@ -948,14 +948,14 @@ const fade = (t, a, b, f = 0.35) => sstep(a, a + f, t) * (1 - sstep(b - f, b, t)
 const EN = (() => { const $ = (sel) => [...ov.end.querySelectorAll(sel)]; return { arcs: $('.arc'), nodes: $('.node'), drop: $('.drop')[0], rip: $('.ripple')[0], name: $('.name')[0], div: $('.divider')[0], tag: $('.tagline')[0], url: $('.url')[0], cred: $('.credits')[0] }; })();
 const backOut = (k) => { const c = 1.70158; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
 function endCard(t) {
-  show(ov.endbg, sstep(26.6, 27.6, t));
+  show(ov.endbg, sstep(26.45, 27.25, t));
   ov.end.style.opacity = t > 26.5 ? '1' : '0'; ov.end.style.transform = `scale(${lerp(1, 1.035, clamp((t - 26.5) / 3.5)).toFixed(4)})`;
   EN.arcs.forEach((a, i) => { a.style.strokeDashoffset = (77 * (1 - ease(sstep(26.55 + i * 0.1, 27.1 + i * 0.1, t)))).toFixed(2); });
   EN.nodes.forEach((n, i) => { const k = sstep(26.95 + i * 0.1, 27.25 + i * 0.1, t); n.style.opacity = String(k); n.style.transform = `scale(${Math.max(0, backOut(k)).toFixed(3)})`; });
   { const k = sstep(27.1, 27.45, t); EN.drop.style.opacity = String(k); EN.drop.style.transform = `translateY(${(-26 * (1 - k) ** 2).toFixed(2)}px)`; }
   { const k = sstep(27.4, 28.3, t); EN.rip.setAttribute('rx', (5 + 24 * k).toFixed(2)); EN.rip.setAttribute('ry', (1.4 + 5 * k).toFixed(2)); EN.rip.style.opacity = String(k > 0 ? 0.85 * (1 - k) : 0); }
   { const k = ease(sstep(26.75, 27.6, t)), ls = lerp(0.8, 0.3, k); EN.name.style.opacity = String(k); EN.name.style.letterSpacing = ls.toFixed(3) + 'em'; EN.name.style.paddingLeft = ls.toFixed(3) + 'em';
-    EN.name.style.filter = `blur(${((1 - k) * 10).toFixed(2)}px) drop-shadow(0 6px 30px rgba(0,0,0,.45))`; EN.name.style.backgroundPosition = `${lerp(115, -15, sstep(28.0, 28.9, t)).toFixed(2)}% 0`; }
+    EN.name.style.filter = `blur(${((1 - k) * 10).toFixed(2)}px) drop-shadow(0 3px 20px rgba(30,10,0,.6))`; EN.name.style.backgroundPosition = `${lerp(115, -15, sstep(28.0, 28.9, t)).toFixed(2)}% 0`; }
   EN.div.style.width = (380 * ease(sstep(27.35, 27.85, t))).toFixed(1) + 'px';
   { const k = ease(sstep(27.5, 28.0, t)); EN.tag.style.opacity = String(k); EN.tag.style.transform = `translateY(${((1 - k) * 18).toFixed(2)}px)`; }
   { const k = ease(sstep(28.1, 28.5, t)); EN.url.style.opacity = String(k); EN.url.style.transform = `translateY(${((1 - k) * 12).toFixed(2)}px)`; }
@@ -1096,10 +1096,10 @@ function update(t) {
     default: { // s8: low and backlit at the pad, then a slow crane up and back into the sunset while the end card resolves
       const k = ease(sstep(26.3, 30, t)), kc = ease(sstep(26.4, 29.8, t)); const p0 = PAD.clone(); p0.y = groundH(PAD.x, PAD.z);
       const sd = V(sunDir.x, 0, sunDir.z).normalize(), sv = V(-sd.z, 0, sd.x), cs = q.get('s8') ? q.get('s8').split(',').map(Number) : [1.25, 34, 13, 10];
-      const th = lerp(0.12, cs[0], kc), d = V(0, 0, 0).addScaledVector(sd, Math.cos(th)).addScaledVector(sv, Math.sin(th));
+      const th = lerp(0.12, cs[0], ease(sstep(26.35, 28.6, t))), d = V(0, 0, 0).addScaledVector(sd, Math.cos(th)).addScaledVector(sv, Math.sin(th));
       pos = p0.clone().addScaledVector(d, -lerp(14, cs[1], kc)); pos.y = Math.max(p0.y + lerp(1.4, cs[2], kc), groundH(pos.x, pos.z) + 1.2);
       look = p0.clone().addScaledVector(d, lerp(0, 45, kc)); look.y = p0.y + lerp(2.4, cs[3], kc);
-      fov = lerp(36, 44, k); focus = pos.distanceTo(p0); ap = 0.0005 * (1 - kc); vig = 0.62; leak = 1.0; bloom.strength = lerp(0.45, 0.6, k); break; }
+      fov = lerp(36, 44, k); focus = pos.distanceTo(p0); ap = 0.0005 * (1 - kc); vig = 0.62; leak = lerp(0.6, 1.0, kc); bloom.strength = lerp(0.4, 0.6, k); break; }
   }
   if (q.get('camh') && hero) { const c = q.get('camh').split(',').map(Number); pos = hero.g.position.clone().add(V(c[0], c[1], c[2])); look = hero.g.position.clone().add(V(0, c[3] ?? 0.9, 0)); ap = 0; fov = 40; }
   if (q.get('cam')) { const c = q.get('cam').split(',').map(Number); pos = V(c[0], c[1], c[2]); look = V(c[3], c[4], c[5]); ap = 0; }
