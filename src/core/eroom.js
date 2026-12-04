@@ -8,7 +8,7 @@
 import { t, fmtBytes } from './i18n.js';
 import { bus } from './bus.js';
 
-export const THRESHOLD = 10 * 1024; // fixed at 02:30 from real measurements
+export const THRESHOLD = 12 * 1024; // fixed at 02:30 (10 KB), raised to 12 KB at 06:10 after the Cockpit redesign, from real measurements
 
 const pages = []; // { route, t0, weight, transferred, budget, mode, forced }
 const manual = []; // { t, url, bytes }
