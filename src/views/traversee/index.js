@@ -3,6 +3,7 @@ import './style.css';
 import * as mode from './mode.js';
 import { keepFocus } from '../checklist/focus.js';
 import { icon } from '../../core/icons.js';
+import { HERO } from '../../core/art.js';
 
 export const strings = {
   fr: {
@@ -53,12 +54,12 @@ export function mount(root, ctx) {
   const hhmm = (ms) => new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(ms);
   let alive = true, actOff = null, preparing = null;
 
-  root.innerHTML = `<h1>${t('title')}</h1>
-    <p class="muted">${t('intro')}</p>
+  root.innerHTML = `<header class="tr-hero">${HERO}<div class="tr-hero-text"><h1>${t('title')}</h1>
+    <p class="muted">${t('intro')}</p></div></header>
     <section class="card card-soft stack trav-state" data-state></section>
     <section class="card stack" aria-labelledby="tr-w"><h2 id="tr-w" class="trav-h2 sec-title">${icon('check')} ${t('works')}</h2>
-      <ul class="list trav-works"><li><span class="ico-tile sm sand">${icon('cockpit')}</span><a href="#/cockpit">${t('w1')}</a></li><li><span class="ico-tile sm green">${icon('checklist')}</span><a href="#/checklist">${t('w2')}</a></li>
-        <li><span class="ico-tile sm rose">${icon('heart')}</span><a href="#/vie">${t('w3')}</a></li><li><span class="ico-tile sm blue">${icon('satellite')}</span><span>${t('w4')}</span></li></ul></section>
+      <ul class="list trav-works"><li><span class="ico-tile sm sand">${icon('cockpit')}</span><a href="#/cockpit">${t('w1')}</a>${icon('chevron', { size: 18 })}</li><li><span class="ico-tile sm green">${icon('checklist')}</span><a href="#/checklist">${t('w2')}</a>${icon('chevron', { size: 18 })}</li>
+        <li><span class="ico-tile sm rose">${icon('heart')}</span><a href="#/vie">${t('w3')}</a>${icon('chevron', { size: 18 })}</li><li><span class="ico-tile sm blue">${icon('satellite')}</span><span>${t('w4')}</span></li></ul></section>
     <section class="card stack" aria-labelledby="tr-f"><h2 id="tr-f" class="trav-h2 sec-title">${icon('dice')} ${t('family')}</h2>
       <div class="cluster"><button type="button" class="btn" data-act="game">${icon('bag')} ${t('game')}</button><button type="button" class="btn" data-act="quiz">${icon('quiz')} ${t('quiz')}</button></div>
       <div data-activity class="stack trav-activity"></div></section>
@@ -90,7 +91,7 @@ export function mount(root, ctx) {
     } else {
       const at = ctx.offline?.preparedAt?.();
       el.innerHTML = `<p class="small">${t('idle')}${at ? ' · ✓ ' + t('prepared', { t: hhmm(at) }) : ''}</p>
-        <fieldset class="trav-speed"><legend class="small muted">${t('speed')}</legend><div class="cluster">
+        <fieldset class="trav-speed"><legend class="small">${icon('clock', { size: 18 })} ${t('speed')}</legend><div class="cluster">
           <button type="button" class="btn btn-sm" data-speed="10" aria-pressed="${speed === 10}">${t('fast')}</button>
           <button type="button" class="btn btn-sm" data-speed="1" aria-pressed="${speed === 1}">${t('real')}</button></div></fieldset>
         <button type="button" class="btn btn-primary btn-block trav-launch" data-launch>${icon('traversee')} ${t('launch')}</button>`;
