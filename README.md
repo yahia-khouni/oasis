@@ -101,21 +101,21 @@ Un **mode Traversée** joue les 35 minutes sous la Manche (en 3 min 30, ou en te
 - **Notre seuil : 10 Ko.** Chaque page pèse au plus **⅔ de la précédente**, ou au plus 10 Ko.
 - **Poids d’une page :** toutes les ressources demandées pendant qu’elle est affichée, **comptées à leur taille compressée (gzip, telle que le serveur les envoie), même si elles viennent du cache ou du service worker**. Le cache ne rend donc jamais une page « gratuite ». La taille gzip de chacun de nos fichiers est calculée au moment de la construction et intégrée à la page ; les données tierces (météo) sont comptées à leur taille gzip, sur la page qui les a demandées. Le bandeau montre à part ce qui a réellement circulé sur le réseau.
 - **Comment on tient la règle :** chaque page est un fragment chargé à la demande, et ce qui est déjà chargé ne l’est jamais deux fois. Chaque page existe en **version complète** et en **version sobre** (sans carte détaillée ni graphique, par exemple), choisie automatiquement pour tenir le budget ; on peut demander la version complète, signalée comme telle.
-- **Première page non gonflée :** polices système, aucune image décorative, vidéo non intégrée (simple lien). Elle pèse 32 Ko, dont 9 Ko pour la bibliothèque pair-à-pair, chargée une seule fois pour toute la session (nous sommes passés à une version plus ancienne et 6 fois plus légère de Trystero, réduite au seul mode Nostr : 151 Ko → 21 Ko non compressés).
+- **Première page non gonflée :** polices système, aucune image décorative, vidéo non intégrée (simple lien). Elle pèse 37 Ko (illustration et icônes dessinées en SVG dans le code : aucun fichier image), dont 9 Ko pour la bibliothèque pair-à-pair, chargée une seule fois pour toute la session (nous sommes passés à une version plus ancienne et 6 fois plus légère de Trystero, réduite au seul mode Nostr : 151 Ko → 21 Ko non compressés).
 - **Hors ligne :** rien n’est téléchargé en cachette ; « Préparer la sortie » télécharge le reste à la demande, et ce volume est affiché à part dans le total de la session.
-- Une session complète (les 7 pages) pèse environ **70 Ko**.
+- Une session complète (les 7 pages) pèse environ **75 Ko**.
 
 **Mesures** (site en ligne, deux parcours dans des ordres différents) :
 
 | Parcours A | Poids | Budget | | Parcours B | Poids | Budget | |
 |---|---|---|---|---|---|---|---|
-| Mission | 32 Ko | référence | | Mission | 32 Ko | référence | |
-| Cockpit | 11 Ko | 21 Ko | ✓ | Vie | 3,9 Ko | 21 Ko | ✓ |
-| Checklist | 5,7 Ko | 10 Ko | ✓ | Star Command | 6,2 Ko | 10 Ko | ✓ |
-| Vie | 3,9 Ko | 10 Ko | ✓ | Robots | 2,9 Ko | 10 Ko | ✓ |
-| Star Command | 6,2 Ko | 10 Ko | ✓ | Traversée | 6,4 Ko | 10 Ko | ✓ |
-| Traversée | 6,4 Ko | 10 Ko | ✓ | Checklist | 7,8 Ko | 10 Ko | ✓ |
-| Robots | 2,9 Ko | 10 Ko | ✓ | Cockpit (version sobre) | 7,3 Ko | 10 Ko | ✓ |
+| Mission | 37 Ko | référence | | Mission | 37 Ko | référence | |
+| Cockpit | 12 Ko | 25 Ko | ✓ | Vie | 4 Ko | 25 Ko | ✓ |
+| Checklist | 6,3 Ko | 10 Ko | ✓ | Star Command | 6,3 Ko | 10 Ko | ✓ |
+| Vie | 4 Ko | 10 Ko | ✓ | Robots | 3 Ko | 10 Ko | ✓ |
+| Star Command | 6,3 Ko | 10 Ko | ✓ | Traversée | 7 Ko | 10 Ko | ✓ |
+| Traversée | 6,6 Ko | 10 Ko | ✓ | Checklist | 8 Ko | 10 Ko | ✓ |
+| Robots | 3 Ko | 10 Ko | ✓ | Cockpit (version sobre) | 7,8 Ko | 10 Ko | ✓ |
 
 ---
 
