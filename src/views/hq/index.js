@@ -2,6 +2,7 @@
 // Everything here travels peer-to-peer through ctx.shared: no server sees it.
 import './style.css';
 import { icon } from '../../core/icons.js';
+import { HERO } from '../../core/art.js';
 
 export const strings = {
   fr: {
@@ -63,7 +64,7 @@ export function mount(root, ctx) {
   const link = (route) => location.origin + location.pathname + route + (route.includes('?') ? '&' : '?') + 'room=' + encodeURIComponent(peer.room);
 
   root.innerHTML = `
-    <header class="hq-head"><h1>${t('title')}</h1>
+    <header class="hq-head">${HERO}<h1>${t('title')}</h1>
       <div class="cluster hq-links"><span class="badge badge-info hq-room">${icon('hq', { size: 16 })} ${t('room')} ${esc(peer.room)}</span>
         <button type="button" class="btn btn-sm" data-copy="#/vie">${icon('user', { size: 18 })} ${t('inviteExplorer')}</button>
         <button type="button" class="btn btn-sm" data-copy="#/robots?r=qrx16">${icon('robot', { size: 18 })} ${t('inviteRobot')}</button></div>

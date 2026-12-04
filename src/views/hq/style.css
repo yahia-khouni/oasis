@@ -2,14 +2,14 @@
    messages, row 3 outing plan / hazards (add forms folded under a button). Layout only, logic unchanged. Owner: Yahia. */
 .view.view-hq::before { display: none; }
 .view.view-hq h1::after { display: none; }
-.hq-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); margin-bottom: var(--s4); }
+.hq-head { position: relative; min-height: clamp(110px, 15vh, 160px); align-content: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); margin-bottom: var(--s4); }
 .view-hq h1 { font-size: clamp(2rem, 5vh, 2.8rem); margin: 0; }
 .hq-links { gap: var(--s2); }
 .hq-links .btn, .hq-room { border-radius: 999px; }
 .hq-links .btn .ico { color: var(--accent); }
 .hq-room { gap: 6px; padding: 8px 14px; font-weight: 600; }
 .hq-sub { width: 100%; margin: 0; }
-.hq-grid { display: grid; gap: var(--s3); grid-template-columns: 1fr; }
+.hq-grid { position: relative; z-index: 1; display: grid; gap: var(--s3); grid-template-columns: 1fr; }
 .hq-grid > .card { padding: clamp(14px, 2vh, 20px) clamp(14px, 1.6vw, 22px); gap: var(--s3); min-width: 0; }
 .view-hq h2.sec-title { font-size: 1.12rem; font-weight: 650; margin: 0; }
 .view-hq .sec-title > svg.ico { color: var(--accent); }
@@ -68,3 +68,11 @@
 .hq-chat .cluster { gap: 6px; }
 .hq-chat [data-quick] { min-height: 34px; font-size: .82rem; padding: 0 12px; }
 .hq-chat .stack { gap: 6px; }
+/* Shared desert illustration behind the header, as on the other pages. */
+.hq-head > :not(.mission-art) { position: relative; z-index: 1; }
+.view-hq .mission-art { position: absolute; z-index: 0; right: calc(-1 * var(--s3)); top: -6px; width: 70vw; height: 150px; opacity: .45;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); }
+@media (min-width: 900px) {
+  .view-hq .mission-art { left: 50%; right: calc(50% - 50vw); width: auto; height: auto; opacity: 1;
+    top: calc(-1 * (var(--bar-h) + 44px)); bottom: -30px; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+}
