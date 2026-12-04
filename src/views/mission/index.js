@@ -1,5 +1,6 @@
 // Mission: the home page and EROOM reference page. Owner: Yahia.
 import './style.css';
+import { icon } from '../../core/icons.js';
 
 export const strings = {
   fr: {
@@ -41,8 +42,19 @@ export const strings = {
 };
 
 const LINKS = [
-  ['cockpit', '🧭'], ['checklist', '✅'], ['vie', '❤️'], ['hq', '🛰️'], ['traversee', '🚆'],
+  ['cockpit', 'compass', 'sand'], ['checklist', 'check', 'green'], ['vie', 'heart', 'rose'], ['hq', 'satellite', 'violet'], ['traversee', 'train', 'blue'],
 ];
+
+// Hero illustration: hand-drawn SVG (a few hundred bytes), colours from the theme. Decorative.
+const HERO = `<svg class="mission-art" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  <circle class="a-sun" cx="420" cy="110" r="78"/>
+  <path class="a-bird" d="M250 70q6-6 12 0q6-6 12 0M300 96q4-4 8 0q4-4 8 0" fill="none" stroke-width="2"/>
+  <path class="a-d1" d="M0 230C90 180 170 170 250 196s150 4 220-46 110-30 130-22V300H0z"/>
+  <path class="a-d2" d="M0 262c80-34 160-40 250-20s190 10 260-30 70-14 90-8V300H0z"/>
+  <path class="a-rock" d="M440 300l18-70 30-14h40l28 12 14 30 30 42z"/>
+  <g class="a-man"><path d="M512 166h14l4 34h-22z"/><rect x="524" y="168" width="11" height="24" rx="4"/><path d="M512 200l-2 18h6l4-14 4 14h6l-2-18z"/>
+  <circle cx="519" cy="157" r="6"/><path d="M506 152h26v3h-26zM512 146h14v7h-14z"/><path d="M503 172l-8 46" stroke-width="3" fill="none"/></g>
+</svg>`;
 
 export function mount(root, ctx) {
   const { t, esc, shared, peer } = ctx;
@@ -50,33 +62,36 @@ export function mount(root, ctx) {
 
   root.innerHTML = `
     <header class="mission-hero">
-      <h1>${t('title')}</h1>
-      <p class="mission-tagline">${t('tagline')}</p>
-      <p class="muted">${t('intro')}</p>
+      ${HERO}
+      <div class="mission-hero-text">
+        <h1>${t('title')}</h1>
+        <p class="mission-tagline">${t('tagline')}</p>
+        <p class="muted">${t('intro')}</p>
+      </div>
     </header>
-    <section class="card stack" aria-labelledby="m-state">
-      <h2 id="m-state">${t('state')}</h2>
-      <div class="grid-2 mission-stats" data-stats></div>
-      <p class="small muted" data-robots></p>
+    <section class="card stack mission-glance" aria-labelledby="m-state">
+      <h2 id="m-state" class="sec-title">${icon('compass', { size: 22 })}${t('state')}</h2>
+      <div class="mission-stats" data-stats></div>
+      <p class="small muted mission-robots"><span class="ico-tile sm">${icon('robot', { size: 18 })}</span><span data-robots></span></p>
     </section>
     <section class="stack" aria-labelledby="m-go">
-      <h2 id="m-go">${t('go')}</h2>
-      <div class="grid">
-        ${LINKS.map(([n, ico]) => `<a class="card mission-link" href="#/${n}"><span class="mission-ico" aria-hidden="true">${ico}</span>
-          <span><b>${t('nav.' + n)}</b><br><span class="small muted">${t('go.' + n)}</span></span></a>`).join('')}
+      <h2 id="m-go" class="sec-title">${icon('bolt', { size: 22 })}${t('go')}</h2>
+      <div class="mission-links">
+        ${LINKS.map(([n, ico, tone]) => `<a class="card mission-link" href="#/${n}"><span class="ico-tile ${tone}">${icon(ico, { size: 24 })}</span>
+          <span class="mission-link-text"><b>${t('nav.' + n)}</b><span class="small muted">${t('go.' + n)}</span></span>${icon('chevron', { size: 18, cls: 'mission-chev' })}</a>`).join('')}
       </div>
     </section>
-    <section class="card stack" aria-labelledby="m-p2p">
-      <h2 id="m-p2p">${t('p2p')}</h2>
+    <section class="card card-soft stack" aria-labelledby="m-p2p">
+      <h2 id="m-p2p" class="sec-title">${icon('nodes', { size: 22 })}${t('p2p')}</h2>
       <p class="small">${t('p2pText')}</p>
       <div class="cluster"><span class="badge badge-info">${t('room')} ${esc(peer.room)}</span>
-        <button type="button" class="btn btn-sm" data-copy>${t('copy')}</button>
-        <a class="btn btn-sm btn-primary" href="${esc(inviteUrl())}" target="_blank" rel="noopener">${t('nav.hq')} ↗</a></div>
+        <button type="button" class="btn btn-sm" data-copy>${icon('copy', { size: 16 })}${t('copy')}</button>
+        <a class="btn btn-sm btn-primary" href="${esc(inviteUrl())}" target="_blank" rel="noopener">${icon('satellite', { size: 16 })}${t('nav.hq')} ↗</a></div>
     </section>
-    <section class="card stack" aria-labelledby="m-off">
-      <h2 id="m-off">📦 ${t('off')}</h2>
+    <section class="card card-soft stack" aria-labelledby="m-off">
+      <h2 id="m-off" class="sec-title">${icon('offline', { size: 22 })}${t('off')}</h2>
       <p class="small">${t('offText')}</p>
-      <div class="cluster"><button type="button" class="btn btn-primary" data-prepare>${t('prepare')}</button><span class="small" data-prep-status aria-live="polite"></span></div>
+      <div class="cluster"><button type="button" class="btn btn-primary" data-prepare>${icon('download', { size: 18 })}${t('prepare')}</button><span class="small" data-prep-status aria-live="polite"></span></div>
     </section>`;
 
   const stats = root.querySelector('[data-stats]');
@@ -86,12 +101,16 @@ export function mount(root, ctx) {
   function render() {
     const v = shared.get('vitals', 'explorer') || {};
     const alerts = shared.list('alerts').filter((a) => !a.acked_by);
-    const cell = (label, value, lvl) => `<div class="stat"><span class="stat-value"><span class="badge badge-${lvl}">●</span> ${esc(value)}</span><span class="stat-label">${label}</span></div>`;
-    stats.innerHTML =
-      cell(t('alertness'), (v.alertness ?? '–') + ' %', level(v.alertness ?? 100, 60, 40, true)) +
-      cell(t('hr'), (v.hr ?? '–') + ' bpm', level(v.hr ?? 0, 110, 140)) +
-      cell(t('temp'), (v.temp ?? '–') + ' °C', level(v.temp ?? 0, 38, 39.5)) +
-      cell(t('alerts'), alerts.length ? String(alerts.length) : t('none'), alerts.length ? 'danger' : 'ok');
+    const tone = { ok: 'green', warn: 'sand', danger: 'rose' };
+    const cell = (label, value, lvl, ico) => `<div class="mission-stat lv-${lvl}"><span class="ico-tile ${tone[lvl]}">${icon(ico, { size: 24 })}</span><span class="stat"><span class="stat-value">${esc(value)}</span><span class="stat-label">${label}</span></span></div>`;
+    const a = v.alertness ?? 100;
+    const al = level(a, 60, 40, true);
+    // Alertness as a ring gauge (SVG), the others as icon tiles.
+    const ring = `<div class="mission-stat lv-${al}"><svg class="mission-ring" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="v" cx="24" cy="24" r="20" stroke-dasharray="${(a / 100) * 125.7} 125.7"/></svg><span class="stat"><span class="stat-value">${esc(v.alertness ?? '–')} %</span><span class="stat-label">${t('alertness')}</span></span></div>`;
+    stats.innerHTML = ring +
+      cell(t('temp'), (v.temp ?? '–') + ' °C', level(v.temp ?? 0, 38, 39.5), 'thermo') +
+      cell(t('hr'), (v.hr ?? '–') + ' bpm', level(v.hr ?? 0, 110, 140), 'heart') +
+      cell(t('alerts'), alerts.length ? String(alerts.length) : t('none'), alerts.length ? 'danger' : 'ok', 'alert');
     const robots = shared.list('robots');
     robotsEl.textContent = robots.length ? t('robots') + ' : ' + robots.map((r) => `${r.id.toUpperCase()} ${r.battery}% · ${ctx.lang === 'en' ? r.status_en : r.status_fr}`).join(' — ') : '';
   }

@@ -1,7 +1,37 @@
+/* Mission: hero illustration, explorer at a glance, quick access. Owner: Yahia. */
 .view-mission > * + * { margin-top: var(--s5); }
-.mission-hero h1 { font-size: 3rem; color: var(--accent); margin-bottom: var(--s1); letter-spacing: -.02em; }
-.mission-tagline { font-size: var(--fs-lg); font-weight: 700; }
-.mission-link { display: flex; gap: var(--s3); align-items: center; text-decoration: none; color: var(--ink); }
-.mission-link:hover { border-color: var(--accent); }
-.mission-ico { font-size: 1.8rem; }
-.mission-stats .badge { padding: 0 4px; font-size: .6rem; vertical-align: middle; }
+.mission-hero { position: relative; min-height: 200px; }
+.mission-hero-text { position: relative; max-width: 640px; }
+.mission-hero h1 { font-size: clamp(2.8rem, 8vw, 4.2rem); color: var(--accent); margin-bottom: var(--s1); letter-spacing: -.03em; }
+.mission-tagline { font-size: var(--fs-lg); font-weight: 800; }
+.mission-art { display: block; width: 100%; height: 120px; margin-bottom: var(--s2); -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); }
+@media (min-width: 900px) {
+  .mission-hero { min-height: 260px; }
+  .mission-art { position: absolute; right: -24px; bottom: -40px; width: 52%; height: 300px; margin: 0; }
+  .mission-hero-text { max-width: 54%; }
+}
+.a-sun { fill: #f5c48f; opacity: .55; }
+.a-bird { stroke: #8a6a4e; }
+.a-d1 { fill: #ecc9a0; } .a-d2 { fill: #e3b682; } .a-rock { fill: #b98457; }
+.a-man { fill: #4d3322; stroke: #4d3322; }
+[data-theme="dark"] .a-sun { fill: #e49556; opacity: .25; }
+[data-theme="dark"] .a-d1 { fill: #2e2219; } [data-theme="dark"] .a-d2 { fill: #3a2a1d; } [data-theme="dark"] .a-rock { fill: #4a3424; }
+[data-theme="dark"] .a-man { fill: #0d0a08; stroke: #0d0a08; } [data-theme="dark"] .a-bird { stroke: #bfae9b; }
+.mission-hero-text { z-index: 1; }
+/* The explorer at a glance, with faint contour lines on the right. */
+.mission-glance { position: relative; overflow: hidden; }
+.mission-glance::after { content: ""; position: absolute; top: 0; right: 0; width: 45%; height: 100%; pointer-events: none; opacity: .5;
+  background: repeating-radial-gradient(ellipse at 100% 40%, transparent 0 14px, var(--line) 14px 15px); -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); }
+.mission-glance > * { position: relative; z-index: 1; }
+.mission-stats { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+@media (max-width: 599px) { .mission-stats { grid-template-columns: 1fr 1fr; gap: var(--s3); } .mission-stats .stat-value { font-size: 1.25rem; } .mission-stat { gap: var(--s2); } .mission-stat .ico-tile { width: 38px; height: 38px; } .mission-ring { width: 42px; height: 42px; } }
+.mission-stat { display: flex; align-items: center; gap: var(--s3); }
+.mission-ring circle { fill: none; stroke: var(--surface-2); stroke-width: 6; }
+.mission-ring .v { stroke: var(--ok); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.lv-warn .mission-ring .v { stroke: var(--warn); } .lv-danger .mission-ring .v { stroke: var(--danger); }
+.mission-robots { display: flex; align-items: center; gap: var(--s2); margin: 0; padding-top: var(--s3); border-top: 1px solid var(--line); }
+.mission-links { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.mission-link { display: flex; gap: var(--s3); align-items: center; padding: var(--s4); text-decoration: none; color: var(--ink); transition: transform .15s, border-color .15s; }
+.mission-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+.mission-link-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.mission-chev { color: var(--ink-2); }
