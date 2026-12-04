@@ -1,48 +1,108 @@
-/* Mission: hero illustration, explorer at a glance. Owner: Yahia. */
-.view-mission > * + * { margin-top: var(--s5); }
-/* Hero: text on top, the illustration across 95 % of the window, fading at the edges. */
-.mission-hero { position: relative; padding-bottom: 150px; }
-.mission-hero-text { position: relative; z-index: 1; max-width: 820px; }
-.mission-hero h1 { font-size: clamp(3.4rem, 10vw, 5.4rem); font-weight: 650; line-height: 1; margin: 0 0 var(--s2); letter-spacing: -.035em;
-  background: linear-gradient(120deg, #5e290b 0%, #8f4318 40%, #b4622a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
-[data-theme="dark"] .mission-hero h1 { background-image: linear-gradient(100deg, #f3c08a 0%, #eaa063 50%, #e07f3e 100%); }
-.mission-tagline { font-family: var(--font-display); font-size: clamp(1.35rem, 3.2vw, 1.75rem); font-weight: 600; letter-spacing: -.01em; margin-bottom: var(--s3); }
-.mission-intro { color: #44352a; font-size: 1.06rem; max-width: 780px; }
+/* Mission: on a laptop everything fits on one screen (hero, glance card, two cards); stacked on mobile. Owner: Yahia.
+   Sizes follow the window height (vh) so a 768 px tall screen shows the whole page too. */
+.view-mission { --m-gap: clamp(12px, 2.4vh, 26px); --m-ico: clamp(52px, 8vh, 80px); --m-ring: clamp(74px, 12vh, 124px); --m-pad: clamp(16px, 2.6vh, 30px); }
+.view-mission > * + * { margin-top: var(--m-gap); }
+
+/* Hero: bold title, medium tagline, accent rule, regular intro; the illustration on the right. */
+.mission-hero { position: relative; padding-bottom: 180px; }
+.mission-hero-text { position: relative; z-index: 1; max-width: 760px; }
+.mission-hero h1 { font-size: clamp(3rem, 12vw, 4.6rem); font-weight: 750; line-height: .98; letter-spacing: -.045em; margin: 0 0 var(--s2);
+  background: linear-gradient(120deg, #48200b 0%, #6a2c0f 55%, #8f4318 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
+[data-theme="dark"] .mission-hero h1 { background-image: linear-gradient(100deg, #f6cf9f 0%, #eaa063 60%, #e07f3e 100%); }
+.mission-tagline { font-family: var(--font-display); font-size: clamp(1.3rem, 4.6vw, 2rem); font-weight: 500; letter-spacing: -.015em; line-height: 1.2; margin: 0; color: var(--ink); }
+.mission-rule { display: block; height: 3px; max-width: 520px; margin: clamp(8px, 1.6vh, 16px) 0 clamp(10px, 2vh, 20px);
+  background: linear-gradient(var(--accent), var(--accent)) left center / 70px 3px no-repeat, linear-gradient(var(--line), var(--line)) left center / 100% 1px no-repeat; }
+.mission-intro { color: #44352a; font-size: 1.02rem; line-height: 1.55; max-width: 690px; margin: 0; }
 [data-theme="dark"] .mission-intro { color: #e2d6c8; }
-.mission-art { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); width: 100vw; max-width: none; height: 190px; z-index: 0;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-@media (min-width: 900px) {
-  .mission-hero { padding-bottom: 120px; min-height: 380px; }
-  .mission-art { height: clamp(240px, min(26vw, 40vh), 460px); bottom: -30px; }
-  .mission-hero { min-height: clamp(320px, min(30vw, 46vh), 520px); }
-}
-.a-sun { fill: #f5c48f; opacity: .55; }
-.a-bird { stroke: #8a6a4e; }
-.a-d0 { fill: #f1d7b4; opacity: .8; } .a-d1 { fill: #ecc9a0; } .a-d2 { fill: #e3b682; } .a-rock { fill: #b98457; }
-.a-man { fill: #4d3322; stroke: #4d3322; }
-[data-theme="dark"] .a-sun { fill: #e49556; opacity: .25; }
-[data-theme="dark"] .a-d0 { fill: #261c15; } [data-theme="dark"] .a-d1 { fill: #2e2219; } [data-theme="dark"] .a-d2 { fill: #3a2a1d; } [data-theme="dark"] .a-rock { fill: #4a3424; }
-[data-theme="dark"] .a-man { fill: #0d0a08; stroke: #0d0a08; } [data-theme="dark"] .a-bird { stroke: #bfae9b; }
-/* The explorer at a glance: three columns, faint contour lines on the right. */
-.mission-glance { position: relative; overflow: hidden; z-index: 1; padding: var(--s6) var(--s6) var(--s5); }
-.mission-glance::after { content: ""; position: absolute; top: 0; right: 0; width: 45%; height: 100%; pointer-events: none; opacity: .5;
+
+.mission-art { position: absolute; z-index: 0; left: 50%; bottom: -10px; transform: translateX(-50%); width: 100vw; height: 210px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.g0 { stop-color: #fde6c6; stop-opacity: .9; } .g1 { stop-color: #fde6c6; stop-opacity: 0; }
+.h-sun { fill: #fbdcb4; } .h-bird { stroke: #5a3a28; }
+.h-far { fill: #f3d3b2; } .h-lit { fill: #efbd91; } .h-shade { fill: #df9c6e; } .h-lit2 { fill: #f0c49a; } .h-shade2 { fill: #e2a476; }
+.h-c { fill: #e9ae80; } .h-crest { stroke: #f6d2ac; } .h-rip { stroke: #c98458; opacity: .4; } .h-d { fill: #e3a172; }
+.h-rock { fill: #98582f; } .h-rock2 { fill: #723f1f; } .h-rock3 { fill: #b8744a; } .h-crack { stroke: #6a3a1d; opacity: .6; }
+.h-man { fill: #3b2418; stroke: #3b2418; } .h-rim { stroke: #c27a4a; }
+[data-theme="dark"] .g0 { stop-color: #7a4a26; stop-opacity: .35; } [data-theme="dark"] .g1 { stop-color: #7a4a26; }
+[data-theme="dark"] .h-sun { fill: #c9814a; opacity: .45; } [data-theme="dark"] .h-bird { stroke: #bfae9b; }
+[data-theme="dark"] .h-far { fill: #2a1f17; } [data-theme="dark"] .h-lit { fill: #4a3322; } [data-theme="dark"] .h-shade { fill: #33231a; }
+[data-theme="dark"] .h-lit2 { fill: #543a27; } [data-theme="dark"] .h-shade2 { fill: #3a281c; } [data-theme="dark"] .h-c { fill: #4d3524; }
+[data-theme="dark"] .h-crest { stroke: #6b4a31; } [data-theme="dark"] .h-d { fill: #5a3e29; } [data-theme="dark"] .h-rip { stroke: #2a1d14; }
+[data-theme="dark"] .h-rock { fill: #3e2718; } [data-theme="dark"] .h-rock2 { fill: #2a1a10; } [data-theme="dark"] .h-rock3 { fill: #57371f; }
+[data-theme="dark"] .h-man { fill: #0e0a08; stroke: #0e0a08; } [data-theme="dark"] .h-rim { stroke: #8a5634; }
+
+/* The explorer at a glance: four columns, each icon + value + label + status pill. */
+.mission-glance { position: relative; overflow: hidden; z-index: 1; padding: var(--m-pad) clamp(20px, 2.4vw, 36px); }
+.mission-glance::after { content: ""; position: absolute; top: 0; right: 0; width: 45%; height: 100%; pointer-events: none; opacity: .45;
   background: repeating-radial-gradient(ellipse at 100% 40%, transparent 0 14px, var(--line) 14px 15px); -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); }
 .mission-glance > * { position: relative; z-index: 1; }
-.mission-stats { display: grid; gap: var(--s5); grid-template-columns: 1fr 1fr 1fr; align-items: center; padding: var(--s3) 0 var(--s4); }
-.mission-stats > * + * { border-left: 1px solid var(--line); padding-left: var(--s5); }
-.mission-col3 { display: flex; flex-direction: column; gap: var(--s4); }
-.mission-stat { display: flex; align-items: center; gap: var(--s3); }
-.big-stat .stat-value { font-size: 2.2rem; }
-.big-stat .ico-tile { width: 64px; height: 64px; border-radius: 18px; }
-.mission-ring circle { fill: none; stroke: var(--surface-2); stroke-width: 5; }
+.mission-glance-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); flex-wrap: wrap; }
+.view-mission h2.sec-title { font-size: 1.32rem; font-weight: 650; letter-spacing: -.01em; margin: 0; }
+.mission-robots { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+.mission-robots .ico { color: var(--accent); }
+.mission-stats { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; margin-top: clamp(10px, 2.2vh, 24px); }
+.mission-stats > * { padding: 0 clamp(12px, 2vw, 32px); }
+.mission-stats > :first-child { padding-left: 0; }
+.mission-stats > * + * { border-left: 1px solid var(--line); }
+.mission-stat { display: flex; align-items: center; gap: clamp(12px, 1.3vw, 22px); }
+.mission-stat .stat-value { white-space: nowrap; font-size: clamp(1.5rem, min(4.4vh, 2.3vw), 2.3rem); font-weight: 650; letter-spacing: -.02em; }
+.mission-stat .stat-label { font-size: 1rem; }
+.m-pill { margin-top: clamp(4px, .9vh, 10px); align-self: flex-start; gap: 6px; padding: 4px 12px 4px 10px; font-size: .8rem; font-weight: 600; }
+.m-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.m-ico { flex: none; display: grid; place-items: center; width: var(--m-ico); height: var(--m-ico); border-radius: 50%; }
+.m-ico .ico { width: 44%; height: 44%; }
+.m-ico.ok { background: var(--t-green); color: var(--t-green-ink); } .m-ico.warn { background: var(--t-sand); color: var(--t-sand-ink); }
+.m-ico.danger { background: var(--t-rose); color: var(--t-rose-ink); } .m-ico.neutral { background: var(--surface-2); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.m-fill .ico > :first-child { fill: currentColor; fill-opacity: .28; }
+.lv-none .stat-value { color: var(--ink-2); }
+.mission-ring { flex: none; width: var(--m-ring); height: var(--m-ring); }
+.mission-ring circle { fill: none; stroke: var(--surface-2); stroke-width: 4.6; }
 .mission-ring .v { stroke: var(--ok); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
-.lv-warn .mission-ring .v { stroke: var(--warn); } .lv-danger .mission-ring .v { stroke: var(--danger); }
-.mission-robots { display: flex; align-items: center; gap: var(--s2); margin: 0; padding-top: var(--s4); border-top: 1px solid var(--line); color: var(--ink); font-weight: 600; }
+.mission-ring .k { fill: var(--ok); stroke: var(--surface); stroke-width: 1.4; }
+.lv-warn .mission-ring .v, .lv-warn .mission-ring .k { stroke: var(--warn); } .lv-warn .mission-ring .k { fill: var(--warn); stroke: var(--surface); }
+.lv-danger .mission-ring .v { stroke: var(--danger); } .lv-danger .mission-ring .k { fill: var(--danger); stroke: var(--surface); }
+
+/* Two cards side by side, each with a small drawing at the bottom right. */
+.mission-cards { display: grid; gap: var(--m-gap); }
+.mission-card { position: relative; overflow: hidden; padding: var(--m-pad) clamp(20px, 2.2vw, 32px); }
+.mission-card > :not(.m-deco) { position: relative; z-index: 1; }
+.mission-card > * + * { margin-top: clamp(8px, 1.5vh, 14px); }
+.mission-card p { color: var(--ink-2); font-size: .95rem; line-height: 1.5; margin-bottom: 0; }
+.mission-card .cluster { margin-top: clamp(10px, 2vh, 20px); }
+.m-room { padding: 9px 16px; font-size: .85rem; gap: 6px; }
+.m-deco { position: absolute; right: 0; bottom: 0; width: 40%; height: 78%; z-index: 0; pointer-events: none; opacity: .85; }
+.d-a { fill: #f6dcc4; } .d-b { fill: #efc6a2; } .d-c { fill: #f2d2b6; opacity: .55; } .d-i { stroke: #c27a4c; }
+.d-p { stroke: #b96f40; } .d-t { fill: #8a4a28; } .d-s { fill: #f8eadc; } .d-r { fill: #c98c62; }
+[data-theme="dark"] .d-a { fill: #2c2018; } [data-theme="dark"] .d-b { fill: #3a2a1e; } [data-theme="dark"] .d-c { fill: #3a2a1e; }
+[data-theme="dark"] .d-i { stroke: #c9875a; } [data-theme="dark"] .d-p { stroke: #9a6038; } [data-theme="dark"] .d-t { fill: #a8653a; }
+[data-theme="dark"] .d-s { fill: #2a1f17; } [data-theme="dark"] .d-r { fill: #4a3424; }
+.m-p2p p { max-width: 70ch; } .m-off p { max-width: 46ch; }
+
+@media (min-width: 900px) {
+  .view-mission { margin-top: -12px; }
+  .mission-hero { padding-bottom: 0; min-height: clamp(190px, 26vh, 330px); }
+  /* The drawing runs from a third of the content to the right edge of the window, up behind the header. */
+  .mission-art { left: 30%; right: calc(50% - 50vw); width: auto; height: auto; transform: none; top: calc(-1 * (var(--bar-h) + 44px)); bottom: -70px;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+  .mission-cards { grid-template-columns: 1.16fr 1fr; }
+  .view-mission h1 { font-size: clamp(2.8rem, 8.6vh, 4.8rem); }
+}
+/* Short screens: tighter hero text so the whole page fits. */
+@media (min-width: 900px) and (max-height: 820px) {
+  .mission-tagline { font-size: 1.55rem; } .mission-intro { font-size: .95rem; }
+  .mission-card p { font-size: .9rem; } .m-pill { padding: 2px 10px 2px 8px; }
+  .mission-hero { min-height: 22vh; } .view-mission { margin-top: -20px; --m-gap: 12px; --m-pad: 14px; }
+  .mission-card .cluster { margin-top: 10px; }
+}
+@media (max-width: 899px) {
+  .m-p2p p, .m-off p { max-width: 70%; }
+}
 @media (max-width: 699px) {
-  .mission-glance { padding: var(--s4); }
-  .mission-stats { grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s3); }
-  .mission-stats > * + * { border-left: 0; padding-left: 0; }
-  .mission-col3 { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding-top: var(--s3); border-top: 1px solid var(--line); }
-  .big-stat .stat-value { font-size: 1.5rem; } .big-stat .ico-tile { width: 46px; height: 46px; } .mission-ring { width: 54px; height: 54px; }
-  .mission-stat { gap: var(--s2); } .mission-stats .stat-value { font-size: 1.25rem; }
+  .mission-stats { grid-template-columns: 1fr 1fr; gap: var(--s4) 0; }
+  .mission-stats > * { padding: 0 0 0 var(--s3); }
+  .mission-stats > :nth-child(odd) { padding-left: 0; border-left: 0; }
+  .mission-stats > :nth-child(n+3) { padding-top: var(--s4); border-top: 1px solid var(--line); }
+  .view-mission { --m-ico: 46px; --m-ring: 58px; }
+  .mission-stat { gap: var(--s2); } .mission-stat .stat-value { font-size: 1.3rem; } .mission-stat .stat-label { font-size: .85rem; }
+  .m-deco { width: 60%; opacity: .7; }
 }

@@ -58,3 +58,6 @@ export function icon(name, { size = 20, label = '', cls = '' } = {}) {
 }
 
 export const ICON_NAMES = Object.keys(P);
+
+/** Raw path markup of an icon, to draw it inside a larger illustration. */
+export const iconPaths = (name) => P[name] || '';
