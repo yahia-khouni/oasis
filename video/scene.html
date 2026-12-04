@@ -9,10 +9,12 @@
   #stage canvas { position: absolute; inset: 0; display: block; }
   #ov { position: absolute; inset: 0; pointer-events: none; }
   #ov > * { position: absolute; opacity: 0; }
-  .title { left: 120px; top: 130px; }
-  .title .big { font-size: 112px; font-weight: 800; letter-spacing: 6px; text-shadow: 0 4px 30px rgba(0,0,0,.45); }
-  .title .line { width: 180px; height: 6px; background: #ffb347; margin-top: 18px; border-radius: 3px; }
-  .title .small { font-size: 40px; font-weight: 600; margin-top: 18px; opacity: .9; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+  .title { left: 140px; top: 150px; }
+  .title .big { font-size: 134px; font-weight: 800; letter-spacing: 9px; line-height: 1; color: #fdf8ef; text-shadow: 0 4px 30px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25); }
+  .title .line { width: 170px; height: 5px; background: #f0b23a; margin-top: 30px; border-radius: 3px; }
+  .title .small { display: flex; align-items: center; gap: 12px; font-size: 38px; font-weight: 600; margin-top: 30px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+  .title .small svg { width: 40px; height: 40px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  .title .sep { width: 2px; height: 40px; background: rgba(255,255,255,.6); margin: 0 16px; }
   .chip { left: 50%; top: 110px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 18px 38px; border-radius: 60px;
           background: rgba(20, 12, 10, .72); border: 3px solid #ff5a4e; font-size: 46px; font-weight: 700; }
   .lbl { transform: translate(-50%, -100%); padding: 10px 22px; border-radius: 14px; background: rgba(8, 20, 30, .78); border: 2px solid #5ef0ff;
@@ -34,7 +36,7 @@
 <body>
 <div id="stage">
   <div id="ov">
-    <div class="title" id="title1"><div class="big">NAMIB</div><div class="line"></div><div class="small">47 °C · sol à 70 °C · aucun réseau</div></div>
+    <div class="title" id="title1"><div class="big">NAMIB</div><div class="line"></div><div class="small"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>47 °C<i class="sep"></i><svg viewBox="0 0 24 24"><path d="M3 8c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0M3 13c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0M3 18c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/></svg>sol à 70 °C<i class="sep"></i><svg viewBox="0 0 24 24"><path d="M4 20v-3M9 20v-6M14 20v-9M19 20V5"/><path d="M3 4l18 17" stroke="#ff6a5e" stroke-width="2.4"/></svg>aucun réseau</div></div>
     <div class="chip" id="nonet">
       <svg width="64" height="54" viewBox="0 0 64 54"><g fill="#ffd2cc"><rect x="2" y="38" width="10" height="14" rx="2"/><rect x="18" y="28" width="10" height="24" rx="2"/><rect x="34" y="16" width="10" height="36" rx="2"/><rect x="50" y="4" width="10" height="48" rx="2" opacity=".35"/></g><line x1="4" y1="4" x2="60" y2="50" stroke="#ff5a4e" stroke-width="7" stroke-linecap="round"/></svg>
       <span>Aucun réseau</span>
@@ -58,7 +60,7 @@
       <div class="name">Oasis</div>
       <div class="tagline">Même hors réseau, jamais seul.</div>
       <div class="url">yahia-khouni.github.io/oasis</div>
-      <div class="credits">Équipe Cods · Nuit de l'Info 2026 · 3D en code (Three.js) · Personnage et animations : Quaternius (CC0) · Sable et rochers : Poly Haven (CC0) · Voix : Piper « siwis » (CC BY 4.0) · Musique et sons : Cods</div>
+      <div class="credits">Équipe Cods · Nuit de l'Info 2026 · 3D en code (Three.js) · Personnage et animations : Quaternius (CC0) · Sable, rochers et plantes : Poly Haven (CC0) · Voix : Piper « siwis » (CC BY 4.0) · Musique et sons : Cods</div>
     </div>
   </div>
 </div>

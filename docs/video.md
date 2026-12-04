@@ -25,7 +25,8 @@ pip install piper-tts   # puis télécharger fr_FR-siwis-medium.onnx (+ .json) d
 #  - Quaternius (itch.io, gratuit) : dézipper « Universal Base Characters [Standard] » dans assets/ubc/
 #    et « Universal Animation Library [Standard] » dans assets/ual/
 node tools/ph.mjs textures 2k assets/tex sand_03 aerial_sand
-node tools/ph.mjs models 1k assets/models namaqualand_boulder_02 namaqualand_boulder_04 dead_tree_trunk
+node tools/ph.mjs models 1k assets/models namaqualand_boulder_02 namaqualand_boulder_04 dead_tree_trunk wild_rooibos_bush searsia_lucida
+# + masques alpha des deux plantes (Alpha 1k) dans assets/models/<id>/textures/<id>_alpha_1k.jpg
 node build.js out/none.mp4   # voix + musique (out/mix.wav)
 node render.js --q mb=4     # images -> out/video.mp4 (options : --still 12.5, --q "char=old&sand=0&rocks=0&dust=0")
 node build.js               # mixage + assemblage -> out/oasis-televora.mp4

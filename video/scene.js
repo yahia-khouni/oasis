@@ -56,17 +56,39 @@ function distSeg(x, z, a, b) {
 }
 function duneH(x, z) {
   const wx = x + 14 * vnoise(x * 0.012, z * 0.012), wz = z + 14 * vnoise(x * 0.012 + 9, z * 0.012 + 3);
-  const r = Math.abs(Math.sin((wx * 0.55 + wz * 0.83) * 0.042 + 2.5 * vnoise(x * 0.006 + 7, z * 0.006)));
+  const sn = Math.sin((wx * 0.55 + wz * 0.83) * 0.042 + 2.5 * vnoise(x * 0.006 + 7, z * 0.006)), r = Math.min(1, Math.sqrt(sn * sn + 0.01)); // rounded crest
   const ridge = Math.pow(1 - r, 1.7);
   const amp = 7 + 13 * vnoise(x * 0.008 + 3, z * 0.008 + 11);
   return ridge * amp + 1.5 * vnoise(x * 0.05, z * 0.05);
+}
+// giant Namib dunes far behind the action: sinuous sharp crest, gentle lit windward side facing the action, steep slip face behind
+const MEGA = [
+  { a: V(-576, 0, 37), b: V(-302, 0, -377), H: 130, sk: 1.27 },
+  { a: V(-140, 0, -330), b: V(230, 0, -430), H: 95, sk: 0.9 },
+  { a: V(330, 0, -300), b: V(260, 0, 70), H: 85, sk: 1.1 },
+  { a: V(160, 0, 390), b: V(-300, 0, 330), H: 75, sk: 1.0 },
+];
+function megaH(x, z) {
+  let h = 0;
+  for (const m of MEGA) {
+    const abx = m.b.x - m.a.x, abz = m.b.z - m.a.z, L2 = abx * abx + abz * abz, L = Math.sqrt(L2);
+    const s = ((x - m.a.x) * abx + (z - m.a.z) * abz) / L2;
+    const u = clamp(s * 0.8 + 0.1); if (u <= 0 || u >= 1) continue;
+    const Hs = m.H * Math.pow(Math.sin(Math.PI * Math.pow(u, m.sk)), 0.6) * (0.8 + 0.2 * vnoise(s * 6, m.H));
+    let d = ((x - m.a.x) * -abz + (z - m.a.z) * abx) / L;
+    d -= 0.18 * Hs * Math.sin(s * 9 + m.H) + 6 * vnoise(s * 7, 5);
+    const w = d > 0 ? Hs * 2.3 : Hs * 1.5, k = 1 - Math.sqrt(d * d + (0.07 * Hs) ** 2) / w; // slightly rounded crest: no stair-steps on the mesh
+    if (k > 0) h = Math.max(h, Hs * Math.pow(k, d > 0 ? 1.45 : 1.1) * (1 - 0.06 * vnoise(x * 0.03, z * 0.03)));
+  }
+  return h;
 }
 function groundH(x, z) {
   let d = Infinity;
   for (let i = 0; i < ROUTE.length - 1; i++) d = Math.min(d, distSeg(x, z, ROUTE[i], ROUTE[i + 1]));
   d = Math.min(d, Math.hypot(x - CAMP.x, z - CAMP.z) - 10, Math.hypot(x - PAD.x, z - PAD.z) - 8);
   const m = sstep(5, 30, d);
-  return 0.35 * vnoise(x * 0.12, z * 0.12) + m * duneH(x, z);
+  const pan = 1 - 0.85 * Math.exp(-(((x + 50) / 85) ** 2 + ((z + 12) / 70) ** 2) * 2.2);
+  return 0.35 * vnoise(x * 0.12, z * 0.12) + m * pan * duneH(x, z) + megaH(x, z);
 }
 
 
@@ -82,14 +104,47 @@ const camera = new THREE.PerspectiveCamera(45, W / H, 0.03, 6000);
 
 // ---------- desert: physical sky, image-based light, haze ----------
 const desert = new THREE.Scene();
-desert.fog = new THREE.FogExp2(col('#e9c7a2'), 0.0038);
+desert.fog = new THREE.FogExp2(col('#e2bf9c'), 0.0013);
 const sky = new Sky(); sky.scale.setScalar(4500); desert.add(sky);
-const SU = sky.material.uniforms; SU.turbidity.value = 7.5; SU.rayleigh.value = 1.15; SU.mieCoefficient.value = 0.006; SU.mieDirectionalG.value = 0.86;
+const SU = sky.material.uniforms; SU.turbidity.value = 2.4; SU.rayleigh.value = 1.8; SU.mieCoefficient.value = 0.004; SU.mieDirectionalG.value = 0.84;
 const envScene = new THREE.Scene(); { const s2 = new Sky(); s2.material = sky.material; s2.scale.setScalar(4500); envScene.add(s2);
   const gnd = new THREE.Mesh(new THREE.CircleGeometry(3000, 32), new THREE.MeshBasicMaterial({ color: col('#b86a3c') })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -2; envScene.add(gnd); }
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null, envKey = -1;
 function updateEnv(gold) { const k = Math.round(gold * 16); if (k === envKey) return; envKey = k; if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene, 0, 0.5, 5000); desert.environment = envRT.texture; }
 desert.environmentIntensity = 0.55;
+// drifting cumulus layer: procedural, lit from the sun side, fading out towards the horizon
+const cloudMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { uSun: { value: V(0, 1, 0) }, uT: { value: 0 }, uLit: { value: new THREE.Color(1.25, 1.08, 0.92) }, uShade: { value: new THREE.Color(0.46, 0.5, 0.62) }, uGain: { value: +(q.get('cg') || 1) } },
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uSun, uLit, uShade; uniform float uT, uGain; varying vec3 vW;
+    float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hh(i), hh(i + vec2(1., 0.)), f.x), mix(hh(i + vec2(0., 1.)), hh(i + vec2(1., 1.)), f.x), f.y); }
+    float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 6; i++) { s += a * n2(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return s; }
+    void main(){
+      vec2 p = vW.xz * .0021 + vec2(uT * .012, uT * .004);
+      float big = fbm(p * .35 + 3.1);
+      float n = fbm(p + big * .8);
+      float cov = smoothstep(.5, .74, n * .7 + big * .45);
+      float m = fbm(p + normalize(uSun.xz + 1e-4) * .05 + big * .8);
+      float lit = clamp(.6 + (n - m) * 6., 0., 1.);
+      float dist = length(vW.xz - cameraPosition.xz);
+      gl_FragColor = vec4(mix(uShade, uLit, lit) * uGain, cov * (1. - smoothstep(1300., 2050., dist)) * .95);
+    }` });
+const clouds = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), cloudMat); clouds.rotation.x = Math.PI / 2; clouds.position.y = 300; clouds.renderOrder = -1;
+if (q.get('clouds') !== '0') desert.add(clouds);
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+  uniforms: { uSun: { value: V(0, 1, 0) }, uZen: { value: new THREE.Color(0.05, 0.22, 0.72) }, uHor: { value: new THREE.Color(1.15, 0.92, 0.7) }, uSunC: { value: new THREE.Color(1.6, 1.0, 0.55) }, uK: { value: +(q.get('sk') || 1) } },
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; gl_Position.z = gl_Position.w * 0.99999; }',
+  fragmentShader: `uniform vec3 uSun, uZen, uHor, uSunC; uniform float uK; varying vec3 vW;
+    void main(){ vec3 d = normalize(vW - cameraPosition); float h = max(d.y, 0.);
+      float sa = clamp(dot(normalize(d.xz + 1e-4), normalize(uSun.xz + 1e-4)) * .5 + .5, 0., 1.); vec3 hor = mix(vec3(.78, .9, 1.12), uHor, pow(sa, 2.5));
+      vec3 c = mix(hor, uZen, pow(smoothstep(0., .4, h), .6));
+      float sd = max(dot(d, normalize(uSun)), 0.);
+      c = mix(c, hor * 1.1, pow(sd, 3.) * .5 * (1. - smoothstep(0., .5, h)));
+      c += uSunC * (pow(sd, 10.) * .5 + pow(sd, 90.) * 1.2 + smoothstep(.9995, .99985, sd) * 30.);
+      gl_FragColor = vec4(c * uK, 1.); }` });
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2100, 48, 24), skyMat); skyDome.renderOrder = -2; skyDome.frustumCulled = false;
+if (q.get('sky') !== 'phys') { desert.add(skyDome); sky.visible = false; }
 
 const hemi = new THREE.HemisphereLight(col('#cfe0ff'), col('#c9774a'), 0.35); desert.add(hemi);
 const sun = new THREE.DirectionalLight(col('#fff1dc'), 3.4);
@@ -128,15 +183,15 @@ const SAND = sandTextures();
 
 // ---------- terrain: one smooth mesh, dense (25 cm) where the action is, coarse far away ----------
 {
-  const TC = V(-25, 0, 8), GN = 560; const warp = (u) => 70 * u + 700 * Math.pow(u, 5);
+  const TC = V(-25, 0, 8), GN = 760; const warp = (u) => 70 * u + 700 * Math.pow(u, 5);
   const n = (GN + 1) * (GN + 1); const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), colors = new Float32Array(n * 3);
-  const cLow = col('#a9502a'), cMid = col('#d4763f'), cHigh = col('#eda46a'), cPath = col('#d7a27a'), tmp = new THREE.Color();
+  const cDeep = col('#d06a34'), cLow = col('#a9502a'), cMid = col('#d4763f'), cHigh = col('#eda46a'), cPath = col('#d7a27a'), tmp = new THREE.Color();
   let k = 0;
   for (let j = 0; j <= GN; j++) for (let i = 0; i <= GN; i++) {
     const x = TC.x + warp(i / GN * 2 - 1), z = TC.z + warp(j / GN * 2 - 1), y = groundH(x, z);
     pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z; uv[k * 2] = x / 5; uv[k * 2 + 1] = z / 5;
     const hk = clamp(y / 16); tmp.copy(cLow).lerp(cMid, sstep(0, 0.3, hk)).lerp(cHigh, sstep(0.45, 1, hk));
-    tmp.lerp(cPath, (1 - sstep(0.5, 3, y)) * 0.45);
+    tmp.lerp(cPath, (1 - sstep(0.5, 3, y)) * 0.45); tmp.lerp(cDeep, sstep(18, 70, y) * 0.75);
     const nn = 0.93 + 0.14 * vnoise(x * 0.15, z * 0.15); colors[k * 3] = tmp.r * nn; colors[k * 3 + 1] = tmp.g * nn; colors[k * 3 + 2] = tmp.b * nn; k++;
   }
   const idx = new Uint32Array(GN * GN * 6); let m = 0;
@@ -185,11 +240,55 @@ if (q.get('rocks') !== '0') {
     const isShrub = r() < 0.35; const m = new THREE.Mesh(isShrub ? shrubG : rockG, isShrub ? shrubM : rockM);
     const s = isShrub ? 0.25 + r() * 0.35 : 0.15 + big * big * 0.9; m.scale.set(s * (0.8 + r() * 0.6), s * (isShrub ? 0.6 : 0.5 + r() * 0.5), s);
     if (Math.abs(z) < 2.2 && x > -20 && x < 10) continue; // keep the walking line clear
-    m.position.set(x, groundH(x, z) + s * 0.15, z); m.rotation.set(r() * 3, r() * 3, r() * 3); m.castShadow = true; m.receiveShadow = true; desert.add(m);
+    m.position.set(x, groundH(x, z) + s * 0.15, z); m.rotation.set(r() * 3, r() * 3, r() * 3); m.castShadow = true; m.receiveShadow = true; if (!isShrub || q.get('veg') === '0') desert.add(m);
   }
 }
 
 
+
+// ---------- vegetation: CC0 scanned Namaqualand shrubs (Poly Haven) + dry grass tufts made in code ----------
+if (q.get('veg') !== '0') {
+  const gl = new GLTFLoader(), tl = new THREE.TextureLoader();
+  const loadP = async (id) => {
+    const sc = (await gl.loadAsync(`./assets/models/${id}/${id}.gltf`)).scene; const am = tl.load(`./assets/models/${id}/textures/${id}_alpha_1k.jpg`); am.flipY = false;
+    sc.traverse((o) => { if (o.isMesh) { const mt = o.material; if (mt.transparent) { mt.transparent = false; mt.alphaMap = am; mt.alphaTest = 0.5; mt.depthWrite = true; } mt.side = THREE.DoubleSide; } });
+    sc.updateMatrixWorld(true); return sc;
+  };
+  const [rooibos, searsia] = await Promise.all([loadP('wild_rooibos_bush'), loadP('searsia_lucida')]);
+  const clearOf = (x, z, m) => { let d = Infinity; for (let i = 0; i < ROUTE.length - 1; i++) d = Math.min(d, distSeg(x, z, ROUTE[i], ROUTE[i + 1]));
+    return d > m && Math.hypot(x - CAMP.x, z - CAMP.z) > 14 && Math.hypot(x - PAD.x, z - PAD.z) > 12; };
+  // one InstancedMesh per variant and primitive: hundreds of plants for a handful of draw calls
+  const scatter = (sc, list) => sc.children.forEach((v, vi) => {
+    const items = list.filter((it) => it.v === vi); if (!items.length) return;
+    const inv = v.matrixWorld.clone().invert(); const bb = new THREE.Box3().setFromObject(v); const vh = bb.max.y - bb.min.y;
+    v.traverse((o) => { if (!o.isMesh) return;
+      const local = inv.clone().multiply(o.matrixWorld);
+      const im = new THREE.InstancedMesh(o.geometry, o.material, items.length); im.castShadow = im.receiveShadow = true; im.frustumCulled = false;
+      items.forEach((it, i) => { const k = it.h / vh; im.setMatrixAt(i, new THREE.Matrix4().compose(V(it.x, groundH(it.x, it.z) - 0.04, it.z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), it.yaw), V(k, k, k)).multiply(local)); });
+      desert.add(im); });
+  });
+  const r = rng(11), bushes = [
+    { v: 0, x: -25, z: -9, h: 1.15, yaw: 0.4 }, { v: 1, x: -31, z: -15, h: 0.9, yaw: 2 }, { v: 2, x: -43, z: 9, h: 0.8, yaw: 1 }, { v: 0, x: -56, z: 5, h: 1.0, yaw: 3 },
+    { v: 3, x: -17, z: 4.5, h: 0.55, yaw: 0.2 }, { v: 1, x: -19, z: -4.2, h: 0.7, yaw: 5 }];
+  for (let i = 0; i < 90; i++) { const x = -130 + r() * 220, z = -100 + r() * 180, h = 0.5 + r() * r() * 0.9, v = Math.floor(r() * 5), yaw = r() * 6.28; if (clearOf(x, z, 3.5)) bushes.push({ v, x, z, h, yaw }); }
+  scatter(rooibos, bushes);
+  scatter(searsia, [{ v: 4, x: -33, z: -11, h: 2.1, yaw: 0.5 }, { v: 3, x: -62, z: -18, h: 2.0, yaw: 2.2 }, { v: 5, x: 38, z: 9, h: 1.7, yaw: 4 }, { v: 4, x: -8, z: 14, h: 1.9, yaw: 1.1 }]);
+  // dry grass tuft: 34 curved, tapering blades, straw tips over an olive-brown base
+  const tuftG = (() => { const P = [], C = [], N = [], r2 = rng(5), c0 = col('#7a6a3c'), c1 = col('#c9ad6a'), c2 = col('#f4e4b4');
+    for (let b = 0; b < 64; b++) {
+      const a = r2() * Math.PI * 2, lean = 0.15 + r2() * 0.55, hg = 0.55 + r2() * 0.45, w = 0.02 + r2() * 0.014, rad = r2() * 0.09, dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx;
+      const pt = (k) => [dx * (rad + lean * hg * k * k), hg * k * (1 - 0.25 * lean * k), dz * (rad + lean * hg * k * k), w * (1 - k), c0.clone().lerp(c1, Math.min(1, k * 1.4)).lerp(c2, Math.max(0, k - 0.3))];
+      for (let sg = 0; sg < 4; sg++) { const A = pt(sg / 4), B = pt((sg + 1) / 4);
+        const quad = [[A[0] - px * A[3], A[1], A[2] - pz * A[3], A[4]], [A[0] + px * A[3], A[1], A[2] + pz * A[3], A[4]], [B[0] + px * B[3], B[1], B[2] + pz * B[3], B[4]], [B[0] - px * B[3], B[1], B[2] - pz * B[3], B[4]]];
+        for (const i of [0, 1, 2, 0, 2, 3]) { const vv = quad[i]; P.push(vv[0], vv[1], vv[2]); C.push(vv[3].r, vv[3].g, vv[3].b); N.push(dx * 0.4, 0.92, dz * 0.4); } }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return g; })();
+  const tufts = [[-8, 1.9, 1.0], [-9.4, 2.7, 0.8], [-12.5, -2.6, 0.6], [-6.8, -3.4, 0.7], [-21, 2.2, 0.6]];
+  for (let i = 0; i < 1500; i++) { const x = -140 + r() * 240, z = -110 + r() * 200; if (clearOf(x, z, 1.8)) tufts.push([x, z, 0.3 + r() * r() * 0.7]); }
+  const tm = new THREE.InstancedMesh(tuftG, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 }), tufts.length);
+  tufts.forEach(([x, z, k], i) => tm.setMatrixAt(i, new THREE.Matrix4().compose(V(x, groundH(x, z) - 0.02, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), i * 2.4), V(k * (0.8 + 0.4 * ((i * 0.37) % 1)), k, k))));
+  tm.castShadow = tm.receiveShadow = true; tm.frustumCulled = false; desert.add(tm);
+}
 
 // ---------- materials ----------
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: col(c), roughness: 0.7, ...o });
@@ -704,9 +803,9 @@ const renderPass = new RenderPass(desert, camera); composer.addPass(renderPass);
 const bokeh = new BokehPass(desert, camera, { focus: 10, aperture: 0.0002, maxblur: 0.01 }); composer.addPass(bokeh);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.55, 1.0); composer.addPass(bloom);
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uHeat: { value: 0 }, uSat: { value: 1 }, uVig: { value: 0.35 }, uRed: { value: 0 }, uFade: { value: 0 }, uBar: { value: 0.06 }, uWarm: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uHeat: { value: 0 }, uSat: { value: 1 }, uVig: { value: 0.35 }, uRed: { value: 0 }, uFade: { value: 0 }, uBar: { value: 0.06 }, uWarm: { value: 0 }, uLeakP: { value: new THREE.Vector2(-1, -1) }, uLeak: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uHeat, uSat, uVig, uRed, uFade, uBar, uWarm; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uHeat, uSat, uVig, uRed, uFade, uBar, uWarm, uLeak; uniform vec2 uLeakP; varying vec2 vUv;
     float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     void main(){ vec2 uv = vUv; float w = uHeat * 0.0032 * smoothstep(1., .25, uv.y);
       uv.x += sin(uv.y * 80. + uTime * 9.) * w + sin(uv.y * 23. - uTime * 5.) * w * .6; uv.y += cos(uv.x * 40. + uTime * 7.) * w * .4;
@@ -715,6 +814,8 @@ const grade = new ShaderPass({
       float l = dot(c, vec3(.2126, .7152, .0722));
       c = mix(vec3(l), c, uSat);
       c = mix(c, vec3(l) * vec3(1.22, 1.1, .98) + .1, uHeat * .3);
+      vec2 dl = (vUv - uLeakP) * vec2(1.7778, 1.); float ll = dot(dl, dl);
+      c += vec3(1., .6, .3) * uLeak * (exp(-ll * 2.5) * .16 + exp(-ll * 14.) * .7);
       c *= mix(vec3(.97, 1., 1.05), vec3(1.06, 1., .92), smoothstep(.05, .6, l) * (.6 + uWarm));
       c *= 1. - uVig * r * 1.9;
       c = mix(c, c * vec3(1.3, .3, .25) + vec3(.35, .02, 0.) * r, uRed * smoothstep(.04, .3, r));
@@ -771,13 +872,14 @@ const shake = (t, a) => V(Math.sin(t * 1.31) * 0.6 + Math.sin(t * 2.93 + 1) * 0.
 function update(t) {
   const shot = shotOf(t); const st = sceneState(t);
   // ---- light: harsh white midday -> warm golden end ----
-  const gold = sstep(22, 29.5, t);
-  const elev = lerp(58, 9, gold) * Math.PI / 180, azim = lerp(-0.6, 2.55, gold);
+  const late = sstep(21, 29.5, t), gold = lerp(0.62, 1, late);
+  const elev = lerp(16, 7.5, sstep(0, 29.5, t)) * Math.PI / 180, azim = lerp(1.75, 2.55, late);
   const sunDir = V(Math.cos(elev) * Math.cos(azim), Math.sin(elev), Math.cos(elev) * Math.sin(azim));
-  SU.sunPosition.value.copy(sunDir); SU.turbidity.value = lerp(7.5, 9, gold); updateEnv(gold);
-  sun.color.copy(col('#fff3e2')).lerp(col('#ffa560'), gold); sun.intensity = lerp(3.6, 2.6, gold);
-  hemi.intensity = lerp(0.35, 0.22, gold);
-  desert.fog.color.copy(col('#e8c9a6')).lerp(col('#e9a679'), gold); desert.fog.density = lerp(0.0038, 0.0052, gold);
+  SU.sunPosition.value.copy(sunDir); SU.turbidity.value = lerp(2.4, 4.5, late); SU.rayleigh.value = lerp(1.8, 2.3, late); updateEnv(gold);
+  sun.color.copy(col('#ffd7a6')).lerp(col('#ff9e58'), late); sun.intensity = lerp(3.5, 2.7, late);
+  hemi.intensity = lerp(0.32, 0.22, late);
+  desert.fog.color.copy(col('#e2bf9c')).lerp(col('#e9a679'), late); desert.fog.density = lerp(0.0013, 0.0019, late);
+  cloudMat.uniforms.uSun.value.copy(sunDir); skyMat.uniforms.uSun.value.copy(sunDir); cloudMat.uniforms.uT.value = t;
 
   // ---- QrX16 ----
   placeOnGround(qrx.g, st.rPos, st.rDir);
@@ -851,7 +953,7 @@ function update(t) {
   setRing(R3, V(antennaTop.x, groundH(antennaTop.x, antennaTop.z), antennaTop.z), inS4 ? ((t - 15.8) / 1.0) : 0, 14);
 
   // ---- camera, lens and grade per shot ----
-  let pos, look, fov = 40, heat = 0, sat = 1.1, red = 0, fadeOut = 0, vig = 0.4, focus = null, ap = 0, warm = gold;
+  let pos, look, fov = 40, heat = 0, sat = 1.1, red = 0, fadeOut = 0, vig = 0.4, focus = null, ap = 0, warm = gold, leak = shot.id === 's1' ? 1.1 : 0.55;
   const E = st.ePos.clone(); E.y = groundH(E.x, E.z); const head = E.clone().add(V(0, 1.45, 0));
   renderPass.scene = desert; bokeh.scene = desert; bloom.strength = 0.45;
   switch (shot.id) {
@@ -892,6 +994,7 @@ function update(t) {
     default: { const k = ease((t - 26.3) / 3.7); const p0 = PAD.clone(); p0.y = groundH(PAD.x, PAD.z);
       pos = p0.clone().add(V(lerp(-14, -26, k), lerp(4, 17, k), lerp(18, 34, k))); look = p0.clone().add(V(lerp(-6, 6, k), lerp(2, 10, k), lerp(0, -10, k))); fov = 44; vig = 0.55; break; }
   }
+  if (q.get('cam')) { const c = q.get('cam').split(',').map(Number); pos = V(c[0], c[1], c[2]); look = V(c[3], c[4], c[5]); ap = 0; }
   camera.position.copy(pos); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld(true);
   bokeh.enabled = ap > 0; if (ap > 0) { bokeh.uniforms.focus.value = focus; bokeh.uniforms.aperture.value = ap; bokeh.uniforms.maxblur.value = 0.012; }
   const focusPt = renderPass.scene === desert ? look.clone() : V(0, 0, 0);
@@ -900,6 +1003,10 @@ function update(t) {
   const ext = wide ? 75 : 16; Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); sun.shadow.camera.updateProjectionMatrix();
   if (renderPass.scene === desert) updateParticles(t, look);
   if (phone.visible) { phone.lookAt(camera.position); phone.rotateZ(Math.sin(t * 1.7) * 0.03); }
+  { const v = sunDir.clone().transformDirection(camera.matrixWorldInverse), th = Math.tan(camera.fov * Math.PI / 360); let lx = 9, ly = 9;
+    if (-v.z > 0.15) { lx = v.x / -v.z / (th * camera.aspect); ly = v.y / -v.z / th; }
+    if (Math.abs(lx) > 1.6 || Math.abs(ly) > 1.6) { const d = Math.hypot(v.x, v.y) || 1; lx = v.x / d * 1.6; ly = v.y / d * 1.6; }
+    grade.uniforms.uLeakP.value.set(lx * 0.5 + 0.5, ly * 0.5 + 0.5); grade.uniforms.uLeak.value = renderPass.scene === desert ? leak * sstep(-0.45, 0.2, -v.z) : 0; }
   const u = grade.uniforms; u.uTime.value = t; u.uHeat.value = heat; u.uSat.value = sat; u.uRed.value = red; u.uFade.value = fadeOut; u.uVig.value = vig; u.uWarm.value = warm;
 
   // ---- overlays ----
