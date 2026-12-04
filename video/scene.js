@@ -372,9 +372,9 @@ if (NEWCHAR) {
   const put = (bone, mesh, p) => { mesh.position.copy(p); mesh.castShadow = mesh.receiveShadow = true; hero.g.add(mesh); hero.bone(bone).attach(mesh); return mesh; };
   const hatM = fab('#d8c49a'); hatM.side = THREE.DoubleSide;
   const prof = [[0, 0.15], [0.1, 0.145], [0.125, 0.11], [0.13, 0.03], [0.2, 0.01], [0.3, -0.01], [0.305, -0.02], [0.2, 0.0], [0.13, 0.02], [0, 0.03]].map(([a, b]) => new THREE.Vector2(a, b));
-  put('Head', new THREE.Mesh(new THREE.LatheGeometry(prof, 48), hatM), Hd.clone().add(V(0.01, 0.105, 0)));
-  put('Head', cyl(0.132, 0.132, 0.035, M('#6b3f24'), 32), Hd.clone().add(V(0.01, 0.15, 0)));
-  put('Head', rbox(0.03, 0.038, 0.15, 0.012, P('#0d0f12', { metalness: 0.9, roughness: 0.08, clearcoat: 1 })), Hd.clone().add(V(0.1, 0.06, 0)));
+  (hero.hp ||= []).push(put('Head', new THREE.Mesh(new THREE.LatheGeometry(prof, 48), hatM), Hd.clone().add(V(0.01, 0.105, 0))));
+  (hero.hp ||= []).push(put('Head', cyl(0.132, 0.132, 0.035, M('#6b3f24'), 32), Hd.clone().add(V(0.01, 0.15, 0))));
+  (hero.hp ||= []).push(put('Head', rbox(0.03, 0.038, 0.15, 0.012, P('#0d0f12', { metalness: 0.9, roughness: 0.08, clearcoat: 1 })), Hd.clone().add(V(0.1, 0.06, 0))));
   { const sc = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.038, 10, 24), fab('#2f7f8f')); sc.rotation.x = Math.PI / 2; put('neck_01', sc, Nk.clone().add(V(0, 0.02, 0))); }
   const red = fab('#b8412a');
   put('spine_03', rbox(0.3, 0.58, 0.4, 0.07, red), Sp.clone().add(V(-0.29, -0.08, 0)));
@@ -388,7 +388,7 @@ if (NEWCHAR) {
 }
 function poseHero(t) {
   const wWalk = t < 9.6 ? clamp(speedAt(t) / 0.45) : 0;
-  const wPhone = sstep(8.3, 8.9, t) * (1 - sstep(13.9, 14.4, t));
+  const wPhone = sstep(7.7, 8.3, t) * (1 - sstep(13.9, 14.4, t));
   const wKneel = sstep(14.0, 15.1, t) * (1 - sstep(22.55, 22.6, t));
   const wSit = sstep(22.55, 22.6, t);
   const k0 = (1 - wPhone) * (1 - wKneel) * (1 - wSit), kPh = wPhone * (1 - wKneel) * (1 - wSit), kKn = wKneel * (1 - wSit);
@@ -900,9 +900,10 @@ function update(t) {
   const phase = (sOf(t) / STEP) * Math.PI;
   const swayK = sstep(5.5, 8, t) * (1 - sstep(14.5, 15, t));
   const sway = Math.sin(t * 2.3) * 0.07 * swayK + Math.sin(t * 5.1) * 0.02 * swayK;
-  const phoneArm = sstep(8.3, 8.6, t) * (1 - sstep(13.8, 14.4, t));
+  const phoneArm = sstep(7.7, 8.0, t) * (1 - sstep(13.8, 14.4, t));
   posePerson(explorer, { phase, amp: walkAmp, sway, sit, phoneArm, drop: lerp(0.8, 0.42, climb), kneeSit: lerp(-0.3, -1.45, climb) });
   const actor = hero ? hero.g : explorer.g; if (hero) poseHero(t);
+  if (hero && hero.hp) for (const m of hero.hp) m.visible = shot.id !== 's3'; // the phone close-up camera sits under the brim
   if (t < 22.6) { placeOnGround(actor, st.ePos, st.eDir); if (hero) actor.rotation.x = sway * 0.6; }
   else if (hero) {
     qrx.g.updateMatrixWorld(true); const seat = qrx.seatLocal.clone(); qrx.g.localToWorld(seat);
