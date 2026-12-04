@@ -30,6 +30,17 @@ function chips() {
 chips();
 for (const ev of ['net:change', 'peers:change', 'shared:pending', 'lang:change']) bus.on(ev, chips);
 
+// Still alone after 30 s while online on an explorer/HQ/robot page: say how to connect (once per tab).
+// Direct connections need both devices on the same network: some mobile networks block them, and we
+// deliberately use no relay server (see README, Débranchez).
+setInterval(() => {
+  if (sessionStorage.getItem('oasis.aloneHint') || peer.role === 'visitor' || net.state() !== 'online') return;
+  if (peer.peers().length) { sessionStorage.setItem('oasis.aloneHint', 'no'); return; }
+  if (performance.now() < 30e3) return;
+  sessionStorage.setItem('oasis.aloneHint', '1');
+  ui.alert({ key: 'alone', level: 'info', ttl: 20000, title: t('alone.title'), body: t('alone.body') });
+}, 5000);
+
 startRouter();
 registerSW();
 
