@@ -2,17 +2,18 @@
 import './style.css';
 import { quickWeather, heatRisk } from '../cockpit/wx.js';
 import { keepFocus } from './focus.js';
+import { icon } from '../../core/icons.js';
 
 export const strings = {
   fr: {
     title: 'Checklist & sorties',
-    tabOut: '🎒 Sortie', tabTasks: '📋 Protocoles',
+    tabOut: 'Sortie', tabTasks: 'Protocoles',
     outing: 'Prochaine sortie', dur: 'Durée', mode: 'Mode', level: 'Difficulté',
     foot: '🚶 À pied', robot: '🤖 Avec QrX16', l1: 'Facile', l2: 'Moyenne', l3: 'Difficile', h: '{n} h', d: '{n} j',
     ready: 'Prêt à partir', notReady: 'Pas encore prêt : {n} point(s)', readyBody: 'Tout est dans le sac et fonctionne.',
     'm.packed': '{item} : pas dans le sac', 'm.ok': '{item} : à vérifier', 'm.charge': '{item} : chargé à {c} % (min. {min} %)',
     wx: 'Météo : {v} (ressenti {t} °C)', 'v.go': 'sortie possible', 'v.caution': 'prudence', 'v.postpone': 'reporter la sortie',
-    'cat.water': '💧 Eau', 'cat.food': '🍫 Nourriture', 'cat.comms': '📡 Communication', 'cat.tech': '🔧 Technique', 'cat.safety': '🦺 Sécurité', 'cat.health': '🩹 Santé',
+    'cat.water': 'Eau', 'cat.food': 'Nourriture', 'cat.comms': 'Communication', 'cat.tech': 'Technique', 'cat.safety': 'Sécurité', 'cat.health': 'Santé',
     packed: 'Dans le sac', works: 'Fonctionne', charge: 'Charge', auto: 'auto', byPeer: 'vérifié par {who}',
     qtyWater: '{n} L', qtyRations: '{n} ration(s)', carried: 'porté par QrX16',
     notNeeded: 'Non requis pour cette sortie ({n})', unpack: 'Vider le sac (retour au camp)', unpacked: 'Sac vidé.',
@@ -27,13 +28,13 @@ export const strings = {
   },
   en: {
     title: 'Checklist & outings',
-    tabOut: '🎒 Outing', tabTasks: '📋 Protocols',
+    tabOut: 'Outing', tabTasks: 'Protocols',
     outing: 'Next outing', dur: 'Duration', mode: 'Mode', level: 'Difficulty',
     foot: '🚶 On foot', robot: '🤖 With QrX16', l1: 'Easy', l2: 'Medium', l3: 'Hard', h: '{n} h', d: '{n} d',
     ready: 'Ready to go', notReady: 'Not ready yet: {n} item(s)', readyBody: 'Everything is packed and working.',
     'm.packed': '{item}: not packed', 'm.ok': '{item}: to check', 'm.charge': '{item}: charged {c} % (min. {min} %)',
     wx: 'Weather: {v} (feels like {t} °C)', 'v.go': 'outing OK', 'v.caution': 'take care', 'v.postpone': 'postpone the outing',
-    'cat.water': '💧 Water', 'cat.food': '🍫 Food', 'cat.comms': '📡 Comms', 'cat.tech': '🔧 Tech', 'cat.safety': '🦺 Safety', 'cat.health': '🩹 Health',
+    'cat.water': 'Water', 'cat.food': 'Food', 'cat.comms': 'Comms', 'cat.tech': 'Tech', 'cat.safety': 'Safety', 'cat.health': 'Health',
     packed: 'Packed', works: 'Works', charge: 'Charge', auto: 'auto', byPeer: 'checked by {who}',
     qtyWater: '{n} L', qtyRations: '{n} ration(s)', carried: 'carried by QrX16',
     notNeeded: 'Not needed for this outing ({n})', unpack: 'Empty the bag (back at camp)', unpacked: 'Bag emptied.',
@@ -51,7 +52,8 @@ export const strings = {
 const H = 3600e3;
 const DURS = [2, 4, 8, 24, 96];
 const CATS = ['water', 'food', 'comms', 'safety', 'health', 'tech'];
-const ST = { ok: ['ok', '✅'], due: ['warn', '🕒'], late: ['danger', '⏰'], 'out-of-spec': ['danger', '⚠️'] };
+const ST = { ok: ['ok', 'check'], due: ['warn', 'clock'], late: ['danger', 'clock'], 'out-of-spec': ['danger', 'alert'] };
+const CAT_TILE = { water: ['drop', 'blue'], food: ['bolt', 'sand'], comms: ['radio', 'violet'], safety: ['shield', 'rose'], health: ['heart', 'rose'], tech: ['wrench', 'green'] };
 const ORDER = { 'out-of-spec': 0, late: 1, due: 2, ok: 3 };
 let tab = 'out';
 
@@ -77,8 +79,8 @@ export function mount(root, ctx) {
 
   root.innerHTML = `<h1>${t('title')}</h1>
     <div class="cluster checklist-tabs" role="group" aria-label="${t('title')}">
-      <button type="button" class="btn" data-tab="out">${t('tabOut')}</button>
-      <button type="button" class="btn" data-tab="tasks">${t('tabTasks')} <span class="badge" data-count></span></button>
+      <button type="button" class="btn" data-tab="out">${icon('bag')} ${t('tabOut')}</button>
+      <button type="button" class="btn" data-tab="tasks">${icon('list')} ${t('tabTasks')} <span class="badge" data-count></span></button>
     </div>
     <div data-body></div>`;
   const body = root.querySelector('[data-body]');
@@ -107,11 +109,11 @@ export function mount(root, ctx) {
     const c = charge(it), m = missing(it), q = qty(it, o), by = who(it);
     const pressed = (b) => `aria-pressed="${b}"`;
     return `<li class="checklist-item ${m ? 'is-missing' : 'is-ready'}" data-id="${esc(it.id)}">
-      <div class="checklist-name"><span aria-hidden="true">${m ? '⬜' : '✅'}</span> <b>${esc(label(it))}</b>
-        ${q ? `<span class="small">${esc(q)}</span>` : ''}${by ? ` <span class="badge badge-info">🛰️ ${by}</span>` : ''}</div>
+      <div class="checklist-name"><span class="checklist-st ${m ? 'is-missing' : 'is-ok'}">${icon(m ? 'alert' : 'check', { size: 18 })}</span> <b>${esc(label(it))}</b>
+        ${q ? `<span class="small">${esc(q)}</span>` : ''}${by ? ` <span class="badge badge-info">${icon('satellite', { size: 14 })} ${by}</span>` : ''}</div>
       <div class="cluster checklist-ctl">
-        <button type="button" class="btn btn-sm checklist-toggle" data-f="packed" ${pressed(!!it.packed)}>🎒 ${t('packed')}</button>
-        <button type="button" class="btn btn-sm checklist-toggle" data-f="ok" ${pressed(!!it.ok)}>🔌 ${t('works')}</button>
+        <button type="button" class="btn btn-sm checklist-toggle" data-f="packed" ${pressed(!!it.packed)}>${icon('bag', { size: 16 })} ${t('packed')}</button>
+        <button type="button" class="btn btn-sm checklist-toggle" data-f="ok" ${pressed(!!it.ok)}>${icon('bolt', { size: 16 })} ${t('works')}</button>
         ${it.min != null ? `<label class="checklist-charge"><span class="small">${t('charge')}${it.auto ? ` <span class="badge">${t('auto')}</span>` : ''}</span>
           <input type="range" min="0" max="100" step="5" value="${c ?? 0}" data-charge ${it.auto ? 'disabled' : ''} aria-label="${esc(t('charge') + ' ' + label(it))}">
           <span class="badge badge-${(c ?? 0) >= it.min ? 'ok' : 'danger'}">${nf(c ?? 0, 0)} %</span></label>` : ''}
@@ -125,9 +127,9 @@ export function mount(root, ctx) {
     const miss = req.map(missing).filter(Boolean);
     const seg = (name, vals, cur, txt) => `<div class="checklist-seg" role="group" aria-label="${t(name)}"><span class="small muted">${t(name)}</span>
       <div class="cluster">${vals.map((v) => `<button type="button" class="btn btn-sm" data-o="${name}" data-v="${v}" aria-pressed="${v === cur}">${txt(v)}</button>`).join('')}</div></div>`;
-    const wxLine = risk ? `<p><a href="#/cockpit">🌡️ ${esc(t('wx', { v: t('v.' + risk.verdict), t: Math.round(risk.feels) }))}</a></p>` : '';
+    const wxLine = risk ? `<p><a href="#/cockpit">${icon('thermo', { size: 18 })} ${esc(t('wx', { v: t('v.' + risk.verdict), t: Math.round(risk.feels) }))}</a></p>` : '';
     body.innerHTML = `
-      <section class="card stack" aria-labelledby="cl-o"><h2 id="cl-o" class="checklist-h2">${t('outing')}</h2>
+      <section class="card stack" aria-labelledby="cl-o"><h2 id="cl-o" class="checklist-h2 sec-title">${icon('compass')} ${t('outing')}</h2>
         ${seg('dur', DURS, o.hours, (v) => (v < 24 ? t('h', { n: v }) : t('d', { n: v / 24 })))}
         ${seg('mode', ['foot', 'qrx16'], o.mode, (v) => t(v === 'foot' ? 'foot' : 'robot'))}
         ${seg('level', [1, 2, 3], o.level, (v) => t('l' + v))}
@@ -137,7 +139,7 @@ export function mount(root, ctx) {
         ${miss.length ? `<ul>${miss.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : `<p>${t('readyBody')}</p>`}
         ${wxLine}
       </div>
-      ${CATS.map((c) => { const xs = req.filter((x) => x.cat === c); return xs.length ? `<section class="card stack"><h2 class="checklist-h2">${t('cat.' + c)}</h2>
+      ${CATS.map((c) => { const xs = req.filter((x) => x.cat === c); return xs.length ? `<section class="card stack"><h2 class="checklist-h2 checklist-cat"><span class="ico-tile sm ${CAT_TILE[c][1]}">${icon(CAT_TILE[c][0])}</span> ${t('cat.' + c)}</h2>
         <ul class="list">${xs.map((x) => itemRow(x, o)).join('')}</ul></section>` : ''; }).join('')}
       ${other.length ? `<details class="card"><summary>${t('notNeeded', { n: other.length })}</summary><ul class="list">${other.map((x) => itemRow(x, o)).join('')}</ul></details>` : ''}
       <button type="button" class="btn btn-ghost" data-unpack>↩ ${t('unpack')}</button>`;
@@ -154,7 +156,7 @@ export function mount(root, ctx) {
         const steps = ((lang === 'en' ? k.spec_en : k.spec_fr) || '').split('\n').filter(Boolean);
         const when = k.last_done ? t('doneAgo', { t: span(now - k.last_done) }) + (k.st === 'ok' ? ' · ' + t('dueIn', { t: span(k.last_done + k.every_h * H - now) }) : '') : t('never');
         return `<li><details data-id="${esc(k.id)}"><summary class="checklist-task">
-          <span class="badge badge-${lvl}"><span aria-hidden="true">${ico}</span> ${t('st.' + k.st)}</span>
+          <span class="badge badge-${lvl}">${icon(ico, { size: 14 })} ${t('st.' + k.st)}</span>
           <span><b>${esc(label(k))}</b><br><span class="small muted">${t('k.' + k.kind)} · ${t('every', { n: k.every_h })} · ${when}</span></span></summary>
           <div class="stack checklist-spec"><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
           ${r ? `<p class="small">${t('expected', { min: nf(r.min), max: nf(r.max), unit: esc(r.unit) })}${k.last_value != null ? ' · ' + t('last', { v: nf(k.last_value), unit: esc(r.unit) }) : ''}</p>

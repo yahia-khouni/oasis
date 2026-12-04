@@ -9,7 +9,8 @@
 .checklist-verdict ul { padding-left: 1.2em; font-size: var(--fs-md); font-weight: 600; }
 .checklist-verdict a { color: inherit; font-size: var(--fs-md); }
 .checklist-vtitle { font-size: var(--fs-xl); }
-.checklist-item { display: grid; gap: var(--s2); }
+.list > li.checklist-item { display: grid; gap: var(--s2); align-items: start; }
+.checklist-name { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
 .checklist-item.is-missing .checklist-name b { color: var(--danger); }
 .checklist-name .small { color: var(--ink-2); margin-left: var(--s1); }
 .checklist-charge { display: inline-flex; align-items: center; gap: var(--s2); }
@@ -22,3 +23,8 @@
 .checklist-val input { font-size: var(--fs-lg); padding: var(--s2); max-width: 10em; border: 1px solid var(--line); border-radius: var(--r1); background: var(--surface); color: var(--ink); }
 .checklist-summary { font-size: var(--fs-md); }
 details.card > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.checklist-cat { display: flex; align-items: center; gap: var(--s3); }
+.checklist-st { display: inline-flex; align-self: center; }
+.checklist-st.is-ok { color: var(--ok); }
+.checklist-st.is-missing { color: var(--danger); }
+.checklist-tabs .btn .ico, .checklist-toggle .ico { flex: none; }
