@@ -22,17 +22,21 @@
   <a class="skip" href="#main" id="skip">Aller au contenu</a>
   <div id="app" class="app">
     <header class="topbar">
+      <div class="topbar-main">
       <a class="brand" href="#/" aria-label="Oasis">
         <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><path d="M5 22c4-5 8-5 11-2s7 3 11-2v9H5z" fill="var(--bg)"/></svg>
         <span>Oasis</span>
       </a>
+        <nav id="tabbar" class="tabbar" aria-label="Navigation"></nav>
+      </div>
+      <div class="topbar-status">
       <div id="chips" class="chips" aria-live="polite"></div>
       <button id="btn-lang" class="btn btn-ghost btn-sm" type="button" lang="en" aria-label="Switch to English">EN</button>
       <button id="btn-theme" class="btn btn-ghost btn-sm" type="button" aria-label="Changer de thème">◐</button>
+      </div>
     </header>
     <div id="alerts" class="alerts" aria-live="assertive"></div>
     <main id="main" class="main" tabindex="-1"></main>
-    <nav id="tabbar" class="tabbar" aria-label="Navigation"></nav>
     <footer id="eroom" class="eroom"></footer>
   </div>
   <div id="toasts" class="toasts" aria-live="polite"></div>

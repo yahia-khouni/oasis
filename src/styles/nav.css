@@ -1,0 +1,21 @@
+/* Header bar. Desktop: the brand and the labelled tabs share one capsule; status, language and theme sit in a second capsule.
+   Phones: both wrappers vanish (display: contents), so the top bar and the bottom tab bar keep their phone layout. */
+.topbar-main, .topbar-status { display: contents; }
+#chips[data-net="online"] .chip-net { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 25%, transparent); font-weight: 600; }
+@media (min-width: 900px) {
+  .topbar { background: none; border: 0; box-shadow: none; padding: 0; gap: var(--s3); }
+  .topbar-main, .topbar-status { display: flex; align-items: center; height: 100%; background: var(--glass); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); }
+  .topbar-main { flex: 1 0 auto; gap: var(--s3); padding: 0 8px 0 var(--s5); }
+  .topbar-status { flex: 0 1 auto; min-width: 0; gap: 4px; padding: 0 6px 0 12px; }
+  .topbar .brand { margin-right: 0; }
+  .topbar .tabbar { position: static; transform: none; z-index: auto; height: auto; margin: 0 0 0 auto; padding: 0; gap: 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .topbar .tab { height: 44px; padding: 0 12px; gap: 8px; color: var(--ink); font-weight: 500; transition: background-color .2s, color .2s; }
+  .topbar .tab:hover { background: color-mix(in srgb, var(--t-sand) 55%, transparent); }
+  .topbar .tab.active { background: var(--t-sand); color: var(--accent); font-weight: 700; }
+  .topbar .chips { flex-wrap: nowrap; min-width: 0; }
+}
+/* Room for the labels next to the icons */
+@media (min-width: 1440px) {
+  .topbar .tab span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .topbar .tab { padding: 0 14px; }
+}

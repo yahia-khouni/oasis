@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/finish.css';
+import './styles/nav.css';
 import { bus } from './core/bus.js';
 import { t } from './core/i18n.js';
 import { initUi, ui } from './core/ui.js';
@@ -20,6 +21,7 @@ await runSeed();
 // Status chips: network, peers, pending edits.
 function chips() {
   const s = net.state();
+  document.getElementById('chips').dataset.net = s;
   ui.status('net', (s === 'online' ? '● ' : s === 'degraded' ? '◐ ' : '○ ') + t('net.' + s));
   const n = peer.peers().length;
   const icon = { explorer: '🧭', hq: '🛰️', robot: '🤖' };
