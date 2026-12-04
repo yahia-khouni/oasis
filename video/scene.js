@@ -903,7 +903,7 @@ function update(t) {
   const phoneArm = sstep(7.7, 8.0, t) * (1 - sstep(13.8, 14.4, t));
   posePerson(explorer, { phase, amp: walkAmp, sway, sit, phoneArm, drop: lerp(0.8, 0.42, climb), kneeSit: lerp(-0.3, -1.45, climb) });
   const actor = hero ? hero.g : explorer.g; if (hero) poseHero(t);
-  if (hero && hero.hp) for (const m of hero.hp) m.visible = shot.id !== 's3'; // the phone close-up camera sits under the brim
+  if (hero && hero.hp) for (const m of hero.hp) m.visible = shot.id !== 's3'; // the phone close-up (and the start of the pull-back) sits under the brim
   if (t < 22.6) { placeOnGround(actor, st.ePos, st.eDir); if (hero) actor.rotation.x = sway * 0.6; }
   else if (hero) {
     qrx.g.updateMatrixWorld(true); const seat = qrx.seatLocal.clone(); qrx.g.localToWorld(seat);
@@ -971,7 +971,7 @@ function update(t) {
       fov = 38; focus = pos.distanceTo(look); ap = 0.004; heat = 0.45 * (1 - k); sat = lerp(0.72, 1.1, k);
       red = sstep(10.4, 10.8, t) * (0.6 + 0.4 * Math.sin(t * 12)) * (1 - sstep(12.3, 13, t)); vig = 0.55; break; }
     case 's4': { const k = ease(sstep(13, 14.6, t)); const mid = V(-36, 0, 14);
-      const a = phone.visible ? phone.position.clone() : head.clone(); const close = a.clone().add(V(-0.4, 0.5, 0.5));
+      const a = phone.visible ? phone.position.clone() : head.clone(); const close = a.clone().add(V(0.8, 1.6, 0.9)); // high and in front: clear of the hat brim
       const far = mid.clone().add(V(30, 62, 68)); pos = close.lerp(far, k); pos.add(V(-(t - 14.6) * 1.2 * k, 0, 0));
       look = a.clone().lerp(V(-36, 4, 6), k); look.lerp(V(-60, 18, -10), sstep(15.6, 17.2, t) * 0.6); fov = lerp(40, 46, k); heat = 0.1; sat = 0.95; break; }
     case 's5': { renderPass.scene = hq; bokeh.scene = hq; bloom.strength = 0.42; vig = 0.6; warm = 0;
