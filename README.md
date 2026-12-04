@@ -6,7 +6,7 @@
 |---|---|
 | **Application** | https://yahia-khouni.github.io/oasis/ |
 | **Code** | https://github.com/yahia-khouni/oasis (MIT ; contenus CC BY 4.0) |
-| **Vidéo TELEVORA** | _lien ajouté dans la nuit_ |
+| **Vidéo TELEVORA** | [Voir la vidéo de 30 s (Google Drive)](https://drive.google.com/file/d/16k9Li4oDrF0S-ouc0e0CGucT23aF_OW5/view?usp=sharing) |
 | **Image Docker (dRAMe)** | `ghcr.io/yahia-khouni/oasis:latest` |
 
 Oasis est une application web **statique, local-first et pair-à-pair**, bilingue français/anglais, qui **continue de fonctionner sans réseau**. Il n’y a **aucun serveur à nous** : les données restent sur les appareils et passent directement de navigateur à navigateur.
@@ -137,7 +137,11 @@ docker run --rm -p 8080:80 ghcr.io/yahia-khouni/oasis
 
 ## Défi TELEVORA : 30 secondes pour convaincre
 
-_Lien de la vidéo et fabrication : ajoutés dans la nuit._
+[![Vidéo Oasis : 30 secondes pour convaincre](video/poster.webp)](https://drive.google.com/file/d/16k9Li4oDrF0S-ouc0e0CGucT23aF_OW5/view?usp=sharing)
+
+**[▶ Voir la vidéo (30 s, 1920×1080, MP4)](https://drive.google.com/file/d/16k9Li4oDrF0S-ouc0e0CGucT23aF_OW5/view?usp=sharing)** : Namib, 47 °C, la vigilance de l’explorateur chute ; Oasis donne l’alerte même sans réseau, et le robot QrX16 vient le chercher.
+
+Animation 3D modélisée et rendue en code (Three.js), musique et sons créés par l’équipe : l’histoire, la fabrication et les crédits sont dans [docs/video.md](docs/video.md).
 
 ---
 

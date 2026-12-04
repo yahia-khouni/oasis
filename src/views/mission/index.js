@@ -13,6 +13,7 @@ export const strings = {
     'vig.ok': 'Vigilant', 'vig.warn': 'Fatigué', 'vig.danger': 'Critique', 'temp.ok': 'Normale', 'temp.warn': 'Élevée', 'temp.danger': 'Très élevée',
     'hr.ok': 'Normal', 'hr.warn': 'Élevé', 'hr.danger': 'Très élevé', todo: 'À traiter',
     p2p: 'Sans serveur', p2pText: 'Les données passent directement d’un appareil à l’autre (pair-à-pair). Ouvrez le QG sur un second appareil ou un second onglet avec le même code de salle :',
+    video: 'Voir la vidéo (30 s)',
     room: 'Salle', copy: 'Copier le lien', copied: 'Lien copié',
     off: 'Hors réseau', offText: 'Les pages visitées restent disponibles hors réseau. Avant une sortie ou une traversée, téléchargez tout le reste d’un coup.',
     prepare: 'Préparer la sortie (hors ligne)', preparing: 'Préparation… {d}/{t}', ready: 'Prêt hors ligne depuis {h}', readyNow: 'Prêt hors ligne : {n} fichiers, {kb} téléchargés.', fail: 'Échec : {m}', noSw: 'Ce navigateur ne permet pas le mode hors ligne.',
@@ -27,6 +28,7 @@ export const strings = {
     'vig.ok': 'Vigilant', 'vig.warn': 'Tired', 'vig.danger': 'Critical', 'temp.ok': 'Normal', 'temp.warn': 'High', 'temp.danger': 'Very high',
     'hr.ok': 'Normal', 'hr.warn': 'High', 'hr.danger': 'Very high', todo: 'To handle',
     p2p: 'No server', p2pText: 'Data goes straight from one device to another (peer-to-peer). Open HQ on a second device or tab with the same room code:',
+    video: 'Watch the video (30 s)',
     room: 'Room', copy: 'Copy link', copied: 'Link copied',
     off: 'Offline', offText: 'Pages you have visited stay available offline. Before an outing or a crossing, download everything else in one go.',
     prepare: 'Prepare the outing (offline)', preparing: 'Preparing… {d}/{t}', ready: 'Ready offline since {h}', readyNow: 'Ready offline: {n} files, {kb} downloaded.', fail: 'Failed: {m}', noSw: 'This browser does not support offline mode.',
@@ -82,7 +84,8 @@ export function mount(root, ctx) {
       ${HERO}
       <div class="mission-hero-text">
         <h1>${t('title')}</h1>
-        <p class="mission-tagline">${t('tagline')}</p>
+        <div class="mission-tagrow"><p class="mission-tagline">${t('tagline')}</p>
+        <a class="btn btn-sm mission-video" href="https://drive.google.com/file/d/16k9Li4oDrF0S-ouc0e0CGucT23aF_OW5/view" target="_blank" rel="noopener">${icon('play', { size: 16 })}${t('video')} ↗</a></div>
         <span class="mission-rule" aria-hidden="true"></span>
         <p class="mission-intro">${t('intro')}</p>
       </div>

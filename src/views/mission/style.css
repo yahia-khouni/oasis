@@ -14,6 +14,9 @@
   background: linear-gradient(var(--accent), var(--accent)) left center / 70px 3px no-repeat, linear-gradient(var(--line), var(--line)) left center / 100% 1px no-repeat; }
 .mission-intro { color: #44352a; font-size: 1.02rem; line-height: 1.55; max-width: 690px; margin: 0; }
 [data-theme="dark"] .mission-intro { color: #e2d6c8; }
+.mission-tagrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
+.mission-video { background: var(--surface); }
+.mission-video .ico { color: var(--accent); }
 
 .mission-art { position: absolute; z-index: 0; left: 50%; bottom: -10px; transform: translateX(-50%); width: 100vw; height: 210px;
   -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
