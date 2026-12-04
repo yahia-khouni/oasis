@@ -1,39 +1,119 @@
-.view-cockpit > * + * { margin-top: var(--s4); }
-.cockpit-h2 { font-size: var(--fs-lg); margin: 0; }
-.cockpit-verdict { flex-direction: column; align-items: stretch; gap: var(--s1); font-weight: 600; font-size: var(--fs-md); }
+/* Cockpit, in the Mission design system: hero with the desert illustration, verdict banner, three cards
+   (alerts, environment, position), map and 4-day forecast side by side, and a status dock. */
+.view-cockpit { --ck-gap: clamp(12px, 2vh, 22px); }
+.view-cockpit > * + * { margin-top: var(--ck-gap); }
+.view.view-cockpit::before { display: none; }          /* the page has its own hero illustration */
+.view.view-cockpit h1::after { display: none; }             /* the accent rule sits under the subtitle here */
+
+/* Hero */
+.ck-hero { position: relative; min-height: clamp(130px, 19vh, 210px); }
+.ck-hero-text { position: relative; z-index: 1; max-width: 960px; }
+.view-cockpit h1 { font-size: clamp(2.6rem, 7vh, 3.8rem); margin: 0 0 4px; }
+.ck-subrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.ck-sub { font-family: var(--font-display); font-size: clamp(1.1rem, 2.6vh, 1.35rem); font-weight: 500; color: var(--ink); margin: 0; }
+.ck-demo { background: var(--surface); }
+.ck-rule { display: block; height: 3px; max-width: 520px; margin-top: 12px;
+  background: linear-gradient(var(--accent), var(--accent)) left center / 56px 3px no-repeat, linear-gradient(var(--line), var(--line)) left center / 100% 1px no-repeat; }
+.view-cockpit .mission-art { position: absolute; z-index: 0; left: 50%; bottom: -10px; transform: translateX(-50%); width: 100vw; height: 150px; opacity: .55;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); }
+@media (min-width: 900px) {
+  .view-cockpit .mission-art { left: 42%; right: calc(50% - 50vw); width: auto; height: auto; transform: none; opacity: 1;
+    top: calc(-1 * (var(--bar-h) + 44px)); bottom: -36px; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+}
+
+/* Verdict banner: a full-width band with a round icon, a single reasons line and the best window. */
+.cockpit-verdict { position: relative; z-index: 1; flex-direction: column; align-items: stretch; gap: 6px; padding: clamp(14px, 2.2vh, 22px) clamp(18px, 2vw, 28px);
+  border-radius: var(--r3); box-shadow: var(--shadow); }
 .cockpit-verdict p { margin: 0; }
-.cockpit-vtitle { font-size: var(--fs-xl); font-weight: 800; }
-.cockpit-stats .stat-value small { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
-.cockpit-stats .badge, .cockpit-fc .badge { padding: 0 6px; }
-.cockpit-stats .stat-value > .badge { font-size: .6rem; vertical-align: middle; padding: 0 4px; }
-.cockpit-alert { display: flex; gap: var(--s3); align-items: flex-start; }
-.cockpit-alert { align-items: center; }
-.cockpit-nav li { gap: var(--s1) var(--s2); flex-wrap: wrap; }
-.cockpit-nav li > span:first-child { flex: 1 1 10em; }
-.cockpit-dist { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cockpit-vtitle { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 650; letter-spacing: -.01em; }
+.ck-vico { font-size: 1.4rem; line-height: 1; }
+.ck-vline { font-size: .92rem; font-weight: 500; color: var(--ink); }
+.ck-vline span { color: var(--ink-2); }
+.ck-vwin { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 650; }
+
+/* Card rows */
+.ck-row3, .ck-row2 { display: grid; gap: var(--ck-gap); }
+@media (min-width: 1000px) { .ck-row3 { grid-template-columns: 1fr 1.2fr 1.1fr; } .ck-row2 { grid-template-columns: 1fr 1fr; } }
+.ck-card { padding: clamp(16px, 2.2vh, 24px) clamp(18px, 1.8vw, 26px); }
+.ck-card > * + * { margin-top: clamp(8px, 1.5vh, 14px); }
+.cockpit-h2 { font-size: 1.15rem; margin: 0; }
+.ck-card .row { justify-content: space-between; align-items: center; }
+.ck-src { font-size: .78rem; color: var(--ink-2); margin: 0; }
+.ck-posfoot { flex-wrap: wrap; gap: 4px var(--s2); }
+
+/* Alerts */
+.cockpit-alerts { list-style: none; margin: 0; padding: 0; }
+.cockpit-alert { display: flex; gap: var(--s3); align-items: flex-start; padding: 6px 0; }
+.cockpit-alert + .cockpit-alert { border-top: 1px solid var(--line); }
+.cockpit-alert .small { color: var(--ink-2); }
+
+/* Environment: three readings with a status dot, then humidity, wind and UV. */
+.ck-bigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+.ck-big { display: flex; align-items: flex-start; gap: 8px; }
+.ck-big .stat-value { font-size: clamp(1.4rem, 3.4vh, 1.75rem); white-space: nowrap; }
+.ck-big .stat-value small { font-size: .8rem; font-weight: 600; color: var(--ink-2); }
+.ck-big .stat-label { font-size: .8rem; }
+.ck-dot { flex: none; width: 9px; height: 9px; margin-top: .75em; border-radius: 50%; background: var(--line); }
+.ck-ok { background: var(--ok); } .ck-warn { background: var(--warn); } .ck-danger { background: var(--danger); }
+.ck-smalls { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .82rem; color: var(--ink-2); }
+.ck-small { display: inline-flex; align-items: center; gap: 6px; }
+.ck-small .ico { color: var(--accent); } .ck-small b { color: var(--ink); }
+
+/* Position: one line per destination, distance and bearing aligned right. */
+.cockpit-nav { list-style: none; margin: 0; padding: 0; }
+.cockpit-nav li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 5px 0; }
+.cockpit-dest { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.cockpit-nav .ico-tile.sm { width: 32px; height: 32px; }
+.cockpit-nav .ico-tile + span { line-height: 1.25; font-size: .95rem; }
+.cockpit-dist { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .9rem; }
 .cockpit-arrow { display: inline-block; font-weight: 800; color: var(--accent); }
-.cockpit-fc > li.cockpit-day { display: grid; grid-template-columns: 3.5em 1.6em 1fr; gap: 2px var(--s2); align-items: center; }
-.cockpit-fc > li.cockpit-day > .small { grid-column: 2 / -1; }
-.cockpit-map, .cockpit-chart { display: block; width: 100%; height: auto; border-radius: var(--r2); }
-.cockpit-sand { fill: var(--surface-2); }
-.cockpit-dune { fill: var(--bg); opacity: .7; }
+
+/* Map: sand with faint contour lines behind the SVG. */
+.ck-map { border-radius: var(--r2); overflow: hidden; background: #f1dcc0;
+  background-image: repeating-radial-gradient(ellipse at 30% 40%, transparent 0 22px, rgb(176 120 70 / .14) 22px 23px), repeating-radial-gradient(ellipse at 85% 85%, transparent 0 18px, rgb(176 120 70 / .12) 18px 19px); }
+[data-theme="dark"] .ck-map { background-color: #2e2219; }
+.cockpit-map { display: block; width: 100%; height: clamp(240px, 36vh, 420px); }
+.cockpit-chart { display: block; width: 100%; height: auto; max-height: 22vh; }
+.cockpit-sand { fill: transparent; }
+.cockpit-dune { fill: #e9c9a0; opacity: .35; }
+[data-theme="dark"] .cockpit-dune { fill: #4a3424; }
 .cockpit-route { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 5; }
 .cockpit-evac { stroke: var(--info); stroke-width: 2; stroke-dasharray: 2 4; }
 .cockpit-home { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .cockpit-ico { font-size: 18px; }
 .cockpit-ico-sm { font-size: 11px; }
-.cockpit-lbl { font: 600 10px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.cockpit-lbl { font: 650 10px var(--font); fill: var(--ink); paint-order: stroke; stroke: #f6e6d0; stroke-width: 3px; }
+[data-theme="dark"] .cockpit-lbl { stroke: #2e2219; }
 .cockpit-hz { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 1.5; opacity: .75; }
 .cockpit-hz-danger { fill: var(--danger-bg); stroke: var(--danger); }
 .cockpit-me { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-.cockpit-me-halo { fill: var(--accent); opacity: .25; }
+.cockpit-me-halo { fill: var(--accent); opacity: .22; }
 .cockpit-north { fill: var(--ink); }
 .cockpit-scale { stroke: var(--ink); stroke-width: 2; }
+
+/* Forecast */
 .cockpit-temp { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
 .cockpit-grid { stroke: var(--line); stroke-width: 1; }
 .cockpit-band-warn { fill: var(--warn-bg); }
 .cockpit-band-danger { fill: var(--danger-bg); }
 .cockpit-now { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.cockpit-dest { display: flex; align-items: center; gap: var(--s3); }
-.cockpit-nav li > span:first-child { flex: 1 1 12em; }
-.cockpit-nav .ico-tile + span { line-height: 1.25; }
+.cockpit-fc { list-style: none; margin: 0; padding: 0; }
+.cockpit-fc > li.cockpit-day { display: grid; grid-template-columns: 3.2em 1.5em 1fr; gap: 0 var(--s2); align-items: center; padding: 4px 0; font-size: .85rem; }
+.cockpit-fc > li.cockpit-day + li { border-top: 1px solid var(--line); }
+.cockpit-fc > li.cockpit-day > .small { grid-column: 2 / -1; font-size: .75rem; }
+.cockpit-fc .badge { padding: 0 6px; }
+
+/* Status dock */
+.ck-dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding: 12px clamp(16px, 2vw, 24px); border-radius: 999px; }
+.ck-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin: 0; font-size: .88rem; color: var(--ink-2); min-width: 0; flex: 1; }
+.ck-body > span { display: inline-flex; align-items: center; gap: 6px; }
+.ck-body b { color: var(--ink); }
+.ck-body .ico { color: var(--accent); flex: none; }
+.ck-robots { font-size: .8rem; }
+.ck-actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
+@media (max-width: 999px) { .ck-dock { border-radius: var(--r3); } }
+@media (max-width: 599px) { .ck-bigs { grid-template-columns: 1fr 1fr; } .ck-big .stat-value { font-size: 1.3rem; } }
+@media (min-width: 1000px) { .ck-mapcard { display: flex; flex-direction: column; } .ck-map { flex: 1; display: flex; } .ck-map .cockpit-map { height: auto; min-height: 100%; } }
+/* Lighter version (no map or chart loaded): no empty map card. */
+.ck-mapcard:has(.ck-map:empty) { display: none; }
+@media (min-width: 1000px) { .ck-row2:has(.ck-map:empty) { grid-template-columns: 1fr; } }

@@ -1,13 +1,14 @@
 // Cockpit: the explorer's portable dashboard (environment, weather, heat risk, position, alerts). Owner: Asma.
 import './style.css';
 import { icon } from '../../core/icons.js';
+import { HERO } from '../../core/art.js';
 import { CAMP, loadWeather, quickWeather, simulate, localIso, nextStorm, heatRisk, distBearing } from './wx.js';
 
 export const richExtra = 6000; // extra.js: SVG map + forecast chart
 
 export const strings = {
   fr: {
-    title: 'Cockpit',
+    title: 'Cockpit', sub: 'Vue d’ensemble de votre mission en temps réel.', mapT: 'Carte de la mission', hydr: 'Hydratation', alert: 'Vigilance',
     'v.go': 'Sortie possible', 'v.caution': 'Sortie avec précautions', 'v.postpone': 'Reporter la sortie',
     'vs.go': 'Risque de coup de chaleur faible pour les 6 prochaines heures.',
     'vs.caution': 'Risque modéré : partez tôt, buvez 1 L/h, pauses à l’ombre.',
@@ -35,7 +36,7 @@ export const strings = {
     camp: 'Camp', heli: 'Hélisurface', water: 'Eau', me: 'Moi', route: 'Itinéraire',
   },
   en: {
-    title: 'Cockpit',
+    title: 'Cockpit', sub: 'Your mission at a glance, in real time.', mapT: 'Mission map', hydr: 'Hydration', alert: 'Alertness',
     'v.go': 'Outing OK', 'v.caution': 'Outing with care', 'v.postpone': 'Postpone the outing',
     'vs.go': 'Low heatstroke risk for the next 6 hours.',
     'vs.caution': 'Moderate risk: leave early, drink 1 L/h, rest in the shade.',
@@ -83,32 +84,42 @@ export function mount(root, ctx) {
   const nowRef = () => (demo ? demoNow() : Date.now());
 
   root.innerHTML = `
-    <h1>${t('title')}</h1>
+    <header class="ck-hero">
+      ${HERO}
+      <div class="ck-hero-text">
+        <h1>${t('title')}</h1>
+        <div class="ck-subrow"><p class="ck-sub">${t('sub')}</p>
+          <button type="button" class="btn btn-sm ck-demo" data-demo aria-pressed="false">${t('demo')}</button></div>
+        <span class="ck-rule" aria-hidden="true"></span>
+      </div>
+    </header>
     <div class="verdict cockpit-verdict" data-verdict aria-live="polite"><p>${t('loading')}</p></div>
-    <section class="card stack" aria-labelledby="ck-al"><h2 id="ck-al" class="cockpit-h2 sec-title">${icon('alert')} ${t('alerts')}</h2><ul class="list cockpit-alerts" data-alerts></ul></section>
-    <section class="card card-soft stack" aria-labelledby="ck-env">
-      <div class="row"><h2 id="ck-env" class="cockpit-h2 sec-title">${icon('thermo')} ${t('env')}</h2>
-        <button type="button" class="btn btn-sm btn-ghost" data-refresh>↻ ${t('refresh')}</button></div>
-      <div class="grid-2 cockpit-stats" data-env></div>
-      <div class="row"><p class="small muted" data-src></p>
-        <button type="button" class="btn btn-sm" data-demo aria-pressed="false">${t('demo')}</button></div>
-    </section>
-    <section class="card stack" aria-labelledby="ck-pos">
-      <div class="row"><h2 id="ck-pos" class="cockpit-h2 sec-title">${icon('map')} ${t('pos')}</h2>
-        <button type="button" class="btn btn-sm btn-ghost" data-gps></button></div>
-      <ul class="list cockpit-nav" data-nav></ul>
-      <p class="small muted" data-possrc></p>
-      <div data-map></div>
-    </section>
-    <section class="card stack" aria-labelledby="ck-fc">
-      <h2 id="ck-fc" class="cockpit-h2 sec-title">${icon('calendar')} ${t('fc')}</h2>
-      <div data-chart></div>
-      <ul class="list cockpit-fc" data-fc></ul>
-      <p class="small muted">${t('credit')}</p>
-    </section>
-    <section class="card stack">
-      <p data-body class="small"></p>
-      <div class="cluster"><a class="btn btn-primary" href="#/checklist">${icon('bag')} ${t('go')}</a><a class="btn" href="#/vie">${icon('heart')} ${t('vie')}</a></div>
+    <div class="ck-row3">
+      <section class="card ck-card" aria-labelledby="ck-al"><h2 id="ck-al" class="cockpit-h2 sec-title">${icon('alert')} ${t('alerts')}</h2><ul class="list cockpit-alerts" data-alerts></ul></section>
+      <section class="card ck-card" aria-labelledby="ck-env">
+        <div class="row"><h2 id="ck-env" class="cockpit-h2 sec-title">${icon('thermo')} ${t('env')}</h2>
+          <button type="button" class="btn btn-sm btn-ghost" data-refresh>↻ ${t('refresh')}</button></div>
+        <div class="ck-env" data-env></div>
+        <p class="ck-src" data-src></p>
+      </section>
+      <section class="card ck-card" aria-labelledby="ck-pos">
+        <h2 id="ck-pos" class="cockpit-h2 sec-title">${icon('pin')} ${t('pos')}</h2>
+        <ul class="cockpit-nav" data-nav></ul>
+        <div class="row ck-posfoot"><p class="ck-src" data-possrc></p><button type="button" class="btn btn-sm btn-ghost" data-gps></button></div>
+      </section>
+    </div>
+    <div class="ck-row2">
+      <section class="card ck-card ck-mapcard" aria-labelledby="ck-map"><h2 id="ck-map" class="cockpit-h2 sec-title">${icon('map')} ${t('mapT')}</h2><div class="ck-map" data-map></div></section>
+      <section class="card ck-card" aria-labelledby="ck-fc">
+        <h2 id="ck-fc" class="cockpit-h2 sec-title">${icon('calendar')} ${t('fc')}</h2>
+        <div data-chart></div>
+        <ul class="cockpit-fc" data-fc></ul>
+        <p class="ck-src">${t('credit')}</p>
+      </section>
+    </div>
+    <section class="card ck-dock">
+      <p data-body class="ck-body"></p>
+      <div class="ck-actions"><a class="btn btn-primary" href="#/checklist">${icon('bag')} ${t('go')}</a><a class="btn" href="#/vie">${icon('heart')} ${t('vie')}</a></div>
     </section>`;
   const $ = (s) => root.querySelector(s);
 
@@ -164,13 +175,14 @@ export function mount(root, ctx) {
     const r = heatRisk(wx, v, nowRef());
     const [lvl, ico] = VERDICT[r.verdict];
     el.className = `verdict verdict-${lvl} cockpit-verdict`;
-    el.innerHTML = `<p class="cockpit-vtitle"><span aria-hidden="true">${ico}</span> ${t('v.' + r.verdict)}</p>
-      <p>${t('vs.' + r.verdict)}</p>
-      <p class="small">${r.reasons.map((x) => esc(t(x.key, x.vars))).join(' · ')}</p>
-      ${r.verdict !== 'go' && r.feels >= 32 ? `<p><b>${r.backBy ? t('nowUntil', { h: r.backBy }) : r.window ? t('window', { when: isoWhen(r.window) }) : t('noWindow')}</b></p>` : ''}`;
+    el.innerHTML = `<p class="cockpit-vtitle"><span class="ck-vico" aria-hidden="true">${ico}</span> ${t('v.' + r.verdict)}</p>
+      <p class="ck-vline">${t('vs.' + r.verdict)} <span>${r.reasons.map((x) => esc(t(x.key, x.vars))).join(' · ')}</span></p>
+      ${r.verdict !== 'go' && r.feels >= 32 ? `<p class="ck-vwin">${icon('clock', { size: 16 })} ${r.backBy ? t('nowUntil', { h: r.backBy }) : r.window ? t('window', { when: isoWhen(r.window) }) : t('noWindow')}</p>` : ''}`;
+    const rb = shared.list('robots');
     $('[data-body]').innerHTML = v
-      ? `${icon('heart', { size: 16 })} <b>${t('body')}</b> : ${esc(t('bodyLine', { t: nf(v.temp, 1), h: nf(v.hydration), a: nf(v.alertness) }))}<br>`
-        + `${icon('robots', { size: 16 })} <b>${t('robots')}</b> : ${shared.list('robots').map((r) => `${esc(r.id.toUpperCase())} ${nf(r.battery)} % · ${esc(lang === 'en' ? r.status_en : r.status_fr)}`).join(' — ')}`
+      ? `<span>${icon('heart', { size: 18 })} ${t('body')} : <b>${nf(v.temp, 1)} °C</b></span><span>${icon('drop', { size: 18 })} ${t('hydr')} <b>${nf(v.hydration)} %</b></span>`
+        + `<span>${icon('shield', { size: 18 })} ${t('alert')} <b>${nf(v.alertness)} %</b></span>`
+        + (rb.length ? `<span class="ck-robots">${icon('robots', { size: 18 })} <span><b>${t('robots')}</b> : ${rb.map((r) => `${esc(r.id.toUpperCase())} ${nf(r.battery)} % · ${esc(lang === 'en' ? r.status_en : r.status_fr)}`).join(' — ')}</span></span>` : '')
       : '';
   }
 
@@ -179,15 +191,16 @@ export function mount(root, ctx) {
     if (!wx) return;
     const c = wx.cur, [ico, wk] = wc(c.code);
     const r = heatRisk(wx, null, nowRef());
-    const cell = (label, value, unit, lvl, sub = '') => `<div class="stat"><span class="stat-value">${lvl ? `<span class="badge badge-${lvl}" aria-hidden="true">●</span> ` : ''}${value}<small> ${unit}</small></span><span class="stat-label">${label}${sub ? ' · ' + sub : ''}</span></div>`;
+    const cell = (label, value, unit, lvl, sub = '') => `<div class="ck-big"><span class="ck-dot ck-${lvl}" aria-hidden="true"></span><span class="stat"><span class="stat-value">${value}<small> ${unit}</small></span><span class="stat-label">${label}${sub ? ' · ' + sub : ''}</span></span></div>`;
+    const small = (ico, value, label) => `<span class="ck-small">${icon(ico, { size: 18 })}<b>${value}</b> ${label}</span>`;
     const lv = (x, w, d) => (x >= d ? 'danger' : x >= w ? 'warn' : 'ok');
-    $('[data-env]').innerHTML =
+    $('[data-env]').innerHTML = `<div class="ck-bigs">` +
       cell(t('air'), nf(c.t, 1), '°C', lv(c.t, 35, 42), ico + ' ' + t('wc.' + wk)) +
       cell(t('ground'), nf(c.tg), '°C', lv(c.tg, 50, 65)) +
-      cell(t('feels'), nf(r.feels), '°C', lv(r.feels, 32, 41)) +
-      cell(t('hum'), nf(c.rh), '%', null) +
-      cell(t('wind'), nf(c.wind), 'km/h', lv(c.gust, 40, 55), t(COMPASS[Math.round(c.dir / 45) % 8]) + ' · ' + t('gust', { n: nf(c.gust) })) +
-      cell(t('uv'), nf(c.uv), '', lv(c.uv, 6, 8));
+      cell(t('feels'), nf(r.feels), '°C', lv(r.feels, 32, 41)) + `</div><div class="ck-smalls">` +
+      small('drop', nf(c.rh) + ' %', t('hum')) +
+      small('wind', nf(c.wind) + ' km/h', t('wind') + ' ' + t(COMPASS[Math.round(c.dir / 45) % 8]) + ' · ' + t('gust', { n: nf(c.gust) })) +
+      small('sun', nf(c.uv), t('uv')) + `</div>`;
     $('[data-src]').textContent = t('src.' + wx.src, { time: hhmm(wx.at) });
     const fc = $('[data-fc]');
     fc.innerHTML = wx.days.map((d, i) => {
@@ -209,7 +222,7 @@ export function mount(root, ctx) {
       const w = find(k);
       if (!w) return '';
       const { km, deg } = distBearing(pos, w);
-      return `<li class="row"><span class="cockpit-dest"><span class="ico-tile sm ${tile}">${icon(ico)}</span><span><b>${label}</b> ${w.name && w.name.toLowerCase() !== label.toLowerCase() ? `<span class="small muted">${esc(w.name)}</span>` : ''}</span></span>
+      return `<li><span class="cockpit-dest"><span class="ico-tile sm ${tile}">${icon(ico)}</span><span><b>${label}</b> ${w.name && w.name.toLowerCase() !== label.toLowerCase() ? `<span class="small muted">${esc(w.name)}</span>` : ''}</span></span>
         <span class="cockpit-dist"><b>${nf(km, km < 10 ? 1 : 0)} km</b> <span class="cockpit-arrow" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true">↑</span> ${t(COMPASS[Math.round(deg / 45) % 8])} ${nf(deg)}°</span></li>`;
     }).join('');
     $('[data-possrc]').textContent = gps ? (pos.acc ? t('pos.gps', { acc: nf(pos.acc) }) : t('pos.wait')) : t('pos.sim');

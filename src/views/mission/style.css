@@ -20,20 +20,6 @@
 
 .mission-art { position: absolute; z-index: 0; left: 50%; bottom: -10px; transform: translateX(-50%); width: 100vw; height: 210px;
   -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.g0 { stop-color: #fde6c6; stop-opacity: .9; } .g1 { stop-color: #fde6c6; stop-opacity: 0; }
-.h-sun { fill: #fbdcb4; } .h-bird { stroke: #5a3a28; }
-.h-far { fill: #f3d3b2; } .h-lit { fill: #efbd91; } .h-shade { fill: #df9c6e; } .h-lit2 { fill: #f0c49a; } .h-shade2 { fill: #e2a476; }
-.h-c { fill: #e9ae80; } .h-crest { stroke: #f6d2ac; } .h-rip { stroke: #c98458; opacity: .4; } .h-d { fill: #e3a172; }
-.h-rock { fill: #98582f; } .h-rock2 { fill: #723f1f; } .h-rock3 { fill: #b8744a; } .h-crack { stroke: #6a3a1d; opacity: .6; }
-.h-man { fill: #3b2418; stroke: #3b2418; } .h-rim { stroke: #c27a4a; }
-[data-theme="dark"] .g0 { stop-color: #7a4a26; stop-opacity: .35; } [data-theme="dark"] .g1 { stop-color: #7a4a26; }
-[data-theme="dark"] .h-sun { fill: #c9814a; opacity: .45; } [data-theme="dark"] .h-bird { stroke: #bfae9b; }
-[data-theme="dark"] .h-far { fill: #2a1f17; } [data-theme="dark"] .h-lit { fill: #4a3322; } [data-theme="dark"] .h-shade { fill: #33231a; }
-[data-theme="dark"] .h-lit2 { fill: #543a27; } [data-theme="dark"] .h-shade2 { fill: #3a281c; } [data-theme="dark"] .h-c { fill: #4d3524; }
-[data-theme="dark"] .h-crest { stroke: #6b4a31; } [data-theme="dark"] .h-d { fill: #5a3e29; } [data-theme="dark"] .h-rip { stroke: #2a1d14; }
-[data-theme="dark"] .h-rock { fill: #3e2718; } [data-theme="dark"] .h-rock2 { fill: #2a1a10; } [data-theme="dark"] .h-rock3 { fill: #57371f; }
-[data-theme="dark"] .h-man { fill: #0e0a08; stroke: #0e0a08; } [data-theme="dark"] .h-rim { stroke: #8a5634; }
-
 /* The explorer at a glance: four columns, each icon + value + label + status pill. */
 .mission-glance { position: relative; overflow: hidden; z-index: 1; padding: var(--m-pad) clamp(20px, 2.4vw, 36px); }
 .mission-glance::after { content: ""; position: absolute; top: 0; right: 0; width: 45%; height: 100%; pointer-events: none; opacity: .45;
