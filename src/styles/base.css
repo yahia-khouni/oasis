@@ -152,9 +152,11 @@ input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color:
 .eroom-item:first-child b { padding: 2px 9px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .72rem; letter-spacing: .04em; }
 .eroom-item b { font-size: .92rem; }
 @media (min-width: 900px) {
-  .eroom { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); flex-wrap: nowrap;
-    gap: 0; padding: 7px 8px 7px 10px; font-size: .84rem; background: var(--glass); }
-  .eroom > * { padding: 0 14px; }
+  .eroom { left: 50%; right: auto; transform: translateX(-50%); width: min(1180px, calc(100vw - 32px)); flex-wrap: nowrap; justify-content: space-between;
+    gap: 0; padding: 9px 10px 9px 12px; font-size: .9rem; background: var(--surface); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .eroom > * { padding: 0 18px; }
+  .eroom-item b { font-size: 1rem; }
+  .eroom-item:first-child b { font-size: .78rem; padding: 3px 11px; }
   .eroom > * + * { border-left: 1px solid var(--line); }
   .eroom > .eroom-help { border-left: 0; padding-right: 0; }
   .eroom-help summary { width: 26px; height: 26px; border: 1px solid var(--line); }
