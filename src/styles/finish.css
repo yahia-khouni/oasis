@@ -57,6 +57,10 @@
 @media (min-width: 900px) { .view:not(.view-mission) h1 { font-size: 2.15rem; letter-spacing: -.02em; } }
 .view:not(.view-mission) > h1 + p { max-width: 70ch; }
 .view:not(.view-mission) { position: relative; }
-.view:not(.view-mission)::before { content: ""; position: absolute; z-index: -1; top: -60px; right: -4%; width: min(680px, 90%); height: 340px; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 11%, transparent), transparent); }
-[data-theme="dark"] .view:not(.view-mission)::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 9%, transparent), transparent); }
+/* header band: a warm panel with a glow behind the page title and intro (full bleed within the page padding, never wider) */
+.view:not(.view-mission)::before { content: ""; position: absolute; z-index: -1; top: -10px; left: calc(-1 * var(--s3)); right: calc(-1 * var(--s3)); height: 240px; border-radius: var(--r3); pointer-events: none;
+  background: radial-gradient(460px 240px at 94% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%),
+              linear-gradient(180deg, color-mix(in srgb, var(--t-sand) 90%, transparent) 0%, color-mix(in srgb, var(--t-sand) 40%, transparent) 55%, transparent 100%); }
+@media (min-width: 900px) { .view:not(.view-mission)::before { left: -20px; right: -20px; top: -18px; height: 260px; } }
+/* card titles: the icon sits in a soft tile */
+.view:not(.view-mission) .sec-title > svg.ico { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: var(--t-sand); color: var(--t-sand-ink); box-shadow: var(--fx-edge); }
