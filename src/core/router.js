@@ -28,7 +28,7 @@ function parse() {
 
 function renderNav(active) {
   const nav = document.getElementById('tabbar');
-  nav.innerHTML = NAV.map((n) => `<a href="#/${n === 'mission' ? '' : n}" class="tab${n === active ? ' active' : ''}${DESKTOP_ONLY.includes(n) ? ' tab-desktop' : ''}"${n === active ? ' aria-current="page"' : ''}>
+  nav.innerHTML = NAV.map((n) => `<a href="#/${n === 'mission' ? '' : n}" class="tab${n === active ? ' active' : ''}${DESKTOP_ONLY.includes(n) ? ' tab-desktop' : ''}"${n === active ? ' aria-current="page"' : ''} title="${t('nav.' + n)}">
       ${icon(n, { size: 20 })}
       <span>${t('nav.' + n)}</span></a>`).join('');
 }

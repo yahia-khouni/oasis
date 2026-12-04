@@ -54,7 +54,7 @@ img, svg { max-width: 100%; }
   .eroom { bottom: 12px; left: 16px; right: 16px; border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); padding: 6px var(--s4); }
   .main { width: min(var(--maxw), 90vw); padding: var(--s6) 0 96px; }
 }
-@media (min-width: 900px) and (max-width: 1239px) {
+@media (min-width: 900px) and (max-width: 1679px) {
   /* Not enough room for the labels next to the brand and the chips: icons only (labels kept for screen readers). */
   .tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tab { padding: 0 10px; }
